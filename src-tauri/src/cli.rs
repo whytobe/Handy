@@ -22,6 +22,10 @@ pub struct CliArgs {
     #[arg(long)]
     pub toggle_post_process: bool,
 
+    /// Toggle voice-driven text transform on/off (sent to running instance)
+    #[arg(long)]
+    pub toggle_transform: bool,
+
     /// Cancel the current operation (sent to the running instance; does
     /// nothing if Handy isn't running yet)
     #[arg(long)]

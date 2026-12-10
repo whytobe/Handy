@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 use std::collections::HashMap;
 use std::fmt;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_store::StoreExt;
 
 pub const APPLE_INTELLIGENCE_PROVIDER_ID: &str = "apple_intelligence";
@@ -1452,6 +1452,63 @@ impl AppSettings {
 /// Startup entry point. Same load-or-create/salvage/migrate behavior as
 /// `get_settings`; kept as a named alias for call-site clarity, plus a
 /// one-time debug dump of the loaded settings.
+fn merge_preserving_unknown_fields(
+    existing: Option<&serde_json::Value>,
+    mut serialized: serde_json::Value,
+) -> serde_json::Value {
+    if let (Some(existing_map), Some(new_map)) = (
+        existing.and_then(|value| value.as_object()),
+        serialized.as_object_mut(),
+    ) {
+        for (key, value) in existing_map {
+            if !new_map.contains_key(key) {
+                new_map.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    serialized
+}
+
+fn persist_settings_to_store<R: tauri::Runtime>(
+    store: &tauri_plugin_store::Store<R>,
+    settings: &AppSettings,
+) {
+    let existing = store.get("settings");
+    let serialized = serde_json::to_value(settings).unwrap();
+    let merged = merge_preserving_unknown_fields(existing.as_ref(), serialized);
+    store.set("settings", merged);
+}
+
+fn resolved_settings_store_path(app: &AppHandle) -> Option<std::path::PathBuf> {
+    let path = crate::portable::store_path(SETTINGS_STORE_PATH);
+    if path.is_absolute() {
+        Some(path)
+    } else {
+        app.path().app_data_dir().ok().map(|dir| dir.join(path))
+    }
+}
+
+fn backup_settings_store_before_salvage(app: &AppHandle) {
+    let Some(store_path) = resolved_settings_store_path(app) else {
+        return;
+    };
+    if !store_path.is_file() {
+        return;
+    }
+    let backup_path = store_path.with_file_name("settings_store.pre-salvage.bak.json");
+    if let Err(err) = std::fs::copy(&store_path, &backup_path) {
+        warn!(
+            "Failed to back up settings store before salvage ({:?}): {}",
+            backup_path, err
+        );
+    } else {
+        debug!(
+            "Backed up settings store before salvage to {:?}",
+            backup_path
+        );
+    }
+}
+
 pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
     let settings = get_settings(app);
     debug!("Loaded settings: {:?}", settings);
@@ -1471,6 +1528,7 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
                 Ok(settings) => (settings, false),
                 Err(e) => {
                     warn!("Failed to parse stored settings ({e}); salvaging valid fields");
+                    backup_settings_store_before_salvage(app);
                     (salvage_settings(&settings_value), true)
                 }
             };
@@ -1489,18 +1547,18 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         }
 
         if updated {
-            store.set("settings", serde_json::to_value(&settings).unwrap());
+            persist_settings_to_store(&store, &settings);
         }
 
         settings
     } else {
         let default_settings = get_default_settings();
-        store.set("settings", serde_json::to_value(&default_settings).unwrap());
+        persist_settings_to_store(&store, &default_settings);
         default_settings
     };
 
     if ensure_post_process_defaults(&mut settings) | ensure_transform_defaults(&mut settings) {
-        store.set("settings", serde_json::to_value(&settings).unwrap());
+        persist_settings_to_store(&store, &settings);
     }
 
     settings
@@ -1820,7 +1878,7 @@ pub fn write_settings(app: &AppHandle, settings: AppSettings) {
         .store(crate::portable::store_path(SETTINGS_STORE_PATH))
         .expect("Failed to initialize store");
 
-    store.set("settings", serde_json::to_value(&settings).unwrap());
+    persist_settings_to_store(&store, &settings);
 }
 
 pub fn get_bindings(app: &AppHandle) -> HashMap<String, ShortcutBinding> {
@@ -2658,5 +2716,57 @@ mod tests {
             .transform_prompt_selection_behaviors
             .contains_key("default_command_transform"));
         assert!(!ensure_transform_defaults(&mut settings));
+    }
+
+    #[test]
+    fn merge_preserving_unknown_fields_keeps_unknown_keys_and_updates_known_ones() {
+        let existing = serde_json::json!({
+            "debug_mode": true,
+            "transform_default_dictation_prompt_id": "old_prompt",
+            "future_feature_flag": true,
+            "future_nested_config": {
+                "prompts": ["a", "b"],
+                "threshold": 0.42
+            }
+        });
+
+        let mut settings = get_default_settings();
+        settings.debug_mode = false;
+        settings.transform_default_dictation_prompt_id = None;
+        let serialized = serde_json::to_value(&settings).unwrap();
+
+        let merged = merge_preserving_unknown_fields(Some(&existing), serialized);
+        assert_eq!(merged.get("debug_mode"), Some(&serde_json::json!(false)));
+        assert_eq!(
+            merged.get("transform_default_dictation_prompt_id"),
+            Some(&serde_json::Value::Null)
+        );
+        assert_eq!(
+            merged.get("future_feature_flag"),
+            Some(&serde_json::json!(true))
+        );
+        assert_eq!(
+            merged.get("future_nested_config"),
+            Some(&serde_json::json!({
+                "prompts": ["a", "b"],
+                "threshold": 0.42
+            }))
+        );
+    }
+
+    #[test]
+    fn merge_preserving_unknown_fields_handles_missing_or_non_object_existing() {
+        let settings = get_default_settings();
+        let serialized = serde_json::to_value(&settings).unwrap();
+
+        assert_eq!(
+            merge_preserving_unknown_fields(None, serialized.clone()),
+            serialized
+        );
+        let non_object = serde_json::json!(["unexpected"]);
+        assert_eq!(
+            merge_preserving_unknown_fields(Some(&non_object), serialized.clone()),
+            serialized
+        );
     }
 }

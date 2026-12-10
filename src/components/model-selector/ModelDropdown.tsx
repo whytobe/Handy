@@ -5,6 +5,7 @@ import {
   getTranslatedModelName,
   getTranslatedModelDescription,
 } from "../../lib/utils/modelTranslation";
+import { isSidecarModel } from "@/components/shared/modelTable/tableModel";
 
 interface ModelDropdownProps {
   models: ModelInfo[];
@@ -67,6 +68,11 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                     {model.is_custom && (
                       <span className="ms-1.5 text-[10px] font-medium text-ink-3 uppercase">
                         {t("modelSelector.custom")}
+                      </span>
+                    )}
+                    {isSidecarModel(model) && (
+                      <span className="ms-1.5 text-[10px] font-medium text-ink-3 uppercase">
+                        {t("modelSelector.sidecar")}
                       </span>
                     )}
                     {model.supports_streaming && (

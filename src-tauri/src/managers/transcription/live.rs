@@ -10,7 +10,7 @@ use transcribe_cpp::StreamOptions;
 use super::chunked::{ChunkSetup, ChunkedDecode, PendingSetup};
 use super::policy::LiveDecode;
 use super::{
-    emit_stream_text, join_chunks, lock_perf, PreviewScript, RunOutcome, RunSetup,
+    emit_stream_text, join_chunks, lock_perf, BatchTranscript, PreviewScript, RunOutcome, RunSetup,
     StreamFinalizeReply, StreamPerf, TranscriptionManager,
 };
 use crate::audio_toolkit::OutputLanguageEvidence;
@@ -125,7 +125,8 @@ fn finish_chunks(
                     transcripts.len()
                 );
             }
-            let (text, model_detected_language) = join_chunks(transcripts);
+            let (text, model_detected_language) =
+                join_chunks(transcripts.into_iter().map(BatchTranscript::from).collect());
             Ok(Some(RunOutcome {
                 setup,
                 text,

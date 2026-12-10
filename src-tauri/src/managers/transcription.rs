@@ -13,7 +13,8 @@ use crate::language_detection::{
     IdentifyError, LanguageDecision, LanguageDetector, LanguageSource, Plan,
 };
 use crate::managers::audio::{create_smoothed_detector, AudioRecordingManager};
-use crate::managers::model::ModelManager;
+use crate::managers::model::{ModelManager, ModelSource};
+use crate::managers::sidecar::{SidecarLoadedInfo, SidecarSupervisor};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::overlay;
 use crate::settings::{
@@ -246,6 +247,8 @@ pub struct TranscriptionManager {
     /// The transcribe-cpp engine: owns the worker process, its model, and
     /// recovery from crashes and hangs.
     engine: EngineSupervisor,
+    /// Managed local Python sidecar (or external HTTP ASR endpoint) supervisor.
+    sidecar: SidecarSupervisor,
     model_manager: Arc<ModelManager>,
     app_handle: AppHandle,
     current_model_id: Arc<Mutex<Option<String>>>,
@@ -284,6 +287,7 @@ impl TranscriptionManager {
     pub fn new(app_handle: &AppHandle, model_manager: Arc<ModelManager>) -> Result<Self> {
         let manager = Self {
             engine: EngineSupervisor::new(!transcribe_gpu_disabled_for_host()),
+            sidecar: SidecarSupervisor::new(),
             model_manager,
             app_handle: app_handle.clone(),
             current_model_id: Arc::new(Mutex::new(None)),
@@ -378,7 +382,7 @@ impl TranscriptionManager {
     pub fn is_model_loaded(&self) -> bool {
         // A transcribe-cpp model stays loaded while it is busy, so a batch
         // run or stream in progress never reads as "unloaded".
-        self.engine.loaded().is_some()
+        self.engine.loaded().is_some() || self.sidecar.loaded().is_some()
     }
 
     /// Accelerator changes should not disturb the current transcription. Mark
@@ -447,6 +451,7 @@ impl TranscriptionManager {
         let unload_start = std::time::Instant::now();
         debug!("Starting to unload model");
         self.begin_unload().wait();
+        self.sidecar.unload();
         debug!(
             "Model unloaded manually (took {}ms)",
             unload_start.elapsed().as_millis()
@@ -467,6 +472,7 @@ impl TranscriptionManager {
     /// it. Only the worker's exit is left to wait for.
     fn begin_unload(&self) -> Unloading {
         let unloading = self.engine.unload();
+        self.sidecar.request_unload();
         self.language_detector.unload();
         {
             let mut current_model = self.current_model_id.lock().unwrap();
@@ -592,6 +598,61 @@ impl TranscriptionManager {
             let mut current_model = self.current_model_id.lock().unwrap();
             *current_model = None;
         }
+
+        if let ModelSource::ManagedSidecar { kind } = model_info.source {
+            let _ = device_index;
+            self.engine.unload().wait();
+            let app_data_dir = crate::portable::app_data_dir(&self.app_handle).map_err(|e| {
+                let msg = format!("Failed to get app data dir: {e}");
+                emit_loading_failed(&msg);
+                anyhow::anyhow!(msg)
+            })?;
+            let sidecar_settings = get_settings(&self.app_handle).sidecar_settings;
+            let sidecar_info = self
+                .sidecar
+                .load(kind, &self.app_handle, &app_data_dir, &sidecar_settings)
+                .map_err(|e| {
+                    let error_msg = e.to_string();
+                    emit_loading_failed(&error_msg);
+                    anyhow::anyhow!(error_msg)
+                })?;
+
+            info!(
+                "Loaded sidecar model '{}' (backend '{}')",
+                model_id, sidecar_info.backend_label
+            );
+
+            {
+                let mut current_model = self.current_model_id.lock().unwrap();
+                *current_model = Some(model_id.to_string());
+            }
+            self.touch_activity();
+
+            let _ = self.app_handle.emit(
+                "model-state-changed",
+                ModelStateEvent {
+                    event_type: "loading_completed".to_string(),
+                    model_id: Some(model_id.to_string()),
+                    model_name: Some(model_info.name.clone()),
+                    error: None,
+                },
+            );
+            for source in [NoticeSource::Dictation, NoticeSource::Model] {
+                for code in [NoticeCode::ModelLoadFailed, NoticeCode::NoModelSelected] {
+                    notices::clear_matching(&self.app_handle, source, Some(code));
+                }
+            }
+
+            let load_duration = load_start.elapsed();
+            debug!(
+                "Successfully loaded sidecar model: {} (took {}ms)",
+                model_id,
+                load_duration.as_millis()
+            );
+            return Ok(());
+        }
+
+        self.sidecar.unload();
 
         // The backend is chosen at load time. With an explicit
         // `device_index` (the --device-index flag) hard-select that
@@ -776,7 +837,10 @@ impl TranscriptionManager {
     /// diagnostics (e.g. confirming `--device-index` actually bound a GPU rather
     /// than falling back to CPU/auto); `None` when no model is loaded.
     pub fn current_backend(&self) -> Option<String> {
-        self.engine.loaded().map(|info| info.backend)
+        self.engine
+            .loaded()
+            .map(|info| info.backend)
+            .or_else(|| self.sidecar.loaded().map(|info| info.backend_label))
     }
 
     /// Whether a file job is queued or running, which holds the model.
@@ -965,6 +1029,7 @@ impl TranscriptionManager {
     /// worker for it.
     pub fn cancel_transcription(&self) {
         self.engine.cancel();
+        self.sidecar.cancel();
     }
 
     /// Emit a working-phase event to the streaming overlay (spinner + label).
@@ -1064,10 +1129,43 @@ impl TranscriptionManager {
     fn decode_batch(&self, audio: Vec<f32>) -> Result<RunOutcome> {
         // A cancel from here on (during the model-load wait or chunk planning
         // included) stops every run of this transcription.
-        let mark = self.engine.cancel_mark();
+        let marks = self.batch_marks();
         self.touch_activity();
         let batch = self.batch_context(&audio)?;
-        self.transcribe_cpp(mark, batch, audio)
+        match batch.backend {
+            BatchBackend::TranscribeCpp(info) => self.transcribe_cpp(
+                marks.cpp,
+                info,
+                batch.settings,
+                batch.active_model,
+                batch.setup,
+                audio,
+            ),
+            BatchBackend::Sidecar(_) => {
+                let transcript = self
+                    .run_batch_any(
+                        marks,
+                        audio,
+                        &batch.setup,
+                        &batch.settings,
+                        &batch.active_model,
+                        true,
+                    )
+                    .map_err(engine_error)?;
+                Ok(RunOutcome {
+                    setup: batch.setup,
+                    text: transcript.text,
+                    model_detected_language: transcript.language,
+                })
+            }
+        }
+    }
+
+    pub(super) fn batch_marks(&self) -> BatchMarks {
+        BatchMarks {
+            cpp: self.engine.cancel_mark(),
+            sidecar: self.sidecar.cancel_mark(),
+        }
     }
 
     /// Waits out any model load, then reads what a batch transcription of
@@ -1080,7 +1178,11 @@ impl TranscriptionManager {
                 is_loading = self.loading_condvar.wait(is_loading).unwrap();
             }
         }
-        let Some(info) = self.engine.loaded() else {
+        let backend = if let Some(info) = self.engine.loaded() {
+            BatchBackend::TranscribeCpp(info)
+        } else if let Some(sidecar_info) = self.sidecar.loaded() {
+            BatchBackend::Sidecar(sidecar_info)
+        } else {
             return Err(anyhow::anyhow!("Model is not loaded for transcription."));
         };
 
@@ -1092,10 +1194,17 @@ impl TranscriptionManager {
         let active_model = self
             .get_current_model()
             .unwrap_or_else(|| settings.selected_model.clone());
-        let plan = self.language_plan(&settings, &active_model, &info);
-        let setup = self.setup_for(&info, &settings, &plan, audio);
+        let supports_streaming = matches!(
+            &backend,
+            BatchBackend::TranscribeCpp(info) if info.capabilities.supports_streaming
+        );
+        let plan = self.language_plan_with_streaming(&settings, &active_model, supports_streaming);
+        let setup = match &backend {
+            BatchBackend::TranscribeCpp(info) => self.setup_for(info, &settings, &plan, audio),
+            BatchBackend::Sidecar(info) => self.setup_for_sidecar(info, &settings, &plan, audio),
+        };
         Ok(BatchContext {
-            info,
+            backend,
             settings,
             active_model,
             setup,
@@ -1106,12 +1215,17 @@ impl TranscriptionManager {
     /// any audio. Computed fresh each time and never written back to
     /// settings, so the persisted intent survives switching models and back.
     fn language_plan(&self, settings: &AppSettings, model_id: &str, info: &LoadedInfo) -> Plan {
+        self.language_plan_with_streaming(settings, model_id, info.capabilities.supports_streaming)
+    }
+
+    fn language_plan_with_streaming(
+        &self,
+        settings: &AppSettings,
+        model_id: &str,
+        supports_streaming: bool,
+    ) -> Plan {
         let model = self.model_manager.get_model_info(model_id);
-        crate::language_detection::plan_for(
-            settings,
-            model.as_ref(),
-            info.capabilities.supports_streaming,
-        )
+        crate::language_detection::plan_for(settings, model.as_ref(), supports_streaming)
     }
 
     /// Resolves `plan` with the transcription's `audio` into the run setup
@@ -1123,6 +1237,27 @@ impl TranscriptionManager {
         plan: &Plan,
         audio: &[f32],
     ) -> RunSetup {
+        let language = self.resolve_language_decision(settings, plan, audio);
+        run_setup(info, settings, language)
+    }
+
+    fn setup_for_sidecar(
+        &self,
+        info: &SidecarLoadedInfo,
+        settings: &AppSettings,
+        plan: &Plan,
+        audio: &[f32],
+    ) -> RunSetup {
+        let language = self.resolve_language_decision(settings, plan, audio);
+        run_setup_sidecar(info, settings, language)
+    }
+
+    fn resolve_language_decision(
+        &self,
+        settings: &AppSettings,
+        plan: &Plan,
+        audio: &[f32],
+    ) -> LanguageDecision {
         // No VAD pass when the detector isn't there to use the speech.
         let speech = if !plan.detects() {
             Some(Vec::new())
@@ -1145,7 +1280,7 @@ impl TranscriptionManager {
             language.intent(),
             language.source
         );
-        run_setup(info, settings, language)
+        language
     }
 
     /// The first window of speech in `audio`: silence is always cut out by
@@ -1168,15 +1303,12 @@ impl TranscriptionManager {
     fn transcribe_cpp(
         &self,
         mark: CancelMark,
-        batch: BatchContext,
+        info: LoadedInfo,
+        settings: AppSettings,
+        active_model: String,
+        setup: RunSetup,
         audio: Vec<f32>,
     ) -> Result<RunOutcome> {
-        let BatchContext {
-            info,
-            settings,
-            active_model,
-            setup,
-        } = batch;
         // `mark` covers every chunk, so a cancel between two stops the rest.
         // A failed chunk fails the whole transcription.
         let (transcripts, setup) =
@@ -1189,12 +1321,13 @@ impl TranscriptionManager {
                     &active_model,
                     settings.vad_backend,
                 )
+                .map(|(ts, s)| (ts.into_iter().map(BatchTranscript::from).collect(), s))
                 .map_err(engine_error)?,
                 BatchDecode::Whole => {
                     let transcript = self
                         .run_batch(mark, audio, &setup.run_options, &active_model)
                         .map_err(engine_error)?;
-                    (vec![transcript], setup)
+                    (vec![BatchTranscript::from(transcript)], setup)
                 }
             };
         let (text, model_detected_language) = join_chunks(transcripts);
@@ -1203,6 +1336,33 @@ impl TranscriptionManager {
             text,
             model_detected_language,
         })
+    }
+
+    pub(super) fn run_batch_any(
+        &self,
+        marks: BatchMarks,
+        pcm: Vec<f32>,
+        setup: &RunSetup,
+        settings: &AppSettings,
+        active_model: &str,
+        is_sidecar: bool,
+    ) -> Result<BatchTranscript, EngineError> {
+        if is_sidecar {
+            self.touch_activity();
+            let text = self.sidecar.transcribe(
+                marks.sidecar,
+                &pcm,
+                setup.run_options.language.as_deref(),
+                &settings.custom_words,
+                &settings.sidecar_settings,
+            )?;
+            return Ok(BatchTranscript {
+                text,
+                language: None,
+            });
+        }
+        self.run_batch(marks.cpp, pcm, &setup.run_options, active_model)
+            .map(BatchTranscript::from)
     }
 
     /// One batch run of a transcription that began at `mark`, so a cancel
@@ -1233,9 +1393,35 @@ impl TranscriptionManager {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct BatchMarks {
+    pub cpp: CancelMark,
+    pub sidecar: u64,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct BatchTranscript {
+    pub text: String,
+    pub language: Option<String>,
+}
+
+impl From<Transcript> for BatchTranscript {
+    fn from(value: Transcript) -> Self {
+        Self {
+            text: value.text,
+            language: value.language,
+        }
+    }
+}
+
+pub(super) enum BatchBackend {
+    TranscribeCpp(LoadedInfo),
+    Sidecar(SidecarLoadedInfo),
+}
+
 /// What a batch transcription runs with, read once before its first run.
 struct BatchContext {
-    info: LoadedInfo,
+    backend: BatchBackend,
     settings: AppSettings,
     active_model: String,
     setup: RunSetup,
@@ -1280,7 +1466,7 @@ fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> String {
 
 /// How every run of one transcription (each chunk, or a whole clip) is
 /// configured on the loaded model, and what post-processing needs to know.
-struct RunSetup {
+pub(super) struct RunSetup {
     run_options: RunOptions,
     /// The language every run uses, and how it was chosen.
     language: LanguageDecision,
@@ -1398,6 +1584,47 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
     }
 }
 
+fn run_setup_sidecar(
+    info: &SidecarLoadedInfo,
+    settings: &AppSettings,
+    language: LanguageDecision,
+) -> RunSetup {
+    let languages = info.languages.clone();
+    let run_plan = transcribe_cpp_run_plan(false, language.intent(), &languages, false);
+    let applied_language_hint = run_plan.language.clone();
+    let language = if applied_language_hint.is_none() && language.language.is_some() {
+        LanguageDecision {
+            language: None,
+            source: LanguageSource::Model,
+        }
+    } else {
+        language
+    };
+
+    let run_options = RunOptions {
+        task: Task::Transcribe,
+        language: run_plan.language,
+        target_language: None,
+        vocabulary: settings.custom_words.clone(),
+        ..Default::default()
+    };
+
+    debug!(
+        "sidecar run '{}': language={:?}, word_boost_terms={}",
+        info.model_id,
+        run_options.language,
+        run_options.vocabulary.len()
+    );
+
+    RunSetup {
+        run_options,
+        language,
+        languages,
+        applied_language_hint,
+        output_was_translated: false,
+    }
+}
+
 /// A batch run's error: a cancel stays recognisable as one.
 fn engine_error(e: EngineError) -> anyhow::Error {
     match e {
@@ -1410,9 +1637,9 @@ fn engine_error(e: EngineError) -> anyhow::Error {
 /// detected language (Whisper's audio-based LID, auto mode only; `None` when a
 /// language hint was passed). Chunks that disagree leave it unknown. A single
 /// transcript passes through untouched.
-fn join_chunks(transcripts: Vec<Transcript>) -> (String, Option<String>) {
+fn join_chunks(transcripts: Vec<BatchTranscript>) -> (String, Option<String>) {
     let language = agreed_language(&transcripts);
-    let text = match <[Transcript; 1]>::try_from(transcripts) {
+    let text = match <[BatchTranscript; 1]>::try_from(transcripts) {
         Ok([one]) => one.text,
         Err(many) => {
             chunking::join_transcripts(&many.iter().map(|t| t.text.as_str()).collect::<Vec<_>>())
@@ -1422,7 +1649,7 @@ fn join_chunks(transcripts: Vec<Transcript>) -> (String, Option<String>) {
 }
 
 /// The language every chunk's model reported, if they all agree.
-fn agreed_language(transcripts: &[Transcript]) -> Option<String> {
+fn agreed_language(transcripts: &[BatchTranscript]) -> Option<String> {
     let mut detected = transcripts.iter().map(|t| t.language.clone());
     detected
         .next()

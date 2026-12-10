@@ -4,11 +4,10 @@
 use anyhow::Result;
 use log::{debug, info, warn};
 use std::time::Instant;
-use transcribe_cpp::Transcript;
 
 use super::{
-    agreed_language, engine_error, post_process_transcription_text, real_time_factor, BatchContext,
-    Transcription, TranscriptionManager,
+    agreed_language, engine_error, post_process_transcription_text, real_time_factor, BatchBackend,
+    BatchContext, BatchTranscript, Transcription, TranscriptionManager,
 };
 use crate::audio_toolkit::chunking::Chunker;
 use crate::engine_supervisor::EngineError;
@@ -53,18 +52,19 @@ impl TranscriptionManager {
         self.initiate_model_load(false);
         // Read once: the model can't change until the job ends.
         let BatchContext {
+            backend,
             settings,
             active_model,
             setup,
-            ..
         } = self.batch_context(&audio)?;
+        let is_sidecar = matches!(backend, BatchBackend::Sidecar(_));
 
         let backend = settings.vad_backend;
         let app_handle = self.app_handle.clone();
         let mut chunker = Chunker::new(Box::new(move || create_detector(backend, &app_handle)));
         let mut pieces = audio.chunks(FEED_SAMPLES);
 
-        let mut transcripts: Vec<Transcript> = Vec::new();
+        let mut transcripts: Vec<BatchTranscript> = Vec::new();
         let mut done = 0;
         control.progress(done, total);
         loop {
@@ -86,8 +86,15 @@ impl TranscriptionManager {
                     attempts += 1;
                     // A fresh mark per chunk: a dictation's cancel stops only
                     // the chunk it caught, which is then tried again.
-                    let mark = self.engine.cancel_mark();
-                    match self.run_batch(mark, chunk.clone(), &setup.run_options, &active_model) {
+                    let marks = self.batch_marks();
+                    match self.run_batch_any(
+                        marks,
+                        chunk.clone(),
+                        &setup,
+                        &settings,
+                        &active_model,
+                        is_sidecar,
+                    ) {
                         Ok(transcript) => break transcript,
                         Err(EngineError::Cancelled) if attempts < MAX_CHUNK_ATTEMPTS => {
                             warn!("A background chunk was cancelled; trying it again");

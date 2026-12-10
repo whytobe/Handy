@@ -1,7 +1,8 @@
 use super::model_capabilities::{
     CapabilityProbe, CapabilityProber, Compatibility, GgufHeaderProber,
 };
-use crate::settings::{get_settings, write_settings};
+use super::sidecar::{self, SidecarKind};
+use crate::settings::{get_settings, write_settings, SidecarSettings};
 use anyhow::Result;
 use hf_hub::api::tokio::{ApiBuilder, CancellationToken, Progress};
 use hf_hub::{Cache, Repo, RepoType};
@@ -39,6 +40,9 @@ pub enum ModelSource {
     /// Already present on disk — a user-provided custom model, or one discovered
     /// in a shared cache. Nothing to download.
     Local,
+    /// Managed local Python sidecar (or optional external HTTP server) for
+    /// non-`transcribe-cpp` models such as Paxa PoopeyASR and VISAI OpenSpeech.
+    ManagedSidecar { kind: SidecarKind },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -866,6 +870,7 @@ pub struct RetiredModel {
 
 pub struct ModelManager {
     app_handle: AppHandle,
+    app_data_dir: PathBuf,
     models_dir: PathBuf,
     available_models: Mutex<HashMap<String, ModelInfo>>,
     cancel_flags: Arc<Mutex<HashMap<String, CancellationToken>>>,
@@ -880,13 +885,15 @@ pub struct ModelManager {
 impl ModelManager {
     pub fn new(app_handle: &AppHandle) -> Result<Self> {
         // Create models directory in app data
-        let models_dir = crate::portable::app_data_dir(app_handle)
-            .map_err(|e| anyhow::anyhow!("Failed to get app data dir: {}", e))?
-            .join("models");
+        let app_data_dir = crate::portable::app_data_dir(app_handle)
+            .map_err(|e| anyhow::anyhow!("Failed to get app data dir: {}", e))?;
+        let models_dir = app_data_dir.join("models");
 
         if !models_dir.exists() {
             fs::create_dir_all(&models_dir)?;
         }
+
+        let settings = get_settings(app_handle);
 
         let mut available_models = HashMap::new();
 
@@ -1062,6 +1069,7 @@ impl ModelManager {
         // only insert ids not already present) instead of showing as a bare cache
         // find. Additive — see `seed_catalog_models`.
         Self::seed_catalog_models(&mut available_models);
+        Self::seed_sidecar_models(&mut available_models, &settings.sidecar_settings);
 
         // Auto-discover custom transcribe-cpp models (.bin / .gguf) in the models directory
         if let Err(e) = Self::discover_custom_transcribe_models(&models_dir, &mut available_models)
@@ -1074,6 +1082,7 @@ impl ModelManager {
 
         let manager = Self {
             app_handle: app_handle.clone(),
+            app_data_dir,
             models_dir,
             available_models: Mutex::new(available_models),
             cancel_flags: Arc::new(Mutex::new(HashMap::new())),
@@ -1131,6 +1140,48 @@ impl ModelManager {
             }
         }
         info!("Seeded {} catalog model(s) into the registry", added);
+    }
+
+    /// Seed managed local sidecar models (Paxa PoopeyASR-50M and VISAI OpenSpeech).
+    fn seed_sidecar_models(
+        available_models: &mut HashMap<String, ModelInfo>,
+        sidecar_settings: &SidecarSettings,
+    ) {
+        for &kind in SidecarKind::all() {
+            let id = kind.model_id().to_string();
+            available_models.insert(
+                id.clone(),
+                ModelInfo {
+                    id,
+                    name: kind.display_name().to_string(),
+                    description: kind.description().to_string(),
+                    filename: String::new(),
+                    source: ModelSource::ManagedSidecar { kind },
+                    size_mb: kind.estimated_size_mb(sidecar_settings),
+                    is_downloaded: false,
+                    is_downloading: false,
+                    partial_size: 0,
+                    accuracy_score: kind.accuracy_score(),
+                    speed_score: kind.speed_score(),
+                    supports_translation: false,
+                    is_recommended: false,
+                    supported_languages: kind.supported_languages(),
+                    supports_language_selection: kind.supports_language_selection(),
+                    is_custom: false,
+                    supports_streaming: false,
+                    supports_language_detection: kind.supports_language_detection(),
+                },
+            );
+        }
+    }
+
+    /// Refresh sidecar readiness and estimated sizes (e.g. after updating
+    /// SidecarSettings) and notify the frontend.
+    pub fn refresh_sidecar_models(&self) -> Result<()> {
+        self.update_download_status()?;
+        self.auto_select_model_if_needed()?;
+        let _ = self.app_handle.emit("models-updated", ());
+        Ok(())
     }
 
     /// Claim the single rescan slot. Returns a guard that releases it on drop,
@@ -1316,10 +1367,19 @@ impl ModelManager {
         // two locks are never nested) so a mid-download entry is never dropped.
         let downloading_ids: HashSet<String> =
             self.cancel_flags.lock().unwrap().keys().cloned().collect();
+        let sidecar_settings = get_settings(&self.app_handle).sidecar_settings;
         let mut models = self.available_models.lock().unwrap();
         let mut vanished_models: Vec<String> = Vec::new();
 
         for model in models.values_mut() {
+            if let ModelSource::ManagedSidecar { kind } = &model.source {
+                model.is_downloaded =
+                    sidecar::is_sidecar_ready(&self.app_data_dir, *kind, &sidecar_settings);
+                model.is_downloading = false;
+                model.partial_size = 0;
+                model.size_mb = kind.estimated_size_mb(&sidecar_settings);
+                continue;
+            }
             if let ModelSource::HuggingFace { repo_id, revision } = &model.source {
                 // A models-dir copy counts too: mirror-fallback downloads land
                 // there, and it makes manual drop-ins of catalog files work.
@@ -2280,6 +2340,9 @@ impl ModelManager {
             ModelSource::Local => {
                 return Err(anyhow::anyhow!("No download source for model"));
             }
+            ModelSource::ManagedSidecar { kind } => {
+                return self.setup_sidecar_model(model_id, *kind).await;
+            }
         };
         let model_path = self.models_dir.join(&model_info.filename);
         let partial_path = self
@@ -2368,6 +2431,73 @@ impl ModelManager {
         Ok(())
     }
 
+    async fn setup_sidecar_model(&self, model_id: &str, kind: SidecarKind) -> Result<()> {
+        let settings = get_settings(&self.app_handle).sidecar_settings;
+
+        if sidecar::is_sidecar_ready(&self.app_data_dir, kind, &settings) {
+            self.update_download_status()?;
+            return Ok(());
+        }
+
+        {
+            let mut models = self.available_models.lock().unwrap();
+            if let Some(model) = models.get_mut(model_id) {
+                model.is_downloading = true;
+            }
+        }
+
+        let cancel_token = CancellationToken::new();
+        {
+            let mut flags = self.cancel_flags.lock().unwrap();
+            flags.insert(model_id.to_string(), cancel_token.clone());
+        }
+
+        let mut cleanup = DownloadCleanup {
+            available_models: &self.available_models,
+            cancel_flags: &self.cancel_flags,
+            model_id: model_id.to_string(),
+            disarmed: false,
+        };
+
+        let app_handle = self.app_handle.clone();
+        let target = ProgressTarget::own(model_id);
+        let setup_res = sidecar::setup_sidecar(
+            &self.app_handle,
+            &self.app_data_dir,
+            kind,
+            &settings,
+            &cancel_token,
+            move |downloaded, total, bytes_per_sec| {
+                let progress = target.progress(downloaded, total, bytes_per_sec);
+                let _ = app_handle.emit("model-download-progress", &progress);
+            },
+        )
+        .await;
+
+        if let Err(err) = setup_res {
+            if cancel_token.is_cancelled() {
+                info!("Sidecar setup cancelled for: {}", model_id);
+                return Ok(());
+            }
+            return Err(err);
+        }
+
+        cleanup.disarmed = true;
+        {
+            let mut models = self.available_models.lock().unwrap();
+            if let Some(model) = models.get_mut(model_id) {
+                model.is_downloading = false;
+                model.is_downloaded = true;
+                model.partial_size = 0;
+                model.size_mb = kind.estimated_size_mb(&settings);
+            }
+        }
+        self.cancel_flags.lock().unwrap().remove(model_id);
+        let _ = self.app_handle.emit("model-download-complete", model_id);
+        info!("Successfully set up sidecar model {}", model_id);
+        Ok(())
+    }
+
     pub fn delete_model(&self, model_id: &str) -> Result<()> {
         debug!("ModelManager: delete_model called for: {}", model_id);
 
@@ -2380,6 +2510,13 @@ impl ModelManager {
             model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
 
         debug!("ModelManager: Found model info: {:?}", model_info);
+
+        if let ModelSource::ManagedSidecar { kind } = &model_info.source {
+            sidecar::delete_sidecar(&self.app_data_dir, *kind)?;
+            self.update_download_status()?;
+            let _ = self.app_handle.emit("model-deleted", model_id);
+            return Ok(());
+        }
 
         if let ModelSource::HuggingFace { repo_id, revision } = &model_info.source {
             // Only this entry's own file, every cached copy of it. Other
@@ -2522,6 +2659,10 @@ impl ModelManager {
                 "Model is currently downloading: {}",
                 model_id
             ));
+        }
+
+        if let ModelSource::ManagedSidecar { kind } = &model_info.source {
+            return Ok(sidecar::sidecar_root(&self.app_data_dir, *kind));
         }
 
         if let ModelSource::HuggingFace { repo_id, revision } = &model_info.source {

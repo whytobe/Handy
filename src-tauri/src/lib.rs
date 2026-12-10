@@ -789,6 +789,7 @@ pub fn run(cli_args: CliArgs) {
             commands::models::get_transcription_model_status,
             commands::models::is_model_loading,
             commands::models::rescan_local_models,
+            commands::models::change_sidecar_settings,
             commands::audio::update_microphone_mode,
             commands::audio::get_microphone_mode,
             commands::audio::get_windows_microphone_permission_status,
@@ -1215,10 +1216,13 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
-        // No transcription teardown on exit: transcribe.cpp runs only in the
-        // worker process, which exits by itself as soon as this process's end
-        // of its stdin closes, even if it is hung. Waiting on an unload here
-        // could block quitting behind a hung model load.
+        // No blocking transcription teardown on exit: transcribe.cpp workers
+        // and managed Python sidecars exit automatically once their stdin closes.
+        tauri::RunEvent::Exit => {
+            if let Some(tm) = app.try_state::<Arc<TranscriptionManager>>() {
+                tm.request_unload();
+            }
+        }
         _ => {}
     });
 }

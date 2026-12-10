@@ -349,6 +349,83 @@ pub enum VadBackend {
     Earshot,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum PoopeyAsrWeights {
+    #[default]
+    Int8,
+    Bf16,
+    Fp32,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum VisaiMode {
+    #[default]
+    DecoderGreedy,
+    Ctc,
+    DecoderBeam,
+}
+
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Type, Default)]
+#[serde(default)]
+pub struct SidecarEndpointConfig {
+    /// Optional external server URL (e.g. Docker / remote GPU). Empty = managed local sidecar.
+    pub endpoint_url: String,
+    /// Optional bearer API key for the external server.
+    pub api_key: String,
+}
+
+impl fmt::Debug for SidecarEndpointConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SidecarEndpointConfig")
+            .field("endpoint_url", &self.endpoint_url)
+            .field(
+                "api_key",
+                &if self.api_key.is_empty() {
+                    ""
+                } else {
+                    "[REDACTED]"
+                },
+            )
+            .finish()
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Type, Default)]
+#[serde(default)]
+pub struct SidecarSettings {
+    pub paxa_poopeyasr: SidecarEndpointConfig,
+    pub paxa_poopeyasr_weights: PoopeyAsrWeights,
+    pub visai_openspeech: SidecarEndpointConfig,
+    pub visai_mode: VisaiMode,
+    pub visai_itn: bool,
+    pub visai_pnc: bool,
+    /// Optional Hugging Face read token (used for gated repos like `paxalabs/paxa-poopeyasr-50m`).
+    pub hf_token: String,
+}
+
+impl fmt::Debug for SidecarSettings {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SidecarSettings")
+            .field("paxa_poopeyasr", &self.paxa_poopeyasr)
+            .field("paxa_poopeyasr_weights", &self.paxa_poopeyasr_weights)
+            .field("visai_openspeech", &self.visai_openspeech)
+            .field("visai_mode", &self.visai_mode)
+            .field("visai_itn", &self.visai_itn)
+            .field("visai_pnc", &self.visai_pnc)
+            .field(
+                "hf_token",
+                &if self.hf_token.is_empty() {
+                    ""
+                } else {
+                    "[REDACTED]"
+                },
+            )
+            .finish()
+    }
+}
+
 /// When Handy's spoken-language detector picks the language for Auto.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
@@ -572,6 +649,9 @@ pub struct AppSettings {
     /// `overlay_position` (position `none` → style `None`).
     #[serde(default = "default_overlay_style")]
     pub overlay_style: OverlayStyle,
+    /// Configuration for local/external speech-to-text sidecars (Paxa PoopeyASR, VISAI OpenSpeech).
+    #[serde(default)]
+    pub sidecar_settings: SidecarSettings,
 }
 
 fn default_model() -> String {
@@ -1076,6 +1156,7 @@ pub fn get_default_settings() -> AppSettings {
         language_detection: LanguageDetectionMode::default(),
         language_detection_window_secs: default_language_detection_window_secs(),
         overlay_style: default_overlay_style(),
+        sidecar_settings: SidecarSettings::default(),
     }
 }
 
@@ -2140,6 +2221,20 @@ mod tests {
         let out = format!("{:?}", map);
         assert!(!out.contains("secret"));
         assert!(out.contains("[REDACTED]"));
+    }
+
+    #[test]
+    fn sidecar_settings_debug_redacts_secrets() {
+        let mut settings = get_default_settings();
+        settings.sidecar_settings.hf_token = "hf_secret_token_123".to_string();
+        settings.sidecar_settings.paxa_poopeyasr.api_key = "paxa_api_secret_456".to_string();
+        settings.sidecar_settings.visai_openspeech.api_key = "visai_api_secret_789".to_string();
+
+        let debug_output = format!("{:?}", settings);
+        assert!(!debug_output.contains("hf_secret_token_123"));
+        assert!(!debug_output.contains("paxa_api_secret_456"));
+        assert!(!debug_output.contains("visai_api_secret_789"));
+        assert!(debug_output.contains("[REDACTED]"));
     }
 
     #[test]

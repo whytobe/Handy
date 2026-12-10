@@ -804,6 +804,14 @@ async rescanLocalModels() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeSidecarSettings(sidecarSettings: SidecarSettings) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_sidecar_settings", { sidecarSettings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
@@ -1176,7 +1184,11 @@ language_detection_window_secs?: number;
  * not gated on this — that follows model capability. Migrated from the old
  * `overlay_position` (position `none` → style `None`).
  */
-overlay_style?: OverlayStyle }
+overlay_style?: OverlayStyle; 
+/**
+ * Configuration for local/external speech-to-text sidecars (Paxa PoopeyASR, VISAI OpenSpeech).
+ */
+sidecar_settings?: SidecarSettings }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
@@ -1333,7 +1345,12 @@ sha256: string | null } } |
  * Already present on disk — a user-provided custom model, or one discovered
  * in a shared cache. Nothing to download.
  */
-"Local"
+"Local" | 
+/**
+ * Managed local Python sidecar (or optional external HTTP server) for
+ * non-`transcribe-cpp` models such as Paxa PoopeyASR and VISAI OpenSpeech.
+ */
+{ ManagedSidecar: { kind: SidecarKind } }
 export type ModelUnloadTimeout = "never" | "immediately" | "min_2" | "min_5" | "min_10" | "min_15" | "hour_1" | "sec_15"
 export type Notice = { code: NoticeCode; level: NoticeLevel; source: NoticeSource; 
 /**
@@ -1379,6 +1396,7 @@ export type OverlayStyle = "none" | "minimal" | "live"
 export type PaginatedHistory = { entries: HistoryEntry[]; has_more: boolean }
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
 export type PermissionAccess = "allowed" | "denied" | "unknown"
+export type PoopeyAsrWeights = "int_8" | "bf_16" | "fp_32"
 /**
  * Request format a post-processing endpoint speaks. Built-in providers have a
  * fixed format; only the custom provider lets the user change it.
@@ -1472,6 +1490,21 @@ export type ShortcutActivation =
  */
 "hold_or_toggle"
 export type ShortcutBinding = { id: string; name: string; description: string; default_binding: string; current_binding: string }
+export type SidecarEndpointConfig = { 
+/**
+ * Optional external server URL (e.g. Docker / remote GPU). Empty = managed local sidecar.
+ */
+endpoint_url: string; 
+/**
+ * Optional bearer API key for the external server.
+ */
+api_key: string }
+export type SidecarKind = "paxa_poopey_asr" | "visai_open_speech"
+export type SidecarSettings = { paxa_poopeyasr: SidecarEndpointConfig; paxa_poopeyasr_weights: PoopeyAsrWeights; visai_openspeech: SidecarEndpointConfig; visai_mode: VisaiMode; visai_itn: boolean; visai_pnc: boolean; 
+/**
+ * Optional Hugging Face read token (used for gated repos like `paxalabs/paxa-poopeyasr-50m`).
+ */
+hf_token: string }
 export type SoundTheme = "marimba" | "pop" | "custom"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
@@ -1554,6 +1587,7 @@ export type TranscriptionOutcome =
 "failed"
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type VadBackend = "silero" | "earshot"
+export type VisaiMode = "decoder_greedy" | "ctc" | "decoder_beam"
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

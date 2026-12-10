@@ -1,7 +1,9 @@
-use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
+use crate::managers::model::{
+    ModelInfo, ModelManager, ModelSource, RetiredModel, LANGUAGE_DETECTOR_ID,
+};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
-use crate::settings::{get_settings, write_settings, ModelUnloadTimeout};
+use crate::settings::{get_settings, write_settings, ModelUnloadTimeout, SidecarSettings};
 use log::error;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -261,4 +263,38 @@ pub async fn cancel_download(
     model_manager
         .cancel_download(&model_id)
         .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_sidecar_settings(
+    app: AppHandle,
+    model_manager: State<'_, Arc<ModelManager>>,
+    transcription_manager: State<'_, Arc<TranscriptionManager>>,
+    sidecar_settings: SidecarSettings,
+) -> Result<(), String> {
+    let mut settings = get_settings(&app);
+    if settings.sidecar_settings == sidecar_settings {
+        return Ok(());
+    }
+    settings.sidecar_settings = sidecar_settings;
+    write_settings(&app, settings);
+
+    if let Some(current_id) = transcription_manager.get_current_model() {
+        if model_manager
+            .get_model_info(&current_id)
+            .is_some_and(|m| matches!(m.source, ModelSource::ManagedSidecar { .. }))
+        {
+            transcription_manager.reload_model_on_next_use();
+            if !transcription_manager.job_active() {
+                transcription_manager.request_unload();
+            }
+        }
+    }
+
+    model_manager
+        .refresh_sidecar_models()
+        .map_err(|e| e.to_string())?;
+    crate::tray::update_tray_menu(&app);
+    Ok(())
 }

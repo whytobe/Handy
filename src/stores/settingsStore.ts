@@ -6,6 +6,7 @@ import type {
   AudioDevice,
   PostProcessApiFormat,
   ChineseScript,
+  SidecarSettings,
   TranscribeAcceleratorSetting,
   ShortcutActivation,
   VadBackend,
@@ -217,6 +218,8 @@ const settingUpdaters: {
     commands.changeLanguageDetectionSetting(value as LanguageDetectionMode),
   language_detection_window_secs: (value) =>
     commands.changeLanguageDetectionWindowSetting(value as number),
+  sidecar_settings: (value) =>
+    commands.changeSidecarSettings(value as SidecarSettings),
 };
 
 export const useSettingsStore = create<SettingsStore>()(

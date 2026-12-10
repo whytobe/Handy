@@ -296,7 +296,8 @@
     "allLanguages": "Mind",
     "downloadingLine": "{{percent}}% letöltve ({{total}})",
     "customLine": "A modellek mappájából hozzáadva. Nincs értékelve.",
-    "legacyLine": "Régebbi letöltés. Nincs értékelve."
+    "legacyLine": "Régebbi letöltés. Nincs értékelve.",
+    "sidecarLine": "Managed local Python sidecar. Not graded."
   },
   "languagePicker": {
     "search": "Nyelvek keresése",
@@ -321,7 +322,8 @@
     "modelUnloaded": "A modell nincs betöltve",
     "noModelDownloadRequired": "Nincs modell, letöltés szükséges",
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Modellt akkor válthatsz, ha az Előzményekben futó átírás befejeződött."
+    "lockedWhileTranscribing": "Modellt akkor válthatsz, ha az Előzményekben futó átírás befejeződött.",
+    "sidecar": "Sidecar"
   },
   "settings": {
     "modelSettings": {
@@ -397,7 +399,8 @@
       "sections": {
         "yours": "Ezen a számítógépen",
         "fits": "A nyelveidhez",
-        "untested": "Nem tesztelt"
+        "untested": "Nem tesztelt",
+        "sidecars": "Local Sidecars"
       },
       "untestedNote": "Nem teszteltük őket a Handyvel. Lassabbak lehetnek, vagy több hibát véthetnek.",
       "untestedHidden_one": "Még {{count}} modell nincs diktálásra hangolva. Kereséssel megtalálod.",
@@ -431,6 +434,43 @@
       "rescan": {
         "label": "Újrakeresés",
         "tooltip": "A modellek mappájába vagy a Hugging Face gyorsítótárába a Handyn kívül hozzáadott modellek keresése"
+      },
+      "sidecarsNote": "Paxa PoopeyASR & VISAI OpenSpeech run via uv-managed Python 3.12 or an external HTTP endpoint.",
+      "sidecarSettings": "Sidecar settings",
+      "sidecars": {
+        "title": "Sidecar Settings",
+        "description": "Configure local Python sidecar options or point to an external HTTP inference server.",
+        "close": "Close",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "saveFailed": "Failed to save sidecar settings",
+        "poopeyGroup": "Paxa PoopeyASR-50M",
+        "poopeyWeights": "Weights",
+        "poopeyWeightsDesc": "Quantization variant to download and run locally (int8 is 57 MB and fastest on CPU).",
+        "weightsInt8": "int8 (57 MB, fastest CPU)",
+        "weightsBf16": "bf16 (101 MB)",
+        "weightsFp32": "fp32 (202 MB, full precision)",
+        "visaiGroup": "VISAI OpenSpeech",
+        "visaiMode": "Inference mode",
+        "visaiModeDesc": "Normal/Performance use the attention decoder; Flash uses the CTC head (fastest, cannot loop).",
+        "modeDecoderGreedy": "Normal (Decoder, greedy)",
+        "modeCtc": "Flash (CTC, fastest)",
+        "modeDecoderBeam": "Performance (Decoder, beam search)",
+        "visaiPnc": "Punctuation & capitalization",
+        "visaiPncDesc": "Applies in Normal and Performance decoder modes only (disabled in Flash CTC).",
+        "visaiItn": "Inverse text normalization (ITN)",
+        "visaiItnDesc": "Formats spoken numbers into written digits in decoder modes.",
+        "endpointUrl": "External endpoint URL (optional)",
+        "endpointUrlDesc": "Leave blank to let Handy spawn and manage the local Python sidecar automatically.",
+        "endpointPlaceholder": "http://127.0.0.1:8000",
+        "apiKey": "External API key (optional)",
+        "apiKeyDesc": "Bearer token sent to the external endpoint if required.",
+        "apiKeyPlaceholder": "Bearer token",
+        "hfGroup": "Hugging Face Access",
+        "hfToken": "Hugging Face token (optional)",
+        "hfTokenDesc": "Needed for gated models like paxalabs/paxa-poopeyasr-50m if not logged in with `hf auth login`.",
+        "hfTokenPlaceholder": "hf_..."
       }
     },
     "languages": {

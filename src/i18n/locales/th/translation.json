@@ -296,7 +296,8 @@
     "allLanguages": "ทั้งหมด",
     "downloadingLine": "กำลังดาวน์โหลด {{percent}}% จาก {{total}}",
     "customLine": "เพิ่มจากโฟลเดอร์โมเดลของคุณ ไม่มีการจัดระดับ",
-    "legacyLine": "ไฟล์ดาวน์โหลดรูปแบบเก่า ไม่มีการจัดระดับ"
+    "legacyLine": "ไฟล์ดาวน์โหลดรูปแบบเก่า ไม่มีการจัดระดับ",
+    "sidecarLine": "รันผ่าน Python sidecar ในเครื่อง ไม่มีการจัดระดับ"
   },
   "languagePicker": {
     "search": "ค้นหาภาษา",
@@ -321,7 +322,8 @@
     "modelUnloaded": "เอาโมเดลออกจากหน่วยความจำแล้ว",
     "noModelDownloadRequired": "ไม่มีโมเดล - ต้องดาวน์โหลด",
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "คุณจะสลับโมเดลได้เมื่อการถอดเสียงในหน้า “ประวัติ” เสร็จสิ้น"
+    "lockedWhileTranscribing": "คุณจะสลับโมเดลได้เมื่อการถอดเสียงในหน้า “ประวัติ” เสร็จสิ้น",
+    "sidecar": "Sidecar"
   },
   "settings": {
     "modelSettings": {
@@ -397,7 +399,8 @@
       "sections": {
         "yours": "ในเครื่องนี้",
         "fits": "เหมาะกับภาษาของคุณ",
-        "untested": "ยังไม่ได้ทดสอบ"
+        "untested": "ยังไม่ได้ทดสอบ",
+        "sidecars": "โมเดลเสริมในเครื่อง (Sidecar)"
       },
       "untestedNote": "ยังไม่ได้ทดสอบกับ Handy อาจทำงานช้ากว่าปกติหรือถอดเสียงผิดพลาดมากขึ้น",
       "untestedHidden_one": "มีอีก {{count}} โมเดลที่ไม่ได้ปรับแต่งสำหรับการพิมพ์ด้วยเสียง ค้นหาเพื่อเลือกใช้งาน",
@@ -431,6 +434,43 @@
       "rescan": {
         "label": "สแกนใหม่",
         "tooltip": "สแกนหาโมเดลที่เพิ่มในโฟลเดอร์โมเดลหรือแคชของ Hugging Face นอก Handy"
+      },
+      "sidecarsNote": "Paxa PoopeyASR และ VISAI OpenSpeech รันผ่าน Python 3.12 (จัดการด้วย uv) หรือเซิร์ฟเวอร์ HTTP ภายนอก",
+      "sidecarSettings": "ตั้งค่า Sidecar",
+      "sidecars": {
+        "title": "ตั้งค่า Sidecar",
+        "description": "ตั้งค่าการทำงานของ Python sidecar ในเครื่อง หรือกำหนด URL ของเซิร์ฟเวอร์ HTTP ภายนอก",
+        "close": "ปิด",
+        "save": "บันทึก",
+        "saving": "กำลังบันทึก…",
+        "cancel": "ยกเลิก",
+        "saveFailed": "บันทึกการตั้งค่า Sidecar ไม่สำเร็จ",
+        "poopeyGroup": "Paxa PoopeyASR-50M",
+        "poopeyWeights": "ขนาดไฟล์น้ำหนัก (Weights)",
+        "poopeyWeightsDesc": "เลือกรูปแบบความละเอียดของโมเดลสำหรับรันในเครื่อง (int8 ขนาด 57 MB เร็วที่สุดบน CPU)",
+        "weightsInt8": "int8 (57 MB, เร็วที่สุดบน CPU)",
+        "weightsBf16": "bf16 (101 MB)",
+        "weightsFp32": "fp32 (202 MB, ความละเอียดเต็ม)",
+        "visaiGroup": "VISAI OpenSpeech",
+        "visaiMode": "โหมดถอดเสียง",
+        "visaiModeDesc": "Normal/Performance ใช้ attention decoder ส่วน Flash ใช้ CTC head (เร็วที่สุด และไม่วนซ้ำ)",
+        "modeDecoderGreedy": "Normal (Decoder, greedy)",
+        "modeCtc": "Flash (CTC, เร็วที่สุด)",
+        "modeDecoderBeam": "Performance (Decoder, beam search)",
+        "visaiPnc": "เครื่องหมายวรรคตอนและตัวพิมพ์ใหญ่",
+        "visaiPncDesc": "ใช้ได้เฉพาะโหมด Normal และ Performance (ปิดอัตโนมัติในโหมด Flash CTC)",
+        "visaiItn": "จัดรูปแบบตัวเลขและหน่วย (ITN)",
+        "visaiItnDesc": "แปลงคำอ่านตัวเลขเป็นตัวเลขอารบิกในโหมด decoder",
+        "endpointUrl": "External endpoint URL (ไม่บังคับ)",
+        "endpointUrlDesc": "เว้นว่างไว้เพื่อให้ Handy เปิดและจัดการ Python sidecar ในเครื่องให้อัตโนมัติ",
+        "endpointPlaceholder": "http://127.0.0.1:8000",
+        "apiKey": "API key ของเซิร์ฟเวอร์ภายนอก (ไม่บังคับ)",
+        "apiKeyDesc": "Bearer token สำหรับส่งยืนยันตัวตนกับเซิร์ฟเวอร์ภายนอก (ถ้ามี)",
+        "apiKeyPlaceholder": "Bearer token",
+        "hfGroup": "การเข้าถึง Hugging Face",
+        "hfToken": "Hugging Face token (ไม่บังคับ)",
+        "hfTokenDesc": "จำเป็นสำหรับโมเดลที่ต้องขอสิทธิ์อย่าง paxalabs/paxa-poopeyasr-50m หากยังไม่ได้ล็อกอินด้วย `hf auth login`",
+        "hfTokenPlaceholder": "hf_..."
       }
     },
     "languages": {

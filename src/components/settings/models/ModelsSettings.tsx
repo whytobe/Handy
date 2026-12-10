@@ -12,6 +12,7 @@ import {
 import RetiredModelsNotice from "./RetiredModelsNotice";
 import { ModelRow } from "./ModelRow";
 import { Legend } from "./Legend";
+import { SidecarSettingsDialog } from "./SidecarSettingsDialog";
 import { useModelEntries } from "./modelEntries";
 
 /** Past this many models on disk, the rest fold under "Show N more". */
@@ -53,6 +54,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
   const { facts, lists } = useModelEntries();
   const { filters, setFilters, searching, matches } = useModelFilters();
   const [more, setMore] = useState(false);
+  const [sidecarOpen, setSidecarOpen] = useState(false);
 
   if (loading) {
     return (
@@ -101,6 +103,12 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
           rows: keep(lists.partial),
         },
         {
+          key: "sidecars",
+          label: t("settings.models.sections.sidecars"),
+          rows: keep(lists.sidecars),
+          note: t("settings.models.sidecarsNote"),
+        },
+        {
           key: "untested",
           label: t("settings.models.sections.untested"),
           rows: filters.query.trim() ? keep(lists.untested) : [],
@@ -133,6 +141,12 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
           label: t("modelTable.missingLanguage"),
           rows: lists.partial,
         },
+        {
+          key: "sidecars",
+          label: t("settings.models.sections.sidecars"),
+          rows: lists.sidecars,
+          note: t("settings.models.sidecarsNote"),
+        },
       ];
 
   return (
@@ -141,15 +155,24 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
           grades are for. */}
       <div className="mb-[16px] flex flex-none items-center justify-between gap-[12px] px-[12px]">
         <h1 className="text-xl font-semibold">{t("settings.models.title")}</h1>
-        {onChangeLanguages && (
+        <div className="flex items-center gap-[14px]">
           <button
             type="button"
-            onClick={onChangeLanguages}
+            onClick={() => setSidecarOpen(true)}
             className="shrink-0 cursor-pointer text-sm text-text underline decoration-line-strong underline-offset-[3px] hover:decoration-text focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
           >
-            {t("settings.models.changeLanguages")}
+            {t("settings.models.sidecarSettings")}
           </button>
-        )}
+          {onChangeLanguages && (
+            <button
+              type="button"
+              onClick={onChangeLanguages}
+              className="shrink-0 cursor-pointer text-sm text-text underline decoration-line-strong underline-offset-[3px] hover:decoration-text focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
+            >
+              {t("settings.models.changeLanguages")}
+            </button>
+          )}
+        </div>
       </div>
       <div className="mx-[12px] mb-[16px] flex-none empty:hidden">
         <RetiredModelsNotice />
@@ -176,6 +199,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         }
         thinEdge
       />
+      <SidecarSettingsDialog open={sidecarOpen} onOpenChange={setSidecarOpen} />
     </div>
   );
 };

@@ -31,11 +31,19 @@ export interface Lists {
   fits: Entry[];
   /** Curated, not on disk, missing one of your languages. */
   partial: Entry[];
+  /** Managed Python sidecar models not yet installed or connected. */
+  sidecars: Entry[];
   /** Not curated, not on disk: only found by searching. */
   untested: Entry[];
 }
 
-const KIND_ORDER = { curated: 0, catalog: 0, custom: 1, legacy: 2 } as const;
+const KIND_ORDER = {
+  curated: 0,
+  catalog: 0,
+  sidecar: 1,
+  custom: 2,
+  legacy: 3,
+} as const;
 
 /** Every model on the page, graded for `spoken_languages`, in sections. */
 export const useModelEntries = () => {
@@ -92,12 +100,17 @@ export const useModelEntries = () => {
           byFit(a, b),
       );
     const rest = entries.filter((e) => !onDisk(e));
-    const curated = rest.filter((e) => e.kind === "curated").sort(byFit);
+    const sidecars = rest.filter((e) => e.kind === "sidecar").sort(byFit);
+    const nonSidecarRest = rest.filter((e) => e.kind !== "sidecar");
+    const curated = nonSidecarRest
+      .filter((e) => e.kind === "curated")
+      .sort(byFit);
     return {
       yours,
       fits: curated.filter((e) => !facts.missing(e.model).length),
       partial: curated.filter((e) => facts.missing(e.model).length > 0),
-      untested: rest.filter((e) => e.kind !== "curated").sort(byFit),
+      sidecars,
+      untested: nonSidecarRest.filter((e) => e.kind !== "curated").sort(byFit),
     };
   }, [entries, infos, current, facts]);
 

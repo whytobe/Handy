@@ -118,6 +118,8 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
           })}
         </span>
       )
+    ) : entry.kind === "sidecar" ? (
+      t("modelTable.sidecarLine")
     ) : entry.kind === "custom" ? (
       t("modelTable.customLine")
     ) : entry.kind === "legacy" ? (
@@ -173,6 +175,7 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
           {role && !tail && (
             <Tag {...vt?.("r")}>{t(`modelTable.roles.${ROLE_KEYS[role]}`)}</Tag>
           )}
+          {entry.kind === "sidecar" && <Tag>{t("modelSelector.sidecar")}</Tag>}
           {entry.kind === "custom" && <Tag>{t("modelSelector.custom")}</Tag>}
           {entry.kind === "legacy" && (
             <Tag>{t("onboarding.migration.oldFormat")}</Tag>

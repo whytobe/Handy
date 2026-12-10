@@ -121,6 +121,28 @@ pub struct PostProcessProvider {
     pub api_format: PostProcessApiFormat,
 }
 
+/// What level of focused window context to capture and send alongside
+/// Post-Processing or Text Transform LLM requests.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WindowContextMode {
+    #[default]
+    Off,
+    Accessibility,
+    Ocr,
+    Vision,
+}
+
+/// When to render an animated glow border around the currently focused window (macOS).
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum WindowGlowMode {
+    Off,
+    WindowContextOnly,
+    #[default]
+    Always,
+}
+
 /// How the dedicated Text Transform shortcut behaves when triggered.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
 #[serde(rename_all = "snake_case")]
@@ -650,6 +672,16 @@ pub struct AppSettings {
     #[serde(default = "default_transform_clipboard_fallback")]
     pub transform_clipboard_fallback: bool,
     #[serde(default)]
+    pub window_context_mode: WindowContextMode,
+    #[serde(default = "default_window_context_for_post_process")]
+    pub window_context_for_post_process: bool,
+    #[serde(default = "default_window_context_for_transform")]
+    pub window_context_for_transform: bool,
+    #[serde(default = "default_window_context_excluded_apps")]
+    pub window_context_excluded_apps: Vec<String>,
+    #[serde(default)]
+    pub window_glow_mode: WindowGlowMode,
+    #[serde(default)]
     pub mute_while_recording: bool,
     #[serde(default)]
     pub append_trailing_space: bool,
@@ -1102,6 +1134,25 @@ fn default_transform_clipboard_fallback() -> bool {
     true
 }
 
+fn default_window_context_for_post_process() -> bool {
+    true
+}
+
+fn default_window_context_for_transform() -> bool {
+    true
+}
+
+fn default_window_context_excluded_apps() -> Vec<String> {
+    vec![
+        "com.1password.1password".to_string(),
+        "com.agilebits.onepassword7".to_string(),
+        "com.bitwarden.desktop".to_string(),
+        "com.apple.Passwords".to_string(),
+        "com.apple.keychainaccess".to_string(),
+        "org.keepassxc.keepassxc".to_string(),
+    ]
+}
+
 fn default_transcribe_gpu_device() -> Option<String> {
     None // automatic device selection
 }
@@ -1365,6 +1416,11 @@ pub fn get_default_settings() -> AppSettings {
         transform_default_dictation_prompt_id: None,
         transform_app_rules: default_transform_app_rules(),
         transform_clipboard_fallback: default_transform_clipboard_fallback(),
+        window_context_mode: WindowContextMode::default(),
+        window_context_for_post_process: default_window_context_for_post_process(),
+        window_context_for_transform: default_window_context_for_transform(),
+        window_context_excluded_apps: default_window_context_excluded_apps(),
+        window_glow_mode: WindowGlowMode::default(),
         mute_while_recording: false,
         append_trailing_space: false,
         app_language: default_app_language(),
@@ -2767,6 +2823,39 @@ mod tests {
         assert_eq!(
             merge_preserving_unknown_fields(Some(&non_object), serialized.clone()),
             serialized
+        );
+    }
+
+    #[test]
+    fn window_context_settings_defaults_and_backward_compat_deserialize() {
+        let defaults = get_default_settings();
+        assert_eq!(defaults.window_context_mode, WindowContextMode::Off);
+        assert_eq!(defaults.window_glow_mode, WindowGlowMode::Always);
+        assert!(defaults.window_context_for_post_process);
+        assert!(defaults.window_context_for_transform);
+        assert!(defaults
+            .window_context_excluded_apps
+            .iter()
+            .any(|id| id == "com.1password.1password"));
+        assert!(defaults
+            .window_context_excluded_apps
+            .iter()
+            .any(|id| id == "com.apple.Passwords"));
+
+        // Older settings stores without the window_context_* keys must still
+        // deserialize cleanly and receive the default values.
+        let legacy_json = serde_json::json!({
+            "selected_model": "small",
+            "post_process_enabled": true
+        });
+        let loaded: AppSettings = serde_json::from_value(legacy_json).unwrap();
+        assert_eq!(loaded.window_context_mode, WindowContextMode::Off);
+        assert_eq!(loaded.window_glow_mode, WindowGlowMode::Always);
+        assert!(loaded.window_context_for_post_process);
+        assert!(loaded.window_context_for_transform);
+        assert_eq!(
+            loaded.window_context_excluded_apps,
+            default_window_context_excluded_apps()
         );
     }
 }

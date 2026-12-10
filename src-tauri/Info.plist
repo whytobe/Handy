@@ -4,5 +4,7 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Request microphone access to transcribe audio locally</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Optional screen capture access to read focused window context for AI post-processing and text transforms.</string>
 </dict>
 </plist>

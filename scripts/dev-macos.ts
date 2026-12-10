@@ -118,6 +118,8 @@ function buildInfoPlist(
 \t<true/>
 \t<key>NSMicrophoneUsageDescription</key>
 \t<string>Request microphone access to transcribe audio locally</string>
+\t<key>NSScreenCaptureUsageDescription</key>
+\t<string>Optional screen capture access to read focused window context for AI post-processing and text transforms.</string>
 \t<key>NSAppTransportSecurity</key>
 \t<dict>
 \t\t<key>NSAllowsLocalNetworking</key>

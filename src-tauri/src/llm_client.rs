@@ -5,13 +5,104 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
 use std::error::Error as StdError;
+use std::fmt;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageAttachment {
+    pub mime_type: String,
+    pub base64_data: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LlmRequestError {
+    VisionUnsupported(String),
+    Other(String),
+}
+
+impl fmt::Display for LlmRequestError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            LlmRequestError::VisionUnsupported(msg) | LlmRequestError::Other(msg) => {
+                f.write_str(msg)
+            }
+        }
+    }
+}
+
+impl LlmRequestError {
+    pub fn into_message(self) -> String {
+        match self {
+            LlmRequestError::VisionUnsupported(msg) | LlmRequestError::Other(msg) => msg,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
+enum ChatMessageContent {
+    Text(String),
+    Parts(Vec<Value>),
+}
 
 #[derive(Debug, Serialize)]
 struct ChatMessage {
     role: String,
-    content: String,
+    content: ChatMessageContent,
+}
+
+impl ChatMessage {
+    fn text(role: &str, content: String) -> Self {
+        Self {
+            role: role.to_string(),
+            content: ChatMessageContent::Text(content),
+        }
+    }
+
+    fn openai_user(text: String, image: Option<&ImageAttachment>) -> Self {
+        match image {
+            Some(img) => Self {
+                role: "user".to_string(),
+                content: ChatMessageContent::Parts(vec![
+                    serde_json::json!({
+                        "type": "text",
+                        "text": text,
+                    }),
+                    serde_json::json!({
+                        "type": "image_url",
+                        "image_url": {
+                            "url": format!("data:{};base64,{}", img.mime_type, img.base64_data),
+                        },
+                    }),
+                ]),
+            },
+            None => Self::text("user", text),
+        }
+    }
+
+    fn anthropic_user(text: String, image: Option<&ImageAttachment>) -> Self {
+        match image {
+            Some(img) => Self {
+                role: "user".to_string(),
+                content: ChatMessageContent::Parts(vec![
+                    serde_json::json!({
+                        "type": "image",
+                        "source": {
+                            "type": "base64",
+                            "media_type": img.mime_type,
+                            "data": img.base64_data,
+                        },
+                    }),
+                    serde_json::json!({
+                        "type": "text",
+                        "text": text,
+                    }),
+                ]),
+            },
+            None => Self::text("user", text),
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -57,7 +148,7 @@ impl ReasoningParams {
 
 /// Pick the reasoning-disable request fields an endpoint understands.
 /// Unknown endpoints get the common OpenAI-style field; if they reject it,
-/// the request is retried without it (see `send_chat_completion_with_schema`).
+/// the request is retried without it (see `send_chat_completion_with_schema_and_media`).
 fn reasoning_disable_params(provider: &PostProcessProvider) -> ReasoningParams {
     let base_url = provider.base_url.to_lowercase();
     if base_url.contains("api.deepseek.com") {
@@ -110,6 +201,29 @@ fn remember_rejection(key: String) {
     }
 }
 
+/// Endpoints (base_url|model) that rejected multimodal image attachments with
+/// 400/422. Remembered for the process lifetime so later dictations skip
+/// sending screenshots and use local OCR text instead.
+fn vision_rejections() -> &'static Mutex<HashSet<String>> {
+    static REJECTED: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    REJECTED.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+pub fn is_known_vision_rejected(provider: &PostProcessProvider, model: &str) -> bool {
+    let key = endpoint_key(provider, model);
+    vision_rejections()
+        .lock()
+        .map(|set| set.contains(&key))
+        .unwrap_or(false)
+}
+
+pub fn remember_vision_rejection(provider: &PostProcessProvider, model: &str) {
+    let key = endpoint_key(provider, model);
+    if let Ok(mut set) = vision_rejections().lock() {
+        set.insert(key);
+    }
+}
+
 #[derive(Debug, Serialize)]
 struct ChatCompletionRequest {
     model: String,
@@ -145,6 +259,8 @@ const ANTHROPIC_MAX_TOKENS: u32 = 4096;
 struct AnthropicMessagesRequest {
     model: String,
     max_tokens: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system: Option<String>,
     messages: Vec<ChatMessage>,
 }
 
@@ -400,7 +516,7 @@ fn report_reqwest_error(context: &str, error: &reqwest::Error) -> String {
     details
 }
 
-/// Send a chat completion request to an OpenAI-compatible API
+/// Send a chat completion request to an OpenAI-compatible or Anthropic API.
 /// Returns Ok(Some(content)) on success, Ok(None) if response has no content,
 /// or Err on actual errors (HTTP, parsing, etc.)
 pub async fn send_chat_completion(
@@ -410,11 +526,26 @@ pub async fn send_chat_completion(
     prompt: String,
     disable_reasoning: bool,
 ) -> Result<Option<String>, String> {
+    send_chat_completion_with_media(provider, api_key, model, prompt, disable_reasoning, None)
+        .await
+        .map_err(LlmRequestError::into_message)
+}
+
+/// Multimodal variant of `send_chat_completion`, classifying 400/422 failures on
+/// image-bearing requests as `LlmRequestError::VisionUnsupported`.
+pub async fn send_chat_completion_with_media(
+    provider: &PostProcessProvider,
+    api_key: String,
+    model: &str,
+    prompt: String,
+    disable_reasoning: bool,
+    image: Option<&ImageAttachment>,
+) -> Result<Option<String>, LlmRequestError> {
     if provider.api_format == PostProcessApiFormat::Anthropic {
-        return send_anthropic_message(provider, api_key, model, prompt).await;
+        return send_anthropic_message(provider, api_key, model, prompt, None, image).await;
     }
 
-    send_chat_completion_with_schema(
+    send_chat_completion_with_schema_and_media(
         provider,
         api_key,
         model,
@@ -422,11 +553,12 @@ pub async fn send_chat_completion(
         None,
         None,
         disable_reasoning,
+        image,
     )
     .await
 }
 
-/// Send a chat completion request with structured output support.
+/// Send a chat completion request with structured output and optional image support.
 /// When json_schema is provided, uses structured outputs mode.
 /// system_prompt is used as the system message when provided.
 ///
@@ -436,7 +568,8 @@ pub async fn send_chat_completion(
 /// upstreams reject with 400), so a 400/422 answer to such a request triggers
 /// one retry without the fields, and the rejection is remembered per
 /// (base_url, model) so later requests skip the failing attempt entirely.
-pub async fn send_chat_completion_with_schema(
+#[allow(clippy::too_many_arguments)]
+pub async fn send_chat_completion_with_schema_and_media(
     provider: &PostProcessProvider,
     api_key: String,
     model: &str,
@@ -444,7 +577,20 @@ pub async fn send_chat_completion_with_schema(
     system_prompt: Option<String>,
     json_schema: Option<Value>,
     disable_reasoning: bool,
-) -> Result<Option<String>, String> {
+    image: Option<&ImageAttachment>,
+) -> Result<Option<String>, LlmRequestError> {
+    if provider.api_format == PostProcessApiFormat::Anthropic {
+        return send_anthropic_message(
+            provider,
+            api_key,
+            model,
+            user_content,
+            system_prompt,
+            image,
+        )
+        .await;
+    }
+
     let base_url = provider.base_url.trim_end_matches('/');
     let url = format!("{}/chat/completions", base_url);
 
@@ -453,24 +599,18 @@ pub async fn send_chat_completion_with_schema(
         sanitized_url_for_log(&url)
     );
 
-    let client = create_client(provider, &api_key)?;
+    let client = create_client(provider, &api_key).map_err(LlmRequestError::Other)?;
 
     // Build messages vector
     let mut messages = Vec::new();
 
     // Add system prompt if provided
     if let Some(system) = system_prompt {
-        messages.push(ChatMessage {
-            role: "system".to_string(),
-            content: system,
-        });
+        messages.push(ChatMessage::text("system", system));
     }
 
     // Add user message
-    messages.push(ChatMessage {
-        role: "user".to_string(),
-        content: user_content,
-    });
+    messages.push(ChatMessage::openai_user(user_content, image));
 
     // Build response_format if schema is provided
     let response_format = json_schema.map(|schema| ResponseFormat {
@@ -502,7 +642,7 @@ pub async fn send_chat_completion_with_schema(
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| report_reqwest_error("HTTP request failed", &e))?;
+        .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP request failed", &e)))?;
     let mut status = response.status();
     debug!(
         "Chat completion response received with status {} over {:?} from {}",
@@ -531,7 +671,7 @@ pub async fn send_chat_completion_with_schema(
             .json(&request_body)
             .send()
             .await
-            .map_err(|e| report_reqwest_error("HTTP retry failed", &e))?;
+            .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP retry failed", &e)))?;
         status = response.status();
         debug!(
             "Chat completion retry response received with status {} over {:?} from {}",
@@ -554,16 +694,16 @@ pub async fn send_chat_completion_with_schema(
             .text()
             .await
             .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
-        return Err(format!(
-            "API request failed with status {}: {}",
-            status, error_text
-        ));
+        let msg = format!("API request failed with status {}: {}", status, error_text);
+        if image.is_some() && matches!(status.as_u16(), 400 | 422) {
+            return Err(LlmRequestError::VisionUnsupported(msg));
+        }
+        return Err(LlmRequestError::Other(msg));
     }
 
-    let completion: ChatCompletionResponse = response
-        .json()
-        .await
-        .map_err(|e| report_reqwest_error("Failed to parse API response", &e))?;
+    let completion: ChatCompletionResponse = response.json().await.map_err(|e| {
+        LlmRequestError::Other(report_reqwest_error("Failed to parse API response", &e))
+    })?;
 
     let Some(choice) = completion.choices.into_iter().next() else {
         return Ok(None);
@@ -573,7 +713,9 @@ pub async fn send_chat_completion_with_schema(
     // it would silently drop the end of the dictation (or, for structured
     // output, paste unparseable JSON).
     if choice.finish_reason.as_deref() == Some("length") {
-        return Err("Response was truncated at the provider's output token limit".to_string());
+        return Err(LlmRequestError::Other(
+            "Response was truncated at the provider's output token limit".to_string(),
+        ));
     }
 
     Ok(choice.message.content)
@@ -589,7 +731,9 @@ async fn send_anthropic_message(
     api_key: String,
     model: &str,
     prompt: String,
-) -> Result<Option<String>, String> {
+    system_prompt: Option<String>,
+    image: Option<&ImageAttachment>,
+) -> Result<Option<String>, LlmRequestError> {
     let url = format!("{}/messages", provider.base_url.trim_end_matches('/'));
 
     debug!(
@@ -600,18 +744,17 @@ async fn send_anthropic_message(
     let request_body = AnthropicMessagesRequest {
         model: model.to_string(),
         max_tokens: ANTHROPIC_MAX_TOKENS,
-        messages: vec![ChatMessage {
-            role: "user".to_string(),
-            content: prompt,
-        }],
+        system: system_prompt,
+        messages: vec![ChatMessage::anthropic_user(prompt, image)],
     };
 
-    let response = create_client(provider, &api_key)?
+    let response = create_client(provider, &api_key)
+        .map_err(LlmRequestError::Other)?
         .post(&url)
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| report_reqwest_error("HTTP request failed", &e))?;
+        .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP request failed", &e)))?;
     let status = response.status();
     debug!(
         "Anthropic Messages response received with status {} over {:?} from {}",
@@ -625,24 +768,24 @@ async fn send_anthropic_message(
             .text()
             .await
             .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
-        return Err(format!(
-            "API request failed with status {}: {}",
-            status, error_text
-        ));
+        let msg = format!("API request failed with status {}: {}", status, error_text);
+        if image.is_some() && matches!(status.as_u16(), 400 | 422) {
+            return Err(LlmRequestError::VisionUnsupported(msg));
+        }
+        return Err(LlmRequestError::Other(msg));
     }
 
-    let message: AnthropicMessagesResponse = response
-        .json()
-        .await
-        .map_err(|e| report_reqwest_error("Failed to parse API response", &e))?;
+    let message: AnthropicMessagesResponse = response.json().await.map_err(|e| {
+        LlmRequestError::Other(report_reqwest_error("Failed to parse API response", &e))
+    })?;
 
     // A response cut off at the token budget is incomplete; pasting it would
     // silently drop the end of the dictation.
     if message.stop_reason.as_deref() == Some("max_tokens") {
-        return Err(format!(
+        return Err(LlmRequestError::Other(format!(
             "Response was truncated at the {} token limit",
             ANTHROPIC_MAX_TOKENS
-        ));
+        )));
     }
 
     Ok(message.into_text())
@@ -825,10 +968,7 @@ mod tests {
     fn request_json(reasoning: ReasoningParams) -> Value {
         let request = ChatCompletionRequest {
             model: "test-model".to_string(),
-            messages: vec![ChatMessage {
-                role: "user".to_string(),
-                content: "hi".to_string(),
-            }],
+            messages: vec![ChatMessage::text("user", "hi".to_string())],
             stream: false,
             response_format: None,
             reasoning,
@@ -1034,16 +1174,93 @@ mod tests {
         let request = AnthropicMessagesRequest {
             model: "claude-haiku".to_string(),
             max_tokens: ANTHROPIC_MAX_TOKENS,
-            messages: vec![ChatMessage {
-                role: "user".to_string(),
-                content: "hi".to_string(),
-            }],
+            system: None,
+            messages: vec![ChatMessage::text("user", "hi".to_string())],
         };
         let json = serde_json::to_value(&request).unwrap();
         assert_eq!(json["max_tokens"], ANTHROPIC_MAX_TOKENS);
         assert_eq!(json["messages"][0]["role"], "user");
+        assert_eq!(json["messages"][0]["content"], "hi");
+        assert!(json.get("system").is_none());
         assert!(json.get("stream").is_none());
         assert!(json.get("reasoning_effort").is_none());
+    }
+
+    #[test]
+    fn multimodal_messages_serialize_expected_openai_and_anthropic_shapes() {
+        let img = ImageAttachment {
+            mime_type: "image/jpeg".to_string(),
+            base64_data: "AQID".to_string(),
+        };
+
+        let openai_msg = ChatMessage::openai_user("describe".to_string(), Some(&img));
+        let openai_json = serde_json::to_value(&openai_msg).unwrap();
+        assert_eq!(openai_json["role"], "user");
+        assert_eq!(openai_json["content"][0]["type"], "text");
+        assert_eq!(openai_json["content"][0]["text"], "describe");
+        assert_eq!(openai_json["content"][1]["type"], "image_url");
+        assert_eq!(
+            openai_json["content"][1]["image_url"]["url"],
+            "data:image/jpeg;base64,AQID"
+        );
+
+        let anthropic_req = AnthropicMessagesRequest {
+            model: "claude-haiku".to_string(),
+            max_tokens: ANTHROPIC_MAX_TOKENS,
+            system: Some("sys".to_string()),
+            messages: vec![ChatMessage::anthropic_user(
+                "describe".to_string(),
+                Some(&img),
+            )],
+        };
+        let anthropic_json = serde_json::to_value(&anthropic_req).unwrap();
+        assert_eq!(anthropic_json["system"], "sys");
+        assert_eq!(anthropic_json["messages"][0]["content"][0]["type"], "image");
+        assert_eq!(
+            anthropic_json["messages"][0]["content"][0]["source"]["type"],
+            "base64"
+        );
+        assert_eq!(
+            anthropic_json["messages"][0]["content"][0]["source"]["media_type"],
+            "image/jpeg"
+        );
+        assert_eq!(
+            anthropic_json["messages"][0]["content"][0]["source"]["data"],
+            "AQID"
+        );
+        assert_eq!(anthropic_json["messages"][0]["content"][1]["type"], "text");
+        assert_eq!(
+            anthropic_json["messages"][0]["content"][1]["text"],
+            "describe"
+        );
+    }
+
+    #[tokio::test]
+    async fn multimodal_400_is_classified_as_vision_unsupported_and_memoized() {
+        let base_url =
+            serve_one_response("400 Bad Request", r#"{"error":"images not supported"}"#).await;
+        let prov = provider("custom", &base_url);
+        let img = ImageAttachment {
+            mime_type: "image/jpeg".to_string(),
+            base64_data: "AQID".to_string(),
+        };
+
+        assert!(!is_known_vision_rejected(&prov, "text-only-model"));
+        let err = send_chat_completion_with_media(
+            &prov,
+            "key".to_string(),
+            "text-only-model",
+            "hello".to_string(),
+            false,
+            Some(&img),
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(err, LlmRequestError::VisionUnsupported(_)));
+
+        remember_vision_rejection(&prov, "text-only-model");
+        assert!(is_known_vision_rejected(&prov, "text-only-model"));
+        assert!(!is_known_vision_rejected(&prov, "other-vision-model"));
     }
 
     #[test]

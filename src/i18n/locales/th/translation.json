@@ -738,7 +738,7 @@
         "promptLabelPlaceholder": "ป้อนชื่อพรอมต์",
         "promptInstructions": "คำสั่งพรอมต์",
         "promptInstructionsPlaceholder": "เขียนคำสั่งที่จะใช้หลังจากการถอดเสียง ตัวอย่าง: ปรับปรุงไวยากรณ์และความชัดเจนของข้อความต่อไปนี้: ${output}",
-        "promptTip": "เคล็ดลับ: ใช้ <code>${output}</code> เพื่อแทรกข้อความที่ถอดได้ลงในพรอมต์",
+        "promptTip": "เคล็ดลับ: ใช้ <code>${output}</code> เพื่อแทรกข้อความที่ถอดได้ลงในพรอมต์ และใช้ <code>${window_title}</code>, <code>${surrounding_text}</code> หรือ <code>${window_context}</code> ได้ตามต้องการสำหรับบริบทหน้าต่างที่โฟกัสอยู่",
         "updatePrompt": "อัปเดตพรอมต์",
         "deletePrompt": "ลบพรอมต์",
         "createPrompt": "สร้างพรอมต์",
@@ -999,7 +999,7 @@
         "promptLabelPlaceholder": "ป้อนชื่อพรอมต์",
         "promptInstructions": "คำสั่งพรอมต์",
         "promptInstructionsPlaceholder": "เขียนคำสั่งสำหรับการแปลงข้อความหรือจัดสไตล์การพูด...",
-        "promptTip": "เคล็ดลับ: ใช้ <code>${text}</code> สำหรับข้อความที่เลือก, <code>${instruction}</code> หรือ <code>${output}</code> สำหรับคำพูด และ <code>${app}</code> สำหรับชื่อแอปปัจจุบัน",
+        "promptTip": "เคล็ดลับ: ใช้ <code>${text}</code> สำหรับข้อความที่เลือก, <code>${instruction}</code> หรือ <code>${output}</code> สำหรับคำพูด, <code>${app}</code> สำหรับชื่อแอปปัจจุบัน และใช้ <code>${window_title}</code>, <code>${surrounding_text}</code> หรือ <code>${window_context}</code> ได้ตามต้องการสำหรับบริบทหน้าต่าง",
         "updatePrompt": "อัปเดตพรอมต์",
         "deletePrompt": "ลบพรอมต์",
         "createPrompt": "สร้างพรอมต์",
@@ -1039,6 +1039,67 @@
       "provider": {
         "title": "ผู้ให้บริการ AI",
         "sharedNote": "การแปลงข้อความใช้ผู้ให้บริการ AI, คีย์ API และโมเดลร่วมกับการปรับแต่งข้อความ (Post Processing)"
+      }
+    },
+    "windowContext": {
+      "title": "บริบทหน้าต่างที่โฟกัสอยู่",
+      "sharedNote": "การตั้งค่าบริบทหน้าต่างจะใช้ร่วมกันระหว่างการปรับแต่งข้อความ (Post Processing) และการแปลงข้อความ (Text Transform)",
+      "macosOnlyNotice": "การดึงบริบทหน้าต่างที่โฟกัสอยู่ (Accessibility และ ScreenCaptureKit) รองรับเฉพาะบน macOS ในตอนนี้",
+      "mode": {
+        "title": "โหมดการเก็บข้อมูล",
+        "description": "เลือกว่าจะเก็บข้อมูลใดจากหน้าต่างที่กำลังโฟกัสอยู่เมื่อเริ่มอัดเสียง",
+        "options": {
+          "off": "ปิด",
+          "accessibility": "ข้อความจาก Accessibility (เร็ว)",
+          "ocr": "จับภาพหน้าต่าง → OCR บนเครื่อง",
+          "vision": "จับภาพหน้าต่าง (Vision LLM)"
+        },
+        "descriptions": {
+          "off": "ไม่เก็บชื่อหน้าต่าง ข้อความรอบเคอร์เซอร์ หรือภาพหน้าจอ",
+          "accessibility": "อ่านชื่อหน้าต่าง เอกสาร/URL ข้อความรอบเคอร์เซอร์ และข้อความบนหน้าต่างผ่านสิทธิ์ Accessibility",
+          "ocr": "ใช้ข้อมูล Accessibility ร่วมกับการอ่านข้อความจากภาพหน้าต่างบนเครื่องด้วย Vision OCR ใช้ได้กับทุกโมเดลข้อความ",
+          "vision": "ใช้ข้อมูล Accessibility ร่วมกับภาพหน้าต่างที่ย่อขนาดแล้วสำหรับโมเดล Vision และสลับไปใช้ OCR อัตโนมัติหากโมเดลไม่รองรับรูปภาพ"
+        }
+      },
+      "permission": {
+        "missing": "ต้องได้รับสิทธิ์การบันทึกหน้าจอ (Screen Recording) สำหรับโหมดจับภาพหน้าต่างและ OCR หากยังไม่ได้อนุญาต ระบบจะใช้เฉพาะข้อความจาก Accessibility และอาจต้องเปิด Handy ใหม่หลังอนุญาต",
+        "grant": "อนุญาตสิทธิ์",
+        "openSettings": "เปิดการตั้งค่าระบบ",
+        "recheck": "ตรวจสอบสิทธิ์อีกครั้ง"
+      },
+      "forPostProcess": {
+        "label": "ใช้ในการปรับแต่งข้อความ (Post-Processing)",
+        "description": "แนบบริบทของหน้าต่างที่โฟกัสอยู่เมื่อสั่งถอดเสียงพร้อมปรับแต่งข้อความ"
+      },
+      "forTransform": {
+        "label": "ใช้ในการแปลงข้อความ (Text Transform)",
+        "description": "แนบบริบทของหน้าต่างที่โฟกัสอยู่เมื่อใช้ปุ่มลัดแปลงข้อความหรือปุ่มลัดตามพรอมต์"
+      },
+      "excludedApps": {
+        "title": "แอปที่ยกเว้น",
+        "description": "Bundle ID หรือชื่อแอปที่จะข้ามการเก็บข้อมูลเสมอ ทั้งนี้ช่องรหัสผ่านและ Secure Input จะถูกข้ามโดยอัตโนมัติอยู่แล้ว",
+        "placeholder": "เช่น com.apple.Notes",
+        "add": "เพิ่ม",
+        "remove": "ลบ {{app}}",
+        "duplicate": "{{app}} อยู่ในรายการแอปที่ยกเว้นแล้ว"
+      }
+    },
+    "windowGlow": {
+      "title": "แสงขอบหน้าต่างที่โฟกัส",
+      "description": "แสดงเอฟเฟกต์แสงไล่สีรอบหน้าต่างที่โฟกัสอยู่ขณะกำลังพูดหรือประมวลผล (macOS)",
+      "modes": {
+        "always": {
+          "label": "ทุกครั้งที่พูดและแปลงข้อความ",
+          "description": "แสดงแสงรอบหน้าต่างที่โฟกัสทุกครั้งที่กำลังพูดหรือแปลงข้อความ"
+        },
+        "window_context_only": {
+          "label": "เฉพาะเมื่อใช้ Window Context",
+          "description": "แสดงแสงเฉพาะเมื่อขั้นตอนนั้นเปิดใช้ข้อมูลหน้าต่างที่โฟกัส (Window Context)"
+        },
+        "off": {
+          "label": "ปิด",
+          "description": "ไม่แสดงแสงรอบหน้าต่างที่โฟกัส"
+        }
       }
     }
   },

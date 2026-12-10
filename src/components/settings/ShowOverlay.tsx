@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
+import { WindowGlowSelector } from "./WindowGlowSelector";
 import type { OverlayPosition, OverlayStyle } from "@/bindings";
 
 interface ShowOverlayProps {
@@ -83,6 +84,10 @@ export const ShowOverlay: React.FC<ShowOverlayProps> = React.memo(
             />
           </SettingContainer>
         )}
+        <WindowGlowSelector
+          descriptionMode={descriptionMode}
+          grouped={grouped}
+        />
       </>
     );
   },

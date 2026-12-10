@@ -1,0 +1,370 @@
+import CoreGraphics
+import Dispatch
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Vision
+#if canImport(ScreenCaptureKit)
+import ScreenCaptureKit
+#endif
+
+private typealias VisualResultPointer = UnsafeMutablePointer<WindowVisualCaptureResult>
+
+private func duplicateCString(_ text: String) -> UnsafeMutablePointer<CChar>? {
+    return text.withCString { basePointer in
+        guard let duplicated = strdup(basePointer) else {
+            return nil
+        }
+        return duplicated
+    }
+}
+
+private func makeResult() -> VisualResultPointer {
+    let ptr = VisualResultPointer.allocate(capacity: 1)
+    ptr.initialize(
+        to: WindowVisualCaptureResult(
+            success: 0,
+            permission_denied: 0,
+            jpeg_base64: nil,
+            width: 0,
+            height: 0,
+            ocr_text: nil,
+            error_message: nil
+        )
+    )
+    return ptr
+}
+
+private func truncateUnicodeScalars(_ text: String, maxChars: Int) -> String {
+    guard maxChars > 0 else { return text }
+    if text.unicodeScalars.count <= maxChars {
+        return text
+    }
+    return String(text.unicodeScalars.prefix(maxChars))
+}
+
+private func encodeJPEG(_ image: CGImage, quality: CGFloat = 0.75) -> String? {
+    let mutableData = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(
+        mutableData,
+        UTType.jpeg.identifier as CFString,
+        1,
+        nil
+    ) else {
+        return nil
+    }
+    let options: [CFString: Any] = [
+        kCGImageDestinationLossyCompressionQuality: quality
+    ]
+    CGImageDestinationAddImage(destination, image, options as CFDictionary)
+    guard CGImageDestinationFinalize(destination) else {
+        return nil
+    }
+    return (mutableData as Data).base64EncodedString()
+}
+
+private func recognizeText(in image: CGImage, maxChars: Int) -> String? {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    request.usesLanguageCorrection = true
+    if #available(macOS 13.0, *) {
+        request.automaticallyDetectsLanguage = true
+    }
+
+    let handler = VNImageRequestHandler(cgImage: image, options: [:])
+    do {
+        try handler.perform([request])
+    } catch {
+        return nil
+    }
+
+    guard let observations = request.results, !observations.isEmpty else {
+        return nil
+    }
+
+    let lines = observations.compactMap { observation -> String? in
+        guard let candidate = observation.topCandidates(1).first?.string else {
+            return nil
+        }
+        let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    let joined = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !joined.isEmpty else {
+        return nil
+    }
+    return truncateUnicodeScalars(joined, maxChars: maxChars)
+}
+
+private func displayScaleForRect(_ rect: CGRect) -> CGFloat {
+    var displayID: CGDirectDisplayID = CGMainDisplayID()
+    var count: UInt32 = 0
+    if CGGetDisplaysWithRect(rect, 1, &displayID, &count) != .success || count == 0 {
+        displayID = CGMainDisplayID()
+    }
+    if let mode = CGDisplayCopyDisplayMode(displayID), mode.width > 0 {
+        let scale = CGFloat(mode.pixelWidth) / CGFloat(mode.width)
+        if scale >= 1.0 && scale <= 4.0 {
+            return scale
+        }
+    }
+    return 2.0
+}
+
+private func frontmostWindowIDForPid(_ pid: Int32) -> CGWindowID? {
+    guard let infoList = CGWindowListCopyWindowInfo(
+        [.optionOnScreenOnly, .excludeDesktopElements],
+        kCGNullWindowID
+    ) as? [[String: Any]] else {
+        return nil
+    }
+
+    for info in infoList {
+        guard let ownerPid = info[kCGWindowOwnerPID as String] as? Int32,
+              ownerPid == pid,
+              let layer = info[kCGWindowLayer as String] as? Int,
+              layer == 0,
+              let windowNum = info[kCGWindowNumber as String] as? UInt32
+        else {
+            continue
+        }
+
+        if let boundsDict = info[kCGWindowBounds as String] as? NSDictionary,
+           let bounds = CGRect(dictionaryRepresentation: boundsDict)
+        {
+            if bounds.width < 50 || bounds.height < 50 {
+                continue
+            }
+        }
+        return CGWindowID(windowNum)
+    }
+
+    return nil
+}
+
+@_cdecl("window_context_has_screen_recording_permission")
+public func windowContextHasScreenRecordingPermission() -> Int32 {
+    return CGPreflightScreenCaptureAccess() ? 1 : 0
+}
+
+@_cdecl("window_context_request_screen_recording_permission")
+public func windowContextRequestScreenRecordingPermission() -> Int32 {
+    return CGRequestScreenCaptureAccess() ? 1 : 0
+}
+
+@_cdecl("window_context_capture_window_visual")
+public func windowContextCaptureWindowVisual(
+    _ pid: Int32,
+    _ preferredWindowID: UInt32,
+    _ includeJpeg: Int32,
+    _ includeOcr: Int32,
+    _ maxDimension: Int32,
+    _ maxOcrChars: Int32
+) -> UnsafeMutablePointer<WindowVisualCaptureResult> {
+    let resultPtr = makeResult()
+
+    guard CGPreflightScreenCaptureAccess() else {
+        resultPtr.pointee.permission_denied = 1
+        resultPtr.pointee.error_message = duplicateCString("Screen Recording permission is not granted.")
+        return resultPtr
+    }
+
+    #if canImport(ScreenCaptureKit)
+    guard #available(macOS 14.0, *) else {
+        resultPtr.pointee.error_message = duplicateCString("ScreenCaptureKit screenshots require macOS 14.0 or newer.")
+        return resultPtr
+    }
+
+    let wantJpeg = includeJpeg != 0
+    let wantOcr = includeOcr != 0
+    let clampedMaxDim = max(256, Int(maxDimension))
+    let clampedMaxOcr = max(256, Int(maxOcrChars))
+
+    final class ResultBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var jpegBase64: String?
+        private var width: Int32 = 0
+        private var height: Int32 = 0
+        private var ocrText: String?
+        private var errorMessage: String?
+        private var succeeded = false
+
+        func setSuccess(jpeg: String?, width: Int32, height: Int32, ocr: String?) {
+            lock.lock()
+            self.jpegBase64 = jpeg
+            self.width = width
+            self.height = height
+            self.ocrText = ocr
+            self.succeeded = true
+            lock.unlock()
+        }
+
+        func setError(_ message: String) {
+            lock.lock()
+            self.errorMessage = message
+            self.succeeded = false
+            lock.unlock()
+        }
+
+        func snapshot() -> (succeeded: Bool, jpeg: String?, width: Int32, height: Int32, ocr: String?, error: String?) {
+            lock.lock()
+            defer { lock.unlock() }
+            return (succeeded, jpegBase64, width, height, ocrText, errorMessage)
+        }
+    }
+
+    let box = ResultBox()
+    let semaphore = DispatchSemaphore(value: 0)
+
+    Task.detached(priority: .userInitiated) {
+        defer { semaphore.signal() }
+        do {
+            let content = try await SCShareableContent.excludingDesktopWindows(
+                false,
+                onScreenWindowsOnly: true
+            )
+
+            var targetWindow: SCWindow?
+            if preferredWindowID != 0 {
+                targetWindow = content.windows.first { $0.windowID == CGWindowID(preferredWindowID) }
+            }
+            if targetWindow == nil, let zOrderID = frontmostWindowIDForPid(pid) {
+                targetWindow = content.windows.first { $0.windowID == zOrderID }
+            }
+            if targetWindow == nil {
+                targetWindow = content.windows.first { window in
+                    window.owningApplication?.processID == pid
+                        && window.windowLayer == 0
+                        && window.frame.width >= 50
+                        && window.frame.height >= 50
+                }
+            }
+
+            guard let window = targetWindow else {
+                box.setError("No captureable on-screen window found for foreground app.")
+                return
+            }
+
+            let filter = SCContentFilter(desktopIndependentWindow: window)
+            let config = SCStreamConfiguration()
+            let scale = displayScaleForRect(window.frame)
+            var pixelWidth = max(1.0, window.frame.width * scale)
+            var pixelHeight = max(1.0, window.frame.height * scale)
+            let longestSide = max(pixelWidth, pixelHeight)
+            if longestSide > CGFloat(clampedMaxDim) {
+                let ratio = CGFloat(clampedMaxDim) / longestSide
+                pixelWidth *= ratio
+                pixelHeight *= ratio
+            }
+
+            let targetWidth = max(1, Int(pixelWidth.rounded()))
+            let targetHeight = max(1, Int(pixelHeight.rounded()))
+            config.width = targetWidth
+            config.height = targetHeight
+            config.showsCursor = false
+            config.scalesToFit = true
+
+            let cgImage = try await SCScreenshotManager.captureImage(
+                contentFilter: filter,
+                configuration: config
+            )
+
+            var encodedJpeg: String?
+            if wantJpeg {
+                encodedJpeg = encodeJPEG(cgImage)
+                if encodedJpeg == nil {
+                    box.setError("Failed to encode captured window as JPEG.")
+                    return
+                }
+            }
+
+            var extractedOcr: String?
+            if wantOcr {
+                extractedOcr = recognizeText(in: cgImage, maxChars: clampedMaxOcr)
+            }
+
+            box.setSuccess(
+                jpeg: encodedJpeg,
+                width: Int32(cgImage.width),
+                height: Int32(cgImage.height),
+                ocr: extractedOcr
+            )
+        } catch {
+            box.setError(error.localizedDescription)
+        }
+    }
+
+    let waitResult = semaphore.wait(timeout: .now() + .milliseconds(1500))
+    if waitResult == .timedOut {
+        resultPtr.pointee.error_message = duplicateCString("Timed out capturing focused window.")
+        return resultPtr
+    }
+
+    let snap = box.snapshot()
+    if snap.succeeded {
+        resultPtr.pointee.success = 1
+        resultPtr.pointee.width = snap.width
+        resultPtr.pointee.height = snap.height
+        if let jpeg = snap.jpeg {
+            resultPtr.pointee.jpeg_base64 = duplicateCString(jpeg)
+        }
+        if let ocr = snap.ocr {
+            resultPtr.pointee.ocr_text = duplicateCString(ocr)
+        }
+    } else {
+        resultPtr.pointee.error_message = duplicateCString(snap.error ?? "Window capture failed.")
+    }
+    return resultPtr
+    #else
+    resultPtr.pointee.error_message = duplicateCString("ScreenCaptureKit framework is not available in this SDK.")
+    return resultPtr
+    #endif
+}
+
+@_cdecl("window_context_ocr_jpeg_base64")
+public func windowContextOcrJpegBase64(
+    _ jpegBase64: UnsafePointer<CChar>,
+    _ maxOcrChars: Int32
+) -> UnsafeMutablePointer<WindowVisualCaptureResult> {
+    let resultPtr = makeResult()
+    let base64String = String(cString: jpegBase64)
+    let clampedMaxOcr = max(256, Int(maxOcrChars))
+
+    guard let imageData = Data(base64Encoded: base64String) else {
+        resultPtr.pointee.error_message = duplicateCString("Invalid base64 image payload.")
+        return resultPtr
+    }
+
+    guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+          let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+    else {
+        resultPtr.pointee.error_message = duplicateCString("Failed to decode JPEG image for OCR.")
+        return resultPtr
+    }
+
+    resultPtr.pointee.success = 1
+    resultPtr.pointee.width = Int32(cgImage.width)
+    resultPtr.pointee.height = Int32(cgImage.height)
+    if let ocrText = recognizeText(in: cgImage, maxChars: clampedMaxOcr) {
+        resultPtr.pointee.ocr_text = duplicateCString(ocrText)
+    }
+    return resultPtr
+}
+
+@_cdecl("free_window_visual_capture_result")
+public func freeWindowVisualCaptureResult(_ result: UnsafeMutablePointer<WindowVisualCaptureResult>?) {
+    guard let result = result else { return }
+
+    if let jpeg = result.pointee.jpeg_base64 {
+        free(UnsafeMutablePointer(mutating: jpeg))
+    }
+    if let ocr = result.pointee.ocr_text {
+        free(UnsafeMutablePointer(mutating: ocr))
+    }
+    if let err = result.pointee.error_message {
+        free(UnsafeMutablePointer(mutating: err))
+    }
+
+    result.deallocate()
+}

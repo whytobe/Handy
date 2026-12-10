@@ -12,6 +12,8 @@ import type {
   ShortcutActivation,
   VadBackend,
   LanguageDetectionMode,
+  WindowContextMode,
+  WindowGlowMode,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
@@ -181,6 +183,16 @@ const settingUpdaters: {
     commands.setTransformDefaultDictationPrompt(
       (value as string | null) ?? null,
     ),
+  window_context_mode: (value) =>
+    commands.changeWindowContextModeSetting(value as WindowContextMode),
+  window_context_for_post_process: (value) =>
+    commands.changeWindowContextForPostProcessSetting(value as boolean),
+  window_context_for_transform: (value) =>
+    commands.changeWindowContextForTransformSetting(value as boolean),
+  window_context_excluded_apps: (value) =>
+    commands.changeWindowContextExcludedAppsSetting(value as string[]),
+  window_glow_mode: (value) =>
+    commands.changeWindowGlowModeSetting(value as WindowGlowMode),
   mute_while_recording: (value) =>
     commands.changeMuteWhileRecordingSetting(value as boolean),
   append_trailing_space: (value) =>

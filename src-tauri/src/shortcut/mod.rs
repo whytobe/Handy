@@ -25,7 +25,8 @@ use crate::settings::{
     self, get_settings, AutoSubmitKey, ChineseScript, ClipboardHandling, KeyboardImplementation,
     LLMPrompt, LanguageDetectionMode, OverlayPosition, OverlayStyle, PasteMethod,
     ShortcutActivation, ShortcutBinding, SoundTheme, Theme, TransformAppRule, TransformMode,
-    TransformSelectionBehavior, TypingTool, VadBackend, APPLE_INTELLIGENCE_PROVIDER_ID,
+    TransformSelectionBehavior, TypingTool, VadBackend, WindowContextMode, WindowGlowMode,
+    APPLE_INTELLIGENCE_PROVIDER_ID,
 };
 use crate::tray;
 
@@ -2003,6 +2004,91 @@ pub fn delete_transform_app_rule(app: AppHandle, id: String) -> Result<(), Strin
 #[specta::specta]
 pub fn get_running_applications() -> Vec<crate::context::AppInfo> {
     crate::context::list_running_applications()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_window_context_mode_setting(
+    app: AppHandle,
+    mode: WindowContextMode,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.window_context_mode = mode;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_window_context_for_post_process_setting(
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.window_context_for_post_process = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_window_context_for_transform_setting(
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.window_context_for_transform = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_window_context_excluded_apps_setting(
+    app: AppHandle,
+    apps: Vec<String>,
+) -> Result<(), String> {
+    let mut seen = std::collections::HashSet::new();
+    let cleaned: Vec<String> = apps
+        .into_iter()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && seen.insert(s.to_lowercase()))
+        .collect();
+
+    let mut settings = settings::get_settings(&app);
+    settings.window_context_excluded_apps = cleaned;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn check_screen_recording_permission() -> bool {
+    crate::context::check_screen_recording_permission()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn request_screen_recording_permission() -> bool {
+    crate::context::request_screen_recording_permission()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn open_screen_recording_privacy_settings() -> Result<(), String> {
+    crate::context::open_screen_recording_privacy_settings()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_window_glow_mode_setting(app: AppHandle, mode: WindowGlowMode) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.window_glow_mode = mode;
+    settings::write_settings(&app, settings);
+    if mode == WindowGlowMode::Off {
+        crate::window_glow::hide();
+    }
+    Ok(())
 }
 
 #[tauri::command]

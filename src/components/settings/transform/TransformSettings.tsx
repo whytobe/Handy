@@ -28,6 +28,7 @@ import { ResetButton } from "@/components/ui/ResetButton";
 import { Switch } from "@/components/ui/Switch";
 import { ShortcutInput } from "../ShortcutInput";
 import { PostProcessingSettingsApi } from "../PostProcessingSettingsApi";
+import { WindowContextSettings } from "../WindowContextSettings";
 
 const USE_POST_PROCESSING_PROMPT_VALUE = "__use_post_processing_prompt__";
 const DEFAULT_COMMAND_TRANSFORM_PROMPT_ID = "default_command_transform";
@@ -965,6 +966,7 @@ export const TransformSettings: React.FC = () => {
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
       <TransformCoreSettings />
+      <WindowContextSettings />
       <TransformPromptsSettings />
       <TransformAppRulesSettings />
 

@@ -461,6 +461,60 @@ async deleteTransformAppRule(id: string) : Promise<Result<null, string>> {
 async getRunningApplications() : Promise<AppInfo[]> {
     return await TAURI_INVOKE("get_running_applications");
 },
+async changeWindowContextModeSetting(mode: WindowContextMode) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_window_context_mode_setting", { mode }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeWindowContextForPostProcessSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_window_context_for_post_process_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeWindowContextForTransformSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_window_context_for_transform_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeWindowContextExcludedAppsSetting(apps: string[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_window_context_excluded_apps_setting", { apps }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async checkScreenRecordingPermission() : Promise<boolean> {
+    return await TAURI_INVOKE("check_screen_recording_permission");
+},
+async requestScreenRecordingPermission() : Promise<boolean> {
+    return await TAURI_INVOKE("request_screen_recording_permission");
+},
+async openScreenRecordingPrivacySettings() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_screen_recording_privacy_settings") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeWindowGlowModeSetting(mode: WindowGlowMode) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_window_glow_mode_setting", { mode }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateCustomWords(words: string[]) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_custom_words", { words }) };
@@ -1269,7 +1323,7 @@ selected_channel?: number | null; clamshell_microphone?: string | null; selected
  * Every language the person dictates in (codes, e.g. ["en", "zh"]),
  * picked during onboarding. Empty until then.
  */
-spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; transform_enabled?: boolean; transform_mode?: TransformMode; transform_prompts?: LLMPrompt[]; transform_prompt_selection_behaviors?: Partial<{ [key in string]: TransformSelectionBehavior }>; transform_selected_prompt_id?: string | null; transform_default_dictation_prompt_id?: string | null; transform_app_rules?: TransformAppRule[]; transform_clipboard_fallback?: boolean; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; transform_enabled?: boolean; transform_mode?: TransformMode; transform_prompts?: LLMPrompt[]; transform_prompt_selection_behaviors?: Partial<{ [key in string]: TransformSelectionBehavior }>; transform_selected_prompt_id?: string | null; transform_default_dictation_prompt_id?: string | null; transform_app_rules?: TransformAppRule[]; transform_clipboard_fallback?: boolean; window_context_mode?: WindowContextMode; window_context_for_post_process?: boolean; window_context_for_transform?: boolean; window_context_excluded_apps?: string[]; window_glow_mode?: WindowGlowMode; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1752,6 +1806,15 @@ export type TransformSelectionBehavior =
 export type TypingTool = "auto" | "wtype" | "kwtype" | "dotool" | "ydotool" | "xdotool"
 export type VadBackend = "silero" | "earshot"
 export type VisaiMode = "decoder_greedy" | "ctc" | "decoder_beam"
+/**
+ * What level of focused window context to capture and send alongside
+ * Post-Processing or Text Transform LLM requests.
+ */
+export type WindowContextMode = "off" | "accessibility" | "ocr" | "vision"
+/**
+ * When to render an animated glow border around the currently focused window (macOS).
+ */
+export type WindowGlowMode = "off" | "window_context_only" | "always"
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

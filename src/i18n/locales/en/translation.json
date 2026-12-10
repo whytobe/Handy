@@ -738,7 +738,7 @@
         "promptLabelPlaceholder": "Enter prompt name",
         "promptInstructions": "Prompt Instructions",
         "promptInstructionsPlaceholder": "Write the instructions to run after transcription. Example: Improve grammar and clarity for the following text: ${output}",
-        "promptTip": "Tip: Use <code>${output}</code> to insert the transcribed text in your prompt.",
+        "promptTip": "Tip: Use <code>${output}</code> to insert the transcribed text in your prompt, and optionally <code>${window_title}</code>, <code>${surrounding_text}</code>, or <code>${window_context}</code> for focused window context.",
         "updatePrompt": "Update Prompt",
         "deletePrompt": "Delete Prompt",
         "createPrompt": "Create Prompt",
@@ -999,7 +999,7 @@
         "promptLabelPlaceholder": "Enter prompt name",
         "promptInstructions": "Prompt Instructions",
         "promptInstructionsPlaceholder": "Write instructions for transforming text or styling dictation...",
-        "promptTip": "Tip: Use <code>${text}</code> for selected text, <code>${instruction}</code> or <code>${output}</code> for your speech, and <code>${app}</code> for the active app.",
+        "promptTip": "Tip: Use <code>${text}</code> for selected text, <code>${instruction}</code> or <code>${output}</code> for your speech, <code>${app}</code> for the active app, and optionally <code>${window_title}</code>, <code>${surrounding_text}</code>, or <code>${window_context}</code> for focused window context.",
         "updatePrompt": "Update Prompt",
         "deletePrompt": "Delete Prompt",
         "createPrompt": "Create Prompt",
@@ -1039,6 +1039,67 @@
       "provider": {
         "title": "AI Provider",
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
+      }
+    },
+    "windowContext": {
+      "title": "Focused Window Context",
+      "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
+      "macosOnlyNotice": "Focused window capture (Accessibility and ScreenCaptureKit) is currently available on macOS only.",
+      "mode": {
+        "title": "Capture Mode",
+        "description": "Choose what context from the currently focused window is captured when you start recording.",
+        "options": {
+          "off": "Off",
+          "accessibility": "Accessibility Text (Fast)",
+          "ocr": "Window Screenshot → Local OCR",
+          "vision": "Window Screenshot (Vision LLM)"
+        },
+        "descriptions": {
+          "off": "Do not capture window titles, surrounding text, or screenshots.",
+          "accessibility": "Reads the window title, document/URL, text around the cursor, and visible UI text using Accessibility permission.",
+          "ocr": "Includes Accessibility context plus local on-device Vision OCR of the focused window. Works with any text LLM.",
+          "vision": "Includes Accessibility context and attaches a resized screenshot of the focused window. Falls back to local OCR if your model rejects images."
+        }
+      },
+      "permission": {
+        "missing": "Screen Recording permission is required for window screenshots and OCR. Until granted, Handy uses Accessibility text only. You may need to restart Handy after enabling it.",
+        "grant": "Grant Permission",
+        "openSettings": "Open System Settings",
+        "recheck": "Re-check permission"
+      },
+      "forPostProcess": {
+        "label": "Use in Post-Processing",
+        "description": "Attach focused window context when running Transcribe with Post-Processing."
+      },
+      "forTransform": {
+        "label": "Use in Text Transform",
+        "description": "Attach focused window context when running Text Transform and prompt shortcuts."
+      },
+      "excludedApps": {
+        "title": "Excluded Apps",
+        "description": "Bundle IDs or app names where window context capture is always skipped. Password fields and Secure Input are also skipped automatically.",
+        "placeholder": "e.g. com.apple.Notes",
+        "add": "Add",
+        "remove": "Remove {{app}}",
+        "duplicate": "{{app}} is already in excluded apps"
+      }
+    },
+    "windowGlow": {
+      "title": "Window Glow",
+      "description": "Show an animated gradient glow around the focused window while dictating or processing (macOS).",
+      "modes": {
+        "always": {
+          "label": "All Dictations",
+          "description": "Glow around the focused window during every dictation and transform"
+        },
+        "window_context_only": {
+          "label": "Only with Window Context",
+          "description": "Glow only when Focused Window Context is active for the flow"
+        },
+        "off": {
+          "label": "Off",
+          "description": "Do not show a glow around the focused window"
+        }
       }
     }
   },

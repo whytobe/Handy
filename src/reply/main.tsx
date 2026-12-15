@@ -45,6 +45,16 @@ type Action =
   | "close";
 const nameKey = "settings.general.shortcut.bindings.smart_reply.name";
 
+const errorKeys: Record<string, string> = {
+  capture: "replyPanel.captureError",
+  no_draft: "replyPanel.noDraft",
+  provider: "replyPanel.providerError",
+  timeout: "replyPanel.timeoutError",
+  focus: "replyPanel.focusError",
+  vision: "replyPanel.visionError",
+  insert: "replyPanel.insertError",
+};
+
 function Inspector({ state }: { state: ReplyState }) {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -356,12 +366,16 @@ function ReplyPanel({
             {t("replyPanel.truncated")}
           </p>
         )}
-        {(failed || state.error) && (
+        {!busy && (failed || state.error) && (
           <p
             role="alert"
             className="rounded-control bg-error-wash px-3 py-2 text-small"
           >
-            {t("errors.replyFailed")}
+            {t(
+              failed
+                ? "errors.replyFailed"
+                : (errorKeys[state.error_reason] ?? "errors.replyFailed"),
+            )}
           </p>
         )}
         {inspect ? (

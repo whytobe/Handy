@@ -30,6 +30,7 @@ const choices = {
     | "identity"
     | "instructions"
     | "avoid_commitments"
+    | "auto_vision"
     | "fallback_model"
     | "fallback_provider_id"
     | "profiles"
@@ -43,6 +44,7 @@ export const SmartReplySettings: React.FC = () => {
   const { getSetting, updateSetting, isUpdating } = useSettings();
   const prefs = getSetting("smart_reply");
   const providerId = getSetting("post_process_provider_id");
+  const captureMode = getSetting("window_context_mode");
   const busy = isUpdating("smart_reply");
 
   if (!prefs) return null;
@@ -107,6 +109,26 @@ export const SmartReplySettings: React.FC = () => {
           </p>
         </div>
       )}
+      {captureMode === "ocr" &&
+        providerId &&
+        providerId !== "apple_intelligence" && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="space-y-1.5">
+              <p id="reply-auto-vision" className="text-sm font-medium">
+                {label("auto_vision")}
+              </p>
+              <p id="reply-auto-vision-hint" className="text-xs text-ink-3">
+                {label("autoVisionHint")}
+              </p>
+            </div>
+            <Switch
+              ariaLabelledBy="reply-auto-vision reply-auto-vision-hint"
+              checked={prefs.auto_vision}
+              onChange={(auto_vision) => save({ auto_vision })}
+              disabled={busy}
+            />
+          </div>
+        )}
       <details className="group">
         <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium hover:bg-wash">
           {label("style")}

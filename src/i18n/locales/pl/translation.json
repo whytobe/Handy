@@ -1092,7 +1092,9 @@
       "keywords": "Słowa kluczowe",
       "remembered_chats": "Zapamiętane czaty",
       "profileHint": "Nazwy czatów są sprawdzane we wszystkich aplikacjach. Aplikacja i opcjonalny tytuł okna tworzą odrębną regułę. Puste pola pisania używają ustawień globalnych.",
-      "rulesHint": "Jeden wpis na wiersz. Uczestnicy i słowa kluczowe służą tylko do sugerowania profilu."
+      "rulesHint": "Jeden wpis na wiersz. Uczestnicy i słowa kluczowe służą tylko do sugerowania profilu.",
+      "auto_vision": "Automatycznie używaj Vision",
+      "autoVisionHint": "Domyślnie wyłączone. Gdy OCR odczyta za mało tekstu lub AI nie zwróci szkicu, Handy wyśle do dostawcy AI zrzut całego aktywnego okna wraz z paskiem bocznym. Wykluczone aplikacje są pomijane."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Nie udało się utworzyć odpowiedzi",
-    "replyFailed": "Sprawdź tryb przechwytywania i dostawcę AI w Text Transform. Nie przełączaj się z czatu, dopóki nie pojawi się szkic.",
+    "replyFailed": "Smart Reply nie może ukończyć tej czynności. Spróbuj ponownie.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Błąd odczytu czatu",
+    "replyFocusTitle": "Zmieniono aktywny czat"
   },
   "notices": {
     "errorOne": "{{n}} błąd",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Odczyt czatu",
       "primary": "Czekam na model",
-      "fallback": "Model zapasowy"
+      "fallback": "Model zapasowy",
+      "vision": "Odczyt obrazu"
     },
     "transcribing": "Transkrypcja...",
     "processing": "Przetwarzanie...",
@@ -1298,6 +1303,13 @@
     "confirm": "Wysłać dostawcy AI nowy zrzut całego okna czatu wraz z panelami bocznymi?",
     "vision": "Ponów z Vision",
     "regenerate": "Generuj ponownie",
-    "insert": "Wstaw"
+    "insert": "Wstaw",
+    "captureError": "Handy odczytał za mało tekstu. Zaznacz wiadomość i spróbuj ponownie.",
+    "noDraft": "AI nie znalazła wiadomości do odpowiedzi. Wybierz wiadomość.",
+    "providerError": "Żądanie AI nie powiodło się. Sprawdź dostawcę i model.",
+    "timeoutError": "AI nie odpowiedziała na czas. Spróbuj ponownie.",
+    "focusError": "Wróć do pierwotnego czatu i spróbuj ponownie.",
+    "visionError": "Nie udało się przechwycić okna. Sprawdź uprawnienie do nagrywania ekranu.",
+    "insertError": "Nie udało się wstawić szkicu. Kliknij pole czatu i spróbuj ponownie."
   }
 }

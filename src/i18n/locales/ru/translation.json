@@ -1092,7 +1092,9 @@
       "keywords": "Ключевые слова",
       "remembered_chats": "Запомненные чаты",
       "profileHint": "Названия чатов проверяются во всех приложениях. Приложение и необязательный заголовок окна образуют отдельное правило. Пустые поля стиля наследуют общие настройки.",
-      "rulesHint": "По одному элементу на строку. Участники и ключевые слова нужны только для рекомендации профиля."
+      "rulesHint": "По одному элементу на строку. Участники и ключевые слова нужны только для рекомендации профиля.",
+      "auto_vision": "Автоматически использовать Vision",
+      "autoVisionHint": "По умолчанию выключено. Если OCR распознал мало текста или ИИ не вернул черновик, Handy отправит поставщику ИИ снимок всего активного окна с боковой панелью. Исключённые приложения пропускаются."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Не удалось составить ответ",
-    "replyFailed": "Проверьте режим захвата и поставщика ИИ в Text Transform. Не переключайтесь из чата до появления черновика.",
+    "replyFailed": "Smart Reply не удалось завершить действие. Повторите попытку.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Не удалось прочитать чат",
+    "replyFocusTitle": "Активный чат изменился"
   },
   "notices": {
     "errorOne": "{{n}} ошибка",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Чтение чата",
       "primary": "Ожидание модели",
-      "fallback": "Резервная модель"
+      "fallback": "Резервная модель",
+      "vision": "Чтение снимка"
     },
     "transcribing": "Расшифровка...",
     "processing": "Обработка...",
@@ -1298,6 +1303,13 @@
     "confirm": "Отправить поставщику ИИ новый снимок всего окна чата, включая боковые панели?",
     "vision": "Повторить с Vision",
     "regenerate": "Создать заново",
-    "insert": "Вставить"
+    "insert": "Вставить",
+    "captureError": "Handy распознал мало текста. Выберите сообщение и повторите попытку.",
+    "noDraft": "ИИ не нашёл сообщения для ответа. Выберите сообщение.",
+    "providerError": "Запрос к ИИ не удался. Проверьте поставщика и модель.",
+    "timeoutError": "ИИ не ответил вовремя. Повторите попытку.",
+    "focusError": "Вернитесь к исходному чату и повторите попытку.",
+    "visionError": "Не удалось сделать снимок окна. Проверьте разрешение на запись экрана.",
+    "insertError": "Не удалось вставить черновик. Нажмите на поле ввода в чате и повторите попытку."
   }
 }

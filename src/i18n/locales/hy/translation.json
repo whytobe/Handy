@@ -1092,7 +1092,9 @@
       "keywords": "Հիմնաբառեր",
       "remembered_chats": "Հիշված զրույցներ",
       "profileHint": "Զրույցների անունները ստուգվում են բոլոր հավելվածներում։ Հավելվածը և պատուհանի ոչ պարտադիր վերնագիրն առանձին կանոն են։ Գրելու դատարկ դաշտերը կօգտագործեն ընդհանուր կարգավորումները։",
-      "rulesHint": "Յուրաքանչյուր տողում մեկ տարր։ Մասնակիցներն ու հիմնաբառերը միայն պրոֆիլ առաջարկելու համար են։"
+      "rulesHint": "Յուրաքանչյուր տողում մեկ տարր։ Մասնակիցներն ու հիմնաբառերը միայն պրոֆիլ առաջարկելու համար են։",
+      "auto_vision": "Ինքնաշխատ օգտագործել Vision-ը",
+      "autoVisionHint": "Սկզբում անջատված է։ Եթե OCR-ը քիչ տեքստ կարդա կամ ԱԲ-ն սևագիր չտրամադրի, Handy-ն ԱԲ մատակարարին կուղարկի ակտիվ պատուհանի ամբողջ պատկերը՝ ներառյալ կողագոտին։ Բացառված հավելվածները բաց են թողնվում։"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Չհաջողվեց կազմել պատասխան",
-    "replyFailed": "Ստուգեք նկարահանման ռեժիմը և ԱԲ մատակարարին Text Transform-ում։ Մնացեք նույն զրույցում մինչև սևագրի հայտնվելը։",
+    "replyFailed": "Smart Reply-ն չկարողացավ ավարտել գործողությունը։ Կրկին փորձեք։",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Զրույցը չընթերցվեց",
+    "replyFocusTitle": "Ակտիվ զրույցը փոխվել է"
   },
   "notices": {
     "errorOne": "{{n}} սխալ",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Կարդում է զրույցը",
       "primary": "Սպասում է մոդելին",
-      "fallback": "Պահուստային մոդել"
+      "fallback": "Պահուստային մոդել",
+      "vision": "Պատկերի ընթերցում"
     },
     "transcribing": "Տառադարձվում է…",
     "processing": "Մշակվում է…",
@@ -1298,6 +1303,13 @@
     "confirm": "Ուղարկե՞լ զրույցի ամբողջ պատուհանի նոր պատկերը կողագոտիներով ԱԲ մատակարարին։",
     "vision": "Կրկնել Vision-ով",
     "regenerate": "Վերստեղծել",
-    "insert": "Տեղադրել"
+    "insert": "Տեղադրել",
+    "captureError": "Handy-ն քիչ տեքստ է կարդացել։ Ընտրեք հաղորդագրություն և կրկին փորձեք։",
+    "noDraft": "ԱԲ-ն պատասխանելու հաղորդագրություն չի գտել։ Ընտրեք այն։",
+    "providerError": "ԱԲ հարցումը ձախողվեց։ Ստուգեք մատակարարին և մոդելը։",
+    "timeoutError": "ԱԲ-ն ժամանակին չպատասխանեց։ Կրկին փորձեք։",
+    "focusError": "Վերադարձեք սկզբնական զրույցին և կրկին փորձեք։",
+    "visionError": "Պատուհանը չհաջողվեց նկարել։ Ստուգեք էկրանի ձայնագրման թույլտվությունը։",
+    "insertError": "Սևագիրը չհաջողվեց տեղադրել։ Սեղմեք մուտքագրման դաշտը և կրկին փորձեք։"
   }
 }

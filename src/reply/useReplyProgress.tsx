@@ -2,7 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-type Stage = "capture" | "primary" | "fallback";
+type Stage = "capture" | "primary" | "fallback" | "vision";
 type Progress = { stage: Stage; started: number };
 
 // Subscribe before the first request. Progress can arrive while a webview

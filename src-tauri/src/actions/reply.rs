@@ -69,6 +69,31 @@ pub(super) fn plan(
     })
 }
 
+fn abstained(raw: &str) -> bool {
+    let text = strip_think_block(raw).trim();
+    let json = text
+        .strip_prefix("```json")
+        .or_else(|| text.strip_prefix("```"))
+        .unwrap_or(text)
+        .trim_end_matches("```")
+        .trim();
+    if json == "[NO_REPLY]" {
+        return true;
+    }
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(json) else {
+        return false;
+    };
+    value
+        .get("drafts")
+        .unwrap_or(&value)
+        .as_array()
+        .is_some_and(|drafts| {
+            drafts
+                .iter()
+                .all(|d| d.as_str().is_some_and(|s| s.trim().is_empty()))
+        })
+}
+
 // Keep older providers that produce only a plain draft or an array usable.
 /// Never insert unparsed metadata, broken JSON or a model abstention.
 fn parse_answer(raw: &str, choices: bool) -> Answer {
@@ -131,7 +156,8 @@ pub(super) struct Session {
     elapsed_ms: u64,
     tokens: Option<u64>,
     busy: bool,
-    error: bool,
+    failure: Option<&'static str>,
+    automatic_image: bool,
 }
 
 static PANEL: Mutex<Option<Session>> = Mutex::new(None);
@@ -176,7 +202,8 @@ impl Session {
             elapsed_ms: 0,
             tokens: None,
             busy: false,
-            error: false,
+            failure: None,
+            automatic_image: false,
         }
     }
 
@@ -250,8 +277,75 @@ impl Session {
         !self.model.trim().is_empty()
     }
 
-    async fn request(&mut self, settings: &AppSettings) -> Result<Option<String>, LlmRequestError> {
+    // A selection is an explicit target, even if it is just one word.
+    fn weak_capture(&self) -> bool {
+        if self
+            .window
+            .selected_text
+            .as_deref()
+            .is_some_and(|text| !text.trim().is_empty())
+            || self.window.screenshot.is_some()
+            || !self.direction.inferred.candidates.is_empty()
+        {
+            return false;
+        }
+        let text = if self.window.pending_reply_image.is_some() {
+            self.window.ocr_text.as_deref().unwrap_or_default()
+        } else {
+            attribution::recent_text(&self.window).0
+        };
+        text.lines().filter(|line| !line.trim().is_empty()).count() <= 1
+            && text.trim().chars().count() < 80
+    }
+
+    fn may_share_image(&self, settings: &AppSettings, app: Option<&AppHandle>) -> bool {
+        let allowed = |s: &AppSettings| {
+            s.smart_reply.auto_vision
+                && s.window_context_mode == WindowContextMode::Ocr
+                && s.post_process_provider_id == settings.post_process_provider_id
+                && !context::is_app_excluded(
+                    &s.window_context_excluded_apps,
+                    self.target.app.as_ref(),
+                )
+                && !should_prefer_ocr_over_vision(s)
+        };
+        !self.window.skipped_for_privacy
+            && !self.target.skipped_for_privacy
+            && allowed(settings)
+            && app.is_none_or(|app| allowed(&get_settings(app)))
+    }
+
+    fn promote_image(&mut self, settings: &AppSettings, app: Option<&AppHandle>) -> bool {
+        if self.window.pending_reply_image.is_none()
+            || self.window.screenshot.is_some()
+            || self
+                .window
+                .selected_text
+                .as_deref()
+                .is_some_and(|t| !t.trim().is_empty())
+            || !self.may_share_image(settings, app)
+        {
+            return false;
+        }
+        self.window.screenshot = self.window.pending_reply_image.take();
+        self.capture_mode = WindowContextMode::Vision;
+        self.automatic_image = true;
+        progress(app, "vision");
+        true
+    }
+
+    async fn request(
+        &mut self,
+        settings: &AppSettings,
+        app: Option<&AppHandle>,
+    ) -> Result<Option<String>, LlmRequestError> {
+        let mut tried_text = false;
         for _ in 0..2 {
+            if self.automatic_image && !self.may_share_image(settings, app) {
+                self.window.screenshot = None;
+                self.automatic_image = false;
+                self.capture_mode = WindowContextMode::Ocr;
+            }
             if !self.configure(settings) {
                 return Ok(None);
             }
@@ -280,6 +374,7 @@ impl Session {
                 .get(&provider.id)
                 .cloned()
                 .unwrap_or_default();
+            tried_text |= image.is_none();
             let result = llm_client::completion_with_usage(
                 provider,
                 key,
@@ -294,6 +389,14 @@ impl Session {
             match result {
                 Ok((response, tokens)) => {
                     self.tokens = tokens;
+                    // Never escalate an HTTP error or malformed output into image sharing.
+                    if image.is_none()
+                        && response.as_deref().is_some_and(abstained)
+                        && self.promote_image(settings, app)
+                    {
+                        self.tokens = None;
+                        continue;
+                    }
                     return Ok(response);
                 }
                 Err(LlmRequestError::VisionUnsupported(_)) if image.is_some() => {
@@ -301,13 +404,22 @@ impl Session {
                     let Some(shot) = self.window.screenshot.take() else {
                         return Ok(None);
                     };
+                    self.capture_mode = WindowContextMode::Ocr;
+                    if self.automatic_image {
+                        self.automatic_image = false;
+                        if tried_text {
+                            self.failure = Some("provider");
+                            return Ok(None);
+                        }
+                        progress(app, "primary");
+                        continue;
+                    }
                     self.window.ocr_text = tauri::async_runtime::spawn_blocking(move || {
                         context::ocr_reply_jpeg_base64(&shot.jpeg_base64)
                     })
                     .await
                     .ok()
                     .flatten();
-                    self.capture_mode = WindowContextMode::Ocr;
                 }
                 Err(error) => return Err(error),
             }
@@ -321,12 +433,14 @@ impl Session {
         app: Option<&AppHandle>,
         budget: Duration,
     ) -> Option<String> {
-        progress(app, "primary");
+        if !self.weak_capture() || !self.promote_image(settings, app) {
+            progress(app, "primary");
+        }
         let Some(model) = fallback_model(settings) else {
-            return self.request(settings).await.ok().flatten();
+            return self.request(settings, app).await.ok().flatten();
         };
         // Drop the first future before starting the next. Both share the outer deadline.
-        match tokio::time::timeout(budget, self.request(settings)).await {
+        match tokio::time::timeout(budget, self.request(settings, app)).await {
             Ok(Ok(response)) => return response,
             Ok(Err(LlmRequestError::Transient(_))) => {
                 debug!("Smart Reply switching models after transient failure")
@@ -339,28 +453,59 @@ impl Session {
             .post_process_models
             .insert(settings.post_process_provider_id.clone(), model.into());
         progress(app, "fallback");
-        self.request(&backup).await.ok().flatten()
+        self.request(&backup, app).await.ok().flatten()
     }
 
     pub(super) async fn generate(&mut self, settings: &AppSettings, app: Option<&AppHandle>) {
         let started = Instant::now();
         self.tokens = None;
+        self.failure = None;
         let result = tokio::time::timeout(
             REPLY_TIMEOUT,
             self.request_with_fallback(settings, app, PRIMARY_BUDGET),
         )
-        .await
-        .ok()
-        .flatten();
+        .await;
+        // Never expose or retain an unused capture in the inspector or panel.
+        self.window.pending_reply_image = None;
         self.elapsed_ms = started.elapsed().as_millis() as u64;
-        self.response = result.unwrap_or_default();
+        self.response = match result {
+            Err(_) => {
+                self.failure = Some("timeout");
+                String::new()
+            }
+            Ok(None) => {
+                self.failure.get_or_insert(
+                    if self.window.screenshot.is_none()
+                        && attribution::recent_text(&self.window).0.trim().is_empty()
+                    {
+                        "capture"
+                    } else {
+                        "provider"
+                    },
+                );
+                String::new()
+            }
+            Ok(Some(response)) => response,
+        };
         let answer = parse_answer(&self.response, self.mode == ReplyMode::Choices);
         self.direction.refresh(&self.window);
         self.direction
             .reconcile(&answer, &self.sent, self.window.screenshot.is_some());
         let drafts = answer.drafts;
-        self.error = drafts.is_empty();
-        if !self.error {
+        if drafts.is_empty() {
+            let reason = if !abstained(&self.response) {
+                "provider"
+            } else if self.weak_capture() {
+                "capture"
+            } else {
+                "no_draft"
+            };
+            self.failure.get_or_insert(reason);
+            debug!(
+                "Smart Reply failed: {:?}, elapsed_ms={}",
+                self.failure, self.elapsed_ms
+            );
+        } else {
             self.selected = drafts[0].clone();
             self.drafts = drafts;
         }
@@ -371,8 +516,8 @@ impl Session {
         // Only the reusable instruction is safe to persist.
         ProcessedTranscription {
             final_text: self.selected.clone(),
-            transform_failed: self.error,
-            post_processed_text: (!self.error).then(|| self.selected.clone()),
+            transform_failed: self.failure.is_some(),
+            post_processed_text: self.failure.is_none().then(|| self.selected.clone()),
             post_process_prompt: Some(PROMPT.into()),
             post_process_failed: false,
             is_command_replace: true,
@@ -381,10 +526,10 @@ impl Session {
 
     pub(super) fn review(&self) -> bool {
         self.mode != ReplyMode::Instant
-            || (!self.error
-                && (self.direction.uncertain()
-                    || self.direction.detection.suggestion.is_some()
-                    || self.direction.detection.source == "ambiguous"))
+            || self.failure.is_some()
+            || self.direction.uncertain()
+            || self.direction.detection.suggestion.is_some()
+            || self.direction.detection.source == "ambiguous"
     }
 }
 
@@ -455,19 +600,20 @@ pub(super) async fn prepare(
     app: &AppHandle,
     pending: Option<PendingWindowContext>,
     speech: Option<&str>,
-) -> Option<Session> {
-    let pending = pending?;
+) -> Result<Session, NoticeCode> {
+    let pending = pending.ok_or(NoticeCode::ReplyCapture)?;
     progress(Some(app), "capture");
     if speech.is_some_and(is_blank_transcription) {
-        return None;
+        return Err(NoticeCode::ReplyFailed);
     }
     let refinement = pending.refine;
     let settings = get_settings(app);
     let _guard = if let Some(id) = pending.refine {
-        let mut panel = PANEL.lock().ok()?;
+        let mut panel = PANEL.lock().map_err(|_| NoticeCode::ReplyFailed)?;
         let session = panel
             .as_mut()
-            .filter(|s| s.id == id && !s.busy && s.allowed(&settings))?;
+            .filter(|s| s.id == id && !s.busy && s.allowed(&settings))
+            .ok_or(NoticeCode::ReplyFailed)?;
         session.busy = true;
         drop(panel);
         let _ = app.emit_to("reply", "reply-updated", ());
@@ -476,23 +622,33 @@ pub(super) async fn prepare(
         None
     };
     let mut s = if let Some(id) = pending.refine {
-        let mut s = PANEL.lock().ok()?.as_ref().filter(|s| s.id == id)?.clone();
-        s.refine(speech?);
+        let mut s = PANEL
+            .lock()
+            .map_err(|_| NoticeCode::ReplyFailed)?
+            .as_ref()
+            .filter(|s| s.id == id)
+            .ok_or(NoticeCode::ReplyFailed)?
+            .clone();
+        s.refine(speech.ok_or(NoticeCode::ReplyFailed)?);
         s
     } else {
         let target = pending.target.clone();
-        let window = resolve_pending_window_context(Some(pending)).await?;
+        let window = resolve_pending_window_context(Some(pending))
+            .await
+            .ok_or(NoticeCode::ReplyCapture)?;
         if !still_focused(app, &target) {
-            return None;
+            return Err(NoticeCode::ReplyFocus);
         }
         Session::new(&settings, target, window, speech)
     };
     if let Some(id) = refinement {
-        complete_unless_cancelled(s.generate(&settings, Some(app)), || !is_current(id)).await?;
+        complete_unless_cancelled(s.generate(&settings, Some(app)), || !is_current(id))
+            .await
+            .ok_or(NoticeCode::ReplyFailed)?;
     } else {
         s.generate(&settings, Some(app)).await;
     }
-    Some(s)
+    Ok(s)
 }
 
 pub(crate) fn clear() {
@@ -555,7 +711,7 @@ pub(super) fn present(app: &AppHandle, session: Session) {
     if !session.refining && !still_focused(app, &session.target) {
         notices::raise(
             app,
-            Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+            Notice::new(NoticeCode::ReplyFocus, NoticeSource::Dictation),
         );
         return;
     }
@@ -603,6 +759,7 @@ pub(crate) struct ReplyState {
     drafts: Vec<String>,
     busy: bool,
     error: bool,
+    error_reason: String,
     app: String,
     mode: WindowContextMode,
     model: String,
@@ -657,7 +814,8 @@ pub(crate) fn reply_state(window: WebviewWindow) -> Option<ReplyState> {
         id: s.id,
         drafts: s.drafts.clone(),
         busy: s.busy,
-        error: s.error,
+        error: s.failure.is_some(),
+        error_reason: s.failure.unwrap_or_default().into(),
         app: s
             .target
             .app
@@ -751,6 +909,7 @@ async fn recapture(window: &WebviewWindow, s: &mut Session, settings: &mut AppSe
         mode: WindowContextMode::Vision,
         excluded_apps: settings.window_context_excluded_apps.clone(),
         prefer_ocr_over_vision: false,
+        auto_reply_vision: false,
     };
     let target = s.target.clone();
     let Ok(new) = tauri::async_runtime::spawn_blocking(move || {
@@ -772,6 +931,7 @@ async fn recapture(window: &WebviewWindow, s: &mut Session, settings: &mut AppSe
     }
     s.direction.refresh(&new);
     s.window = new;
+    s.automatic_image = false;
     s.capture_mode = WindowContextMode::Vision;
     true
 }
@@ -841,16 +1001,16 @@ pub(crate) async fn reply_action(
     }
     let mut settings = get_settings(app);
     if !s.allowed(&settings) {
-        s.error = true;
+        s.failure = Some("focus");
     } else if action == "insert" {
         if insert(&window, &s, text).await {
             clear();
             notices::clear(app, NoticeSource::Dictation);
             return window.destroy().map_err(|e| e.to_string());
         }
-        s.error = true;
+        s.failure = Some("insert");
     } else if action == "vision" && !recapture(&window, &mut s, &mut settings).await {
-        s.error = true;
+        s.failure = Some("vision");
     } else if is_current(id) {
         if action == "vision" {
             let _ = display(app);
@@ -877,6 +1037,134 @@ pub(crate) async fn reply_action(
 mod tests {
     use super::*;
 
+    fn read_request(stream: &mut std::net::TcpStream) -> serde_json::Value {
+        use std::io::Read;
+        let mut bytes = vec![];
+        loop {
+            let mut buf = [0; 4096];
+            let n = stream.read(&mut buf).unwrap();
+            assert!(n > 0);
+            bytes.extend_from_slice(&buf[..n]);
+            if let Some(pos) = bytes.windows(4).position(|chunk| chunk == b"\r\n\r\n") {
+                if let Ok(body) = serde_json::from_slice::<serde_json::Value>(&bytes[pos + 4..]) {
+                    break body;
+                }
+            }
+        }
+    }
+    fn sample_capture(text: &str) -> WindowContext {
+        WindowContext {
+            ocr_text: Some(text.into()),
+            pending_reply_image: Some(context::WindowVisualContext {
+                jpeg_base64: "c2FtcGxl".into(),
+                mime_type: "image/jpeg".into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn automatic_vision_is_opt_in_respects_exclusions_and_skips_selections() {
+        let mut settings = crate::actions::tests::post_process_settings("http://127.0.0.1");
+        settings.window_context_mode = WindowContextMode::Ocr;
+        let target = WindowContextSnapshot {
+            app: Some(AppInfo {
+                bundle_id: "example.test".into(),
+                name: "Chat".into(),
+            }),
+            ..Default::default()
+        };
+        let mut session = Session::new(&settings, target, sample_capture("title"), None);
+        assert!(session.weak_capture());
+        assert!(!session.promote_image(&settings, None));
+        settings.smart_reply.auto_vision = true;
+        settings
+            .window_context_excluded_apps
+            .push("example.test".into());
+        assert!(!session.promote_image(&settings, None));
+        settings.window_context_excluded_apps.clear();
+        session.window.selected_text = Some("yes".into());
+        assert!(!session.promote_image(&settings, None));
+        session.window.selected_text = None;
+        settings.window_context_mode = WindowContextMode::Accessibility;
+        assert!(!session.promote_image(&settings, None));
+        settings.window_context_mode = WindowContextMode::Ocr;
+        assert!(session.promote_image(&settings, None));
+        assert!(!session.promote_image(&settings, None));
+    }
+
+    #[test]
+    fn only_weak_capture_or_explicit_abstention_sends_a_frame() {
+        use std::{io::Write, net::TcpListener, thread};
+        for (text, expected) in [
+            ("window title", vec![true]),
+            ("Dara: Tomorrow?", vec![false, true]),
+            ("Mek: Are you free?", vec![false]),
+        ] {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let mut settings = crate::actions::tests::post_process_settings(&format!(
+                "http://{}",
+                server.local_addr().unwrap()
+            ));
+            settings.window_context_mode = WindowContextMode::Ocr;
+            settings.smart_reply.auto_vision = true;
+            let worker = thread::spawn(move || {
+                for (index, image) in expected.iter().enumerate() {
+                    let (mut stream, _) = server.accept().unwrap();
+                    let body = read_request(&mut stream);
+                    assert_eq!(
+                        body.to_string().contains("data:image/jpeg;base64,c2FtcGxl"),
+                        *image
+                    );
+                    let content = if index + 1 < expected.len() {
+                        r#"{"drafts":[],"uncertain":true}"#
+                    } else {
+                        "Yes"
+                    };
+                    let response = serde_json::json!({"choices":[{"message":{"content":content}}]})
+                        .to_string();
+                    write!(stream,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{response}",response.len()).unwrap();
+                }
+            });
+            let mut s = Session::new(&settings, Default::default(), sample_capture(text), None);
+            tauri::async_runtime::block_on(s.generate(&settings, None));
+            assert_eq!(s.drafts, ["Yes"]);
+            assert!(s.window.pending_reply_image.is_none());
+            worker.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn distinguishes_insufficient_capture_abstention_and_provider_errors() {
+        use crate::actions::tests::{post_process_settings, serve_once};
+        for (text, body, reason) in [
+            (
+                "title",
+                r#"{"choices":[{"message":{"content":"[NO_REPLY]"}}]}"#,
+                "capture",
+            ),
+            (
+                "Dara: Hi",
+                r#"{"choices":[{"message":{"content":"{\"drafts\":[]}"}}]}"#,
+                "no_draft",
+            ),
+            ("Dara: Hi", "invalid", "provider"),
+        ] {
+            let mut settings = post_process_settings(&serve_once(body));
+            settings.window_context_mode = WindowContextMode::Ocr;
+            let mut s = Session::new(
+                &settings,
+                Default::default(),
+                sample_capture(text),
+                Some("Reply briefly"),
+            );
+            tauri::async_runtime::block_on(s.generate(&settings, None));
+            assert_eq!(s.failure, Some(reason));
+            assert!(s.review() && s.window.screenshot.is_none());
+        }
+    }
+
     #[test]
     fn fallback_is_opt_in_and_scoped_to_current_provider() {
         let mut settings = crate::actions::tests::post_process_settings("http://127.0.0.1");
@@ -891,11 +1179,7 @@ mod tests {
 
     #[test]
     fn overloaded_or_stalled_primary_switches_once_but_auth_failure_does_not() {
-        use std::{
-            io::{Read, Write},
-            net::TcpListener,
-            thread,
-        };
+        use std::{io::Write, net::TcpListener, thread};
         for status in [429, 503, 0, 401, 200] {
             let server = TcpListener::bind("127.0.0.1:0").unwrap();
             let mut settings = crate::actions::tests::post_process_settings(&format!(
@@ -913,20 +1197,7 @@ mod tests {
                     vec!["model"]
                 } {
                     let (mut stream, _) = server.accept().unwrap();
-                    let mut bytes = vec![];
-                    let body = loop {
-                        let mut buf = [0; 4096];
-                        let n = stream.read(&mut buf).unwrap();
-                        assert!(n > 0);
-                        bytes.extend_from_slice(&buf[..n]);
-                        if let Some(pos) = bytes.windows(4).position(|chunk| chunk == b"\r\n\r\n") {
-                            if let Ok(body) =
-                                serde_json::from_slice::<serde_json::Value>(&bytes[pos + 4..])
-                            {
-                                break body;
-                            }
-                        }
-                    };
+                    let body = read_request(&mut stream);
                     assert_eq!(body["model"], model);
                     let code = if model == "model" { status } else { 200 };
                     if code == 0 {

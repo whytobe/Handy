@@ -1092,7 +1092,9 @@
       "keywords": "Từ khóa",
       "remembered_chats": "Cuộc trò chuyện đã ghi nhớ",
       "profileHint": "Tên cuộc trò chuyện được đối chiếu trên mọi ứng dụng. Ứng dụng và tiêu đề cửa sổ tùy chọn tạo thành một quy tắc riêng. Các trường viết để trống dùng thiết lập chung.",
-      "rulesHint": "Mỗi dòng một mục. Người tham gia và từ khóa chỉ dùng để gợi ý hồ sơ."
+      "rulesHint": "Mỗi dòng một mục. Người tham gia và từ khóa chỉ dùng để gợi ý hồ sơ.",
+      "auto_vision": "Tự động dùng Vision",
+      "autoVisionHint": "Mặc định tắt. Khi OCR đọc được quá ít chữ hoặc AI không trả về bản nháp, Handy sẽ gửi ảnh chụp toàn bộ cửa sổ đang hoạt động, gồm cả thanh bên, cho nhà cung cấp AI. Các ứng dụng bị loại trừ sẽ được bỏ qua."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Không thể tạo câu trả lời",
-    "replyFailed": "Kiểm tra chế độ chụp và nhà cung cấp AI trong Text Transform. Giữ nguyên cuộc trò chuyện cho đến khi bản nháp xuất hiện.",
+    "replyFailed": "Smart Reply không thể hoàn tất thao tác. Hãy thử lại.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Không đọc được trò chuyện",
+    "replyFocusTitle": "Đã đổi cuộc trò chuyện"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Đang đọc trò chuyện",
       "primary": "Đang đợi mô hình",
-      "fallback": "Mô hình dự phòng"
+      "fallback": "Mô hình dự phòng",
+      "vision": "Đang đọc ảnh"
     },
     "transcribing": "Đang chuyển đổi...",
     "processing": "Đang xử lý...",
@@ -1298,6 +1303,13 @@
     "confirm": "Gửi ảnh chụp mới của toàn bộ cửa sổ trò chuyện, kể cả thanh bên, cho nhà cung cấp AI?",
     "vision": "Thử lại bằng Vision",
     "regenerate": "Tạo lại",
-    "insert": "Chèn"
+    "insert": "Chèn",
+    "captureError": "Handy đọc được quá ít chữ. Hãy chọn một tin nhắn rồi thử lại.",
+    "noDraft": "AI không tìm thấy tin nhắn để trả lời. Hãy chọn tin nhắn bạn muốn trả lời.",
+    "providerError": "Yêu cầu AI thất bại. Kiểm tra nhà cung cấp và mô hình.",
+    "timeoutError": "AI không phản hồi kịp. Hãy thử lại.",
+    "focusError": "Quay lại cuộc trò chuyện ban đầu rồi thử lại.",
+    "visionError": "Không thể chụp cửa sổ. Kiểm tra quyền ghi màn hình.",
+    "insertError": "Không thể chèn bản nháp. Nhấp vào ô nhập tin nhắn rồi thử lại."
   }
 }

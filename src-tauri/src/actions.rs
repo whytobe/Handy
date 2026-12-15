@@ -244,6 +244,9 @@ fn capture_snapshot(
     let options = WindowContextCaptureOptions {
         mode: settings.window_context_mode,
         excluded_apps: settings.window_context_excluded_apps.clone(),
+        auto_reply_vision: snapshot.is_reply
+            && settings.smart_reply.auto_vision
+            && settings.window_context_mode == WindowContextMode::Ocr,
         prefer_ocr_over_vision: should_prefer_ocr_over_vision(settings),
     };
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -1333,7 +1336,7 @@ fn spawn_paste_and_finish(job: PasteJob) {
                     if owns_ui() {
                         notices::raise(
                             &ah_clone,
-                            Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+                            Notice::new(NoticeCode::ReplyFocus, NoticeSource::Dictation),
                         );
                         set_tray_state(&ah_clone, TrayIconState::Idle);
                     }
@@ -1413,7 +1416,7 @@ pub(crate) fn suggest_reply(app: &AppHandle) {
     let Some(pending) = reply::capture(app, &settings, false) else {
         notices::raise(
             app,
-            Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+            Notice::new(NoticeCode::ReplyCapture, NoticeSource::Dictation),
         );
         return;
     };
@@ -1478,7 +1481,7 @@ fn start_instant_transform(
         .as_ref()
         .filter(|_| prompt_id.is_none())
         .map(|p| p.target.clone());
-    let failure = if prompt_id.is_none() {
+    let mut failure = if prompt_id.is_none() {
         NoticeCode::ReplyFailed
     } else {
         NoticeCode::TransformFailed
@@ -1500,8 +1503,12 @@ fn start_instant_transform(
                 )
                 .await;
             }
-            let Some(session) = reply::prepare(&ah, pending_window_context, None).await else {
-                return PostProcessOutcome::Failed;
+            let session = match reply::prepare(&ah, pending_window_context, None).await {
+                Ok(s) => s,
+                Err(code) => {
+                    failure = code;
+                    return PostProcessOutcome::Failed;
+                }
             };
             if session.review() {
                 review = Some(session);
@@ -1604,7 +1611,7 @@ impl ShortcutAction for TranscribeAction {
             let Some(pending) = reply::capture(app, &settings, true) else {
                 notices::raise(
                     app,
-                    Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+                    Notice::new(NoticeCode::ReplyCapture, NoticeSource::Dictation),
                 );
                 return;
             };
@@ -2060,6 +2067,7 @@ impl ShortcutAction for TranscribeAction {
                                 }
                             }
                             let mut review = None;
+                            let mut reply_failure = NoticeCode::ReplyFailed;
                             let processed_opt = match kind {
                                 ActionKind::Reply => {
                                     complete_unless_cancelled(
@@ -2070,20 +2078,24 @@ impl ShortcutAction for TranscribeAction {
                                                 Some(&transcription),
                                             )
                                             .await;
-                                            if let Some(session) = result {
-                                                let output = session.output();
-                                                if session.review() {
-                                                    review = Some(session);
+                                            match result {
+                                                Ok(session) => {
+                                                    let output = session.output();
+                                                    if session.review() {
+                                                        review = Some(session);
+                                                    }
+                                                    output
                                                 }
-                                                output
-                                            } else {
-                                                ProcessedTranscription {
-                                                    final_text: String::new(),
-                                                    post_processed_text: None,
-                                                    post_process_prompt: None,
-                                                    post_process_failed: false,
-                                                    is_command_replace: true,
-                                                    transform_failed: true,
+                                                Err(code) => {
+                                                    reply_failure = code;
+                                                    ProcessedTranscription {
+                                                        final_text: String::new(),
+                                                        post_processed_text: None,
+                                                        post_process_prompt: None,
+                                                        post_process_failed: false,
+                                                        is_command_replace: true,
+                                                        transform_failed: true,
+                                                    }
                                                 }
                                             }
                                         },
@@ -2181,7 +2193,7 @@ impl ShortcutAction for TranscribeAction {
                                     &ah,
                                     Notice::new(
                                         if kind == ActionKind::Reply {
-                                            NoticeCode::ReplyFailed
+                                            reply_failure
                                         } else {
                                             NoticeCode::TransformFailed
                                         },

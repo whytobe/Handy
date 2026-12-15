@@ -1092,7 +1092,9 @@
       "keywords": "मुख्य शब्दहरू",
       "remembered_chats": "सम्झिएका च्याटहरू",
       "profileHint": "च्याटका नामहरू सबै एपमा जाँचिन्छन्। एप र वैकल्पिक विन्डो शीर्षक छुट्टै नियम हुन्। खाली लेखन क्षेत्रहरूले साझा प्राथमिकता प्रयोग गर्छन्।",
-      "rulesHint": "प्रति पङ्क्ति एउटा वस्तु राख्नुहोस्। सहभागी र मुख्य शब्दहरू प्रोफाइल सुझाव दिन मात्र प्रयोग हुन्छन्।"
+      "rulesHint": "प्रति पङ्क्ति एउटा वस्तु राख्नुहोस्। सहभागी र मुख्य शब्दहरू प्रोफाइल सुझाव दिन मात्र प्रयोग हुन्छन्।",
+      "auto_vision": "आवश्यक पर्दा Vision प्रयोग गर्ने",
+      "autoVisionHint": "पूर्वनिर्धारित रूपमा बन्द छ। OCR ले थोरै पाठ पढेमा वा AI ले मस्यौदा नदिएमा Handy ले साइडबारसहित पूरै सक्रिय विन्डोको स्क्रिनसट AI प्रदायकलाई पठाउँछ। बहिष्कृत एपहरू छोडिन्छन्।"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "जवाफ बनाउन सकिएन",
-    "replyFailed": "Text Transform मा क्याप्चर मोड र AI प्रदायक जाँच्नुहोस्। मस्यौदा नदेखिएसम्म उही च्याटमा रहनुहोस्।",
+    "replyFailed": "स्मार्ट जवाफको कार्य पूरा भएन। फेरि प्रयास गर्नुहोस्।",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "च्याट पढ्न सकिएन",
+    "replyFocusTitle": "सक्रिय च्याट फेरियो"
   },
   "notices": {
     "errorOne": "{{n}} त्रुटि",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "च्याट पढ्दै",
       "primary": "मोडेलको प्रतीक्षामा",
-      "fallback": "वैकल्पिक मोडेल"
+      "fallback": "वैकल्पिक मोडेल",
+      "vision": "तस्बिर पढ्दै"
     },
     "transcribing": "ट्रान्सक्राइब गरिँदैछ...",
     "processing": "प्रशोधन गरिँदैछ...",
@@ -1298,6 +1303,13 @@
     "confirm": "साइडबारसहित पूरै च्याट झ्यालको नयाँ स्क्रिनसट AI प्रदायकलाई पठाउने हो?",
     "vision": "Vision बाट फेरि प्रयास",
     "regenerate": "फेरि बनाउनुहोस्",
-    "insert": "घुसाउनुहोस्"
+    "insert": "घुसाउनुहोस्",
+    "captureError": "Handy ले पर्याप्त पाठ पढ्न सकेन। सन्देश छानेर फेरि प्रयास गर्नुहोस्।",
+    "noDraft": "AI ले जवाफ दिनुपर्ने सन्देश भेटेन। सन्देश छान्नुहोस्।",
+    "providerError": "AI अनुरोध असफल भयो। प्रदायक र मोडेल जाँच्नुहोस्।",
+    "timeoutError": "AI ले समयमा जवाफ दिएन। फेरि प्रयास गर्नुहोस्।",
+    "focusError": "पहिलेको च्याटमा फर्केर फेरि प्रयास गर्नुहोस्।",
+    "visionError": "विन्डो खिच्न सकिएन। स्क्रिन रेकर्ड गर्ने अनुमति जाँच्नुहोस्।",
+    "insertError": "मस्यौदा राख्न सकिएन। च्याटमा लेख्ने ठाउँमा क्लिक गरेर फेरि प्रयास गर्नुहोस्।"
   }
 }

@@ -1092,7 +1092,9 @@
       "keywords": "Keywords",
       "remembered_chats": "Remembered chats",
       "profileHint": "Chat names match across apps. The app and optional window title form a separate rule. Empty writing fields use global preferences.",
-      "rulesHint": "Enter one item per line. Participants and keywords only suggest a profile."
+      "rulesHint": "Enter one item per line. Participants and keywords only suggest a profile.",
+      "auto_vision": "Automatic Vision fallback",
+      "autoVisionHint": "Off by default. If OCR reads too little or the AI returns no draft, Handy sends a screenshot of the entire focused window, including the sidebar, to your AI provider. Excluded apps stay private."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Reply Failed",
-    "replyFailed": "Check your capture mode and AI provider in Text Transform. Keep the same chat in focus until the draft appears.",
+    "replyFailed": "Smart Reply could not complete this action. Try again.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Chat Capture Failed",
+    "replyFocusTitle": "Chat Focus Changed"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Reading chat",
       "primary": "Waiting for model",
-      "fallback": "Using backup model"
+      "fallback": "Using backup model",
+      "vision": "Reading image"
     },
     "transcribing": "Transcribing...",
     "processing": "Processing...",
@@ -1298,6 +1303,13 @@
     "confirm": "Send a new screenshot of the entire chat window, including sidebars, to your AI provider?",
     "vision": "Retry with Vision",
     "regenerate": "Regenerate",
-    "insert": "Insert"
+    "insert": "Insert",
+    "captureError": "Handy couldn’t read enough of the chat. Select a message and try again.",
+    "noDraft": "The AI found no message to answer. Select the message you want to reply to.",
+    "providerError": "The AI request failed. Check the provider and model, then try again.",
+    "timeoutError": "The AI didn’t respond in time. Try again.",
+    "focusError": "The active chat changed. Return to the original chat and try again.",
+    "visionError": "Handy couldn’t capture the window. Check Screen Recording permission.",
+    "insertError": "Handy couldn’t insert the draft. Focus the chat input and try again."
   }
 }

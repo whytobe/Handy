@@ -1092,7 +1092,9 @@
       "keywords": "Nøgleord",
       "remembered_chats": "Huskede chats",
       "profileHint": "Chatnavne matches på tværs af apps. Appen og den valgfrie vinduestitel udgør en separat regel. Tomme skrivefelter bruger de globale indstillinger.",
-      "rulesHint": "Ét element pr. linje. Deltagere og nøgleord bruges kun til at foreslå en profil."
+      "rulesHint": "Ét element pr. linje. Deltagere og nøgleord bruges kun til at foreslå en profil.",
+      "auto_vision": "Brug Vision automatisk",
+      "autoVisionHint": "Slået fra som standard. Hvis OCR læser for lidt tekst, eller AI ikke giver et udkast, sender Handy et billede af hele det aktive vindue med sidepanelet til din AI-udbyder. Undtagne apps springes over."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Kunne ikke oprette svar",
-    "replyFailed": "Tjek optagelsestilstand og AI-udbyder i Text Transform. Hold fokus på samme chat, indtil kladden vises.",
+    "replyFailed": "Smart Reply kunne ikke fuldføre handlingen. Prøv igen.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Kunne ikke læse chatten",
+    "replyFocusTitle": "Aktiv chat ændret"
   },
   "notices": {
     "errorOne": "{{n}} fejl",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Læser chat",
       "primary": "Venter på model",
-      "fallback": "Reservemodel"
+      "fallback": "Reservemodel",
+      "vision": "Læser billede"
     },
     "transcribing": "Transskriberer...",
     "processing": "Behandler...",
@@ -1298,6 +1303,13 @@
     "confirm": "Send et nyt billede af hele chatvinduet inklusive sidepaneler til AI-udbyderen?",
     "vision": "Prøv med Vision",
     "regenerate": "Gendan svar",
-    "insert": "Indsæt"
+    "insert": "Indsæt",
+    "captureError": "Handy læste for lidt tekst. Vælg en besked, og prøv igen.",
+    "noDraft": "AI fandt ingen besked at besvare. Vælg en besked.",
+    "providerError": "AI-anmodningen mislykkedes. Tjek udbyder og model.",
+    "timeoutError": "AI svarede ikke i tide. Prøv igen.",
+    "focusError": "Gå tilbage til den oprindelige chat, og prøv igen.",
+    "visionError": "Kunne ikke optage vinduet. Tjek tilladelsen til skærmoptagelse.",
+    "insertError": "Kunne ikke indsætte udkastet. Klik i chatfeltet, og prøv igen."
   }
 }

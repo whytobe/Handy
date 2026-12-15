@@ -1092,7 +1092,9 @@
       "keywords": "Trefwoorden",
       "remembered_chats": "Onthouden chats",
       "profileHint": "Chatnamen gelden voor alle apps. De app en de optionele venstertitel vormen een aparte regel. Lege schrijfvelden gebruiken de algemene voorkeuren.",
-      "rulesHint": "Eén item per regel. Deelnemers en trefwoorden worden alleen gebruikt om een profiel voor te stellen."
+      "rulesHint": "Eén item per regel. Deelnemers en trefwoorden worden alleen gebruikt om een profiel voor te stellen.",
+      "auto_vision": "Vision automatisch gebruiken",
+      "autoVisionHint": "Standaard uit. Als OCR te weinig tekst leest of AI geen concept levert, stuurt Handy een schermafbeelding van het hele actieve venster inclusief zijbalk naar je AI-provider. Uitgesloten apps worden overgeslagen."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Antwoord maken mislukt",
-    "replyFailed": "Controleer de opnamemodus en AI-provider in Text Transform. Houd dezelfde chat actief tot het concept verschijnt.",
+    "replyFailed": "Smart Reply kon de actie niet voltooien. Probeer het opnieuw.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Chat niet leesbaar",
+    "replyFocusTitle": "Actieve chat gewijzigd"
   },
   "notices": {
     "errorOne": "{{n}} fout",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Chat lezen",
       "primary": "Wachten op model",
-      "fallback": "Reservemodel"
+      "fallback": "Reservemodel",
+      "vision": "Afbeelding lezen"
     },
     "transcribing": "Transcriberen...",
     "processing": "Verwerken...",
@@ -1298,6 +1303,13 @@
     "confirm": "Een nieuwe schermafbeelding van het hele chatvenster inclusief zijbalken naar de AI-provider sturen?",
     "vision": "Opnieuw met Vision",
     "regenerate": "Opnieuw maken",
-    "insert": "Invoegen"
+    "insert": "Invoegen",
+    "captureError": "Handy las te weinig tekst. Selecteer een bericht en probeer het opnieuw.",
+    "noDraft": "AI vond geen bericht om te beantwoorden. Selecteer een bericht.",
+    "providerError": "AI-verzoek mislukt. Controleer de provider en het model.",
+    "timeoutError": "De AI reageerde te laat. Probeer het opnieuw.",
+    "focusError": "Ga terug naar de oorspronkelijke chat en probeer het opnieuw.",
+    "visionError": "Vensteropname mislukt. Controleer de toestemming voor schermopname.",
+    "insertError": "Invoegen mislukt. Klik in het invoerveld van de chat en probeer het opnieuw."
   }
 }

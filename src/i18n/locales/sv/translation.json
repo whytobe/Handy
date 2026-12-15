@@ -1092,7 +1092,9 @@
       "keywords": "Nyckelord",
       "remembered_chats": "Sparade chattar",
       "profileHint": "Chattnamn matchas i alla appar. Appen och den valfria fönstertiteln är en separat regel. Tomma skrivfält använder de globala inställningarna.",
-      "rulesHint": "Ett objekt per rad. Deltagare och nyckelord används bara för att föreslå en profil."
+      "rulesHint": "Ett objekt per rad. Deltagare och nyckelord används bara för att föreslå en profil.",
+      "auto_vision": "Använd Vision automatiskt",
+      "autoVisionHint": "Av som standard. Om OCR läser för lite text eller AI inte ger ett utkast skickar Handy en bild av hela det aktiva fönstret inklusive sidofältet till din AI-leverantör. Undantagna appar hoppas över."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Kunde inte skapa svar",
-    "replyFailed": "Kontrollera insamlingsläget och AI-leverantören i Text Transform. Behåll fokus på samma chatt tills utkastet visas.",
+    "replyFailed": "Smart Reply kunde inte slutföra åtgärden. Försök igen.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Kunde inte läsa chatten",
+    "replyFocusTitle": "Aktiv chatt ändrad"
   },
   "notices": {
     "errorOne": "{{n}} fel",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Läser chatt",
       "primary": "Väntar på modell",
-      "fallback": "Reservmodell"
+      "fallback": "Reservmodell",
+      "vision": "Läser bilden"
     },
     "transcribing": "Transkriberar...",
     "processing": "Bearbetar...",
@@ -1298,6 +1303,13 @@
     "confirm": "Skicka en ny skärmbild av hela chattfönstret inklusive sidofält till AI-leverantören?",
     "vision": "Försök med Vision",
     "regenerate": "Skapa igen",
-    "insert": "Infoga"
+    "insert": "Infoga",
+    "captureError": "Handy läste för lite text. Välj ett meddelande och försök igen.",
+    "noDraft": "AI hittade inget meddelande att besvara. Välj ett meddelande.",
+    "providerError": "AI-begäran misslyckades. Kontrollera leverantör och modell.",
+    "timeoutError": "AI svarade inte i tid. Försök igen.",
+    "focusError": "Gå tillbaka till den ursprungliga chatten och försök igen.",
+    "visionError": "Kunde inte fånga fönstret. Kontrollera behörigheten för skärminspelning.",
+    "insertError": "Kunde inte infoga utkastet. Klicka i chattfältet och försök igen."
   }
 }

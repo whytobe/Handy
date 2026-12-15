@@ -1092,7 +1092,9 @@
       "keywords": "Mots-clés",
       "remembered_chats": "Discussions mémorisées",
       "profileHint": "Les noms de discussion sont vérifiés dans toutes les apps. L’app et le titre de fenêtre facultatif forment une règle distincte. Les champs de rédaction vides héritent des préférences générales.",
-      "rulesHint": "Un élément par ligne. Les participants et les mots-clés servent uniquement à suggérer un profil."
+      "rulesHint": "Un élément par ligne. Les participants et les mots-clés servent uniquement à suggérer un profil.",
+      "auto_vision": "Recours automatique à Vision",
+      "autoVisionHint": "Désactivé par défaut. Si l’OCR lit trop peu de texte ou si l’IA ne propose aucun brouillon, Handy envoie à votre fournisseur d’IA une capture de toute la fenêtre active, barre latérale comprise. Les applications exclues sont ignorées."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Échec de la réponse",
-    "replyFailed": "Vérifiez le mode de capture et le fournisseur d’IA dans Text Transform. Gardez la même conversation active jusqu’à l’apparition du brouillon.",
+    "replyFailed": "Smart Reply n’a pas pu terminer cette action. Réessayez.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Lecture du chat impossible",
+    "replyFocusTitle": "Discussion active modifiée"
   },
   "notices": {
     "errorOne": "{{n}} erreur",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Lecture du chat",
       "primary": "Attente du modèle",
-      "fallback": "Modèle de secours"
+      "fallback": "Modèle de secours",
+      "vision": "Lecture de l’image"
     },
     "transcribing": "Transcription...",
     "processing": "Traitement...",
@@ -1298,6 +1303,13 @@
     "confirm": "Envoyer une nouvelle capture de toute la fenêtre, barres latérales comprises, au fournisseur d’IA ?",
     "vision": "Réessayer avec Vision",
     "regenerate": "Régénérer",
-    "insert": "Insérer"
+    "insert": "Insérer",
+    "captureError": "Handy a lu trop peu de texte. Sélectionnez un message et réessayez.",
+    "noDraft": "L’IA n’a trouvé aucun message auquel répondre. Sélectionnez-en un.",
+    "providerError": "La requête à l’IA a échoué. Vérifiez le fournisseur et le modèle.",
+    "timeoutError": "L’IA n’a pas répondu à temps. Réessayez.",
+    "focusError": "Revenez à la discussion d’origine et réessayez.",
+    "visionError": "Capture impossible. Vérifiez l’autorisation d’enregistrement de l’écran.",
+    "insertError": "Insertion impossible. Cliquez dans le champ de discussion et réessayez."
   }
 }

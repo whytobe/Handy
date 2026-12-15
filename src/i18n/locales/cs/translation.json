@@ -1092,7 +1092,9 @@
       "keywords": "Klíčová slova",
       "remembered_chats": "Zapamatované chaty",
       "profileHint": "Názvy chatů se porovnávají ve všech aplikacích. Aplikace a volitelný název okna tvoří samostatné pravidlo. Prázdná pole pro psaní použijí globální nastavení.",
-      "rulesHint": "Jedna položka na řádek. Účastníci a klíčová slova slouží jen k doporučení profilu."
+      "rulesHint": "Jedna položka na řádek. Účastníci a klíčová slova slouží jen k doporučení profilu.",
+      "auto_vision": "Automaticky použít Vision",
+      "autoVisionHint": "Ve výchozím stavu vypnuto. Pokud OCR přečte málo textu nebo AI nevrátí návrh, Handy odešle poskytovateli AI snímek celého aktivního okna včetně postranního panelu. Vyloučené aplikace se přeskočí."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Odpověď se nepodařilo vytvořit",
-    "replyFailed": "Zkontrolujte režim snímání a poskytovatele AI v Text Transform. Dokud se nezobrazí návrh, zůstaňte ve stejném chatu.",
+    "replyFailed": "Smart Reply nemohl akci dokončit. Zkuste to znovu.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Chat nelze přečíst",
+    "replyFocusTitle": "Aktivní chat se změnil"
   },
   "notices": {
     "errorOne": "{{n}} chyba",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Načítám chat",
       "primary": "Čekám na model",
-      "fallback": "Záložní model"
+      "fallback": "Záložní model",
+      "vision": "Čtení obrázku"
     },
     "transcribing": "Přepisuji...",
     "processing": "Zpracovávám...",
@@ -1298,6 +1303,13 @@
     "confirm": "Odeslat poskytovateli AI nový snímek celého okna chatu včetně postranních panelů?",
     "vision": "Opakovat s Vision",
     "regenerate": "Vytvořit znovu",
-    "insert": "Vložit"
+    "insert": "Vložit",
+    "captureError": "Handy přečetl málo textu. Vyberte zprávu a zkuste to znovu.",
+    "noDraft": "AI nenašla zprávu k odpovědi. Vyberte ji.",
+    "providerError": "Požadavek na AI selhal. Zkontrolujte poskytovatele a model.",
+    "timeoutError": "AI neodpověděla včas. Zkuste to znovu.",
+    "focusError": "Vraťte se do původního chatu a zkuste to znovu.",
+    "visionError": "Okno nelze zachytit. Zkontrolujte oprávnění k záznamu obrazovky.",
+    "insertError": "Návrh nelze vložit. Klikněte do pole chatu a zkuste to znovu."
   }
 }

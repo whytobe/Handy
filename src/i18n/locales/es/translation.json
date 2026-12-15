@@ -1092,7 +1092,9 @@
       "keywords": "Palabras clave",
       "remembered_chats": "Chats recordados",
       "profileHint": "Los nombres de chat se buscan en todas las apps. La app y el título de ventana opcional forman una regla aparte. Los campos de redacción vacíos usan las preferencias globales.",
-      "rulesHint": "Un elemento por línea. Los participantes y las palabras clave solo sirven para sugerir un perfil."
+      "rulesHint": "Un elemento por línea. Los participantes y las palabras clave solo sirven para sugerir un perfil.",
+      "auto_vision": "Usar Vision automáticamente",
+      "autoVisionHint": "Desactivado por defecto. Si el OCR lee poco texto o la IA no devuelve un borrador, Handy envía a tu proveedor de IA una captura de toda la ventana activa, incluida la barra lateral. Se omiten las aplicaciones excluidas."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Error al redactar la respuesta",
-    "replyFailed": "Revisa el modo de captura y el proveedor de IA en Text Transform. Mantén activo el mismo chat hasta que aparezca el borrador.",
+    "replyFailed": "Smart Reply no pudo terminar la acción. Inténtalo de nuevo.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Error al leer el chat",
+    "replyFocusTitle": "Cambió el chat activo"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Leyendo el chat",
       "primary": "Esperando al modelo",
-      "fallback": "Modelo alternativo"
+      "fallback": "Modelo alternativo",
+      "vision": "Leyendo imagen"
     },
     "transcribing": "Transcribiendo...",
     "processing": "Procesando...",
@@ -1298,6 +1303,13 @@
     "confirm": "¿Enviar una nueva captura de toda la ventana, incluidas las barras laterales, al proveedor de IA?",
     "vision": "Reintentar con Vision",
     "regenerate": "Regenerar",
-    "insert": "Insertar"
+    "insert": "Insertar",
+    "captureError": "Handy leyó muy poco texto. Selecciona un mensaje y vuelve a intentarlo.",
+    "noDraft": "La IA no encontró un mensaje que responder. Selecciona uno.",
+    "providerError": "Falló la solicitud de IA. Comprueba el proveedor y el modelo.",
+    "timeoutError": "La IA tardó demasiado. Inténtalo de nuevo.",
+    "focusError": "Vuelve al chat original e inténtalo de nuevo.",
+    "visionError": "No se pudo capturar la ventana. Comprueba el permiso de grabación de pantalla.",
+    "insertError": "No se pudo insertar el borrador. Haz clic en el campo del chat y vuelve a intentarlo."
   }
 }

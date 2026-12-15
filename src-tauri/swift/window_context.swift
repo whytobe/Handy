@@ -43,6 +43,21 @@ private func truncateUnicodeScalars(_ text: String, maxChars: Int) -> String {
     return String(text.unicodeScalars.prefix(maxChars))
 }
 
+// Keep the network image small even when the same frame feeds high-resolution OCR.
+private func scaledForJPEG(_ image: CGImage, limit: Int) -> CGImage? {
+    let longest = max(image.width, image.height)
+    guard longest > limit else { return image }
+    let ratio = CGFloat(limit) / CGFloat(longest)
+    let width = max(1, Int((CGFloat(image.width) * ratio).rounded()))
+    let height = max(1, Int((CGFloat(image.height) * ratio).rounded()))
+    guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+    context.interpolationQuality = .high
+    context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+    return context.makeImage()
+}
+
 private func encodeJPEG(_ image: CGImage, quality: CGFloat = 0.75) -> String? {
     let mutableData = NSMutableData()
     guard let destination = CGImageDestinationCreateWithData(
@@ -267,6 +282,10 @@ public func windowContextCaptureWindowVisual(
     let clampedMaxDim = max(256, Int(maxDimension))
     let clampedMaxOcr = maxOcrChars == 0 ? 0 : max(256, Int(maxOcrChars))
 
+    // The zero OCR budget is reserved for Smart Reply. Never upscale a smaller window.
+    let replyOCR = wantOcr && clampedMaxOcr == 0
+    let captureLimit = replyOCR ? 2560 : clampedMaxDim
+
     final class ResultBox: @unchecked Sendable {
         private let lock = NSLock()
         private var jpegBase64: String?
@@ -344,8 +363,8 @@ public func windowContextCaptureWindowVisual(
             var pixelWidth = max(1.0, window.frame.width * scale)
             var pixelHeight = max(1.0, window.frame.height * scale)
             let longestSide = max(pixelWidth, pixelHeight)
-            if longestSide > CGFloat(clampedMaxDim) {
-                let ratio = CGFloat(clampedMaxDim) / longestSide
+            if longestSide > CGFloat(captureLimit) {
+                let ratio = CGFloat(captureLimit) / longestSide
                 pixelWidth *= ratio
                 pixelHeight *= ratio
             }
@@ -362,31 +381,24 @@ public func windowContextCaptureWindowVisual(
                 configuration: config
             )
 
-            var encodedJpeg: String?
-            if wantJpeg {
-                encodedJpeg = encodeJPEG(cgImage)
-                if encodedJpeg == nil {
-                    box.setError("Failed to encode captured window as JPEG.")
-                    return
-                }
+            let jpegImage = wantJpeg ? scaledForJPEG(cgImage, limit: clampedMaxDim) : nil
+            let encodedJpeg = jpegImage.flatMap { encodeJPEG($0) }
+            if wantJpeg && encodedJpeg == nil && !replyOCR {
+                box.setError("Failed to encode captured window as JPEG.")
+                return
             }
 
-            var extractedOcr: String?
-            // A slow local header pass must not discard a valid Vision screenshot.
-            if wantJpeg && wantOcr && clampedMaxOcr == 0 {
-                box.setSuccess(jpeg: encodedJpeg, width: Int32(cgImage.width),
-                               height: Int32(cgImage.height), ocr: nil)
+            let width = Int32(jpegImage?.width ?? cgImage.width)
+            let height = Int32(jpegImage?.height ?? cgImage.height)
+            // Preserve an available JPEG on OCR timeout and keep local OCR usable
+            // even if the optional fallback image could not be encoded.
+            if replyOCR && encodedJpeg != nil {
+                box.setSuccess(jpeg: encodedJpeg, width: width, height: height, ocr: nil)
             }
-            if wantOcr {
-                extractedOcr = recognizeText(in: cgImage, maxChars: clampedMaxOcr, windowHeight: window.frame.height)
-            }
-
-            box.setSuccess(
-                jpeg: encodedJpeg,
-                width: Int32(cgImage.width),
-                height: Int32(cgImage.height),
-                ocr: extractedOcr
-            )
+            let text = wantOcr
+                ? recognizeText(in: cgImage, maxChars: clampedMaxOcr, windowHeight: window.frame.height)
+                : nil
+            box.setSuccess(jpeg: encodedJpeg, width: width, height: height, ocr: text)
         } catch {
             box.setError(error.localizedDescription)
         }

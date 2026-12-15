@@ -1092,7 +1092,9 @@
       "keywords": "Kata kunci",
       "remembered_chats": "Obrolan yang diingat",
       "profileHint": "Nama obrolan dicocokkan di semua aplikasi. Aplikasi dan judul jendela opsional menjadi aturan terpisah. Kolom penulisan yang kosong mengikuti preferensi global.",
-      "rulesHint": "Satu item per baris. Peserta dan kata kunci hanya digunakan untuk menyarankan profil."
+      "rulesHint": "Satu item per baris. Peserta dan kata kunci hanya digunakan untuk menyarankan profil.",
+      "auto_vision": "Gunakan Vision otomatis",
+      "autoVisionHint": "Nonaktif secara default. Jika OCR membaca terlalu sedikit teks atau AI tidak memberi draf, Handy mengirim tangkapan layar seluruh jendela aktif beserta bilah samping ke penyedia AI. Aplikasi yang dikecualikan akan dilewati."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Gagal membuat balasan",
-    "replyFailed": "Periksa mode pengambilan dan penyedia AI di Text Transform. Tetap di obrolan yang sama hingga draf muncul.",
+    "replyFailed": "Smart Reply gagal menyelesaikan tindakan ini. Coba lagi.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Gagal membaca obrolan",
+    "replyFocusTitle": "Obrolan aktif berubah"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Membaca obrolan",
       "primary": "Menunggu model",
-      "fallback": "Model cadangan"
+      "fallback": "Model cadangan",
+      "vision": "Membaca gambar"
     },
     "transcribing": "Mentranskripsikan...",
     "processing": "Memproses...",
@@ -1298,6 +1303,13 @@
     "confirm": "Kirim tangkapan layar baru seluruh jendela obrolan, termasuk bilah samping, ke penyedia AI?",
     "vision": "Coba lagi dengan Vision",
     "regenerate": "Buat ulang",
-    "insert": "Sisipkan"
+    "insert": "Sisipkan",
+    "captureError": "Handy membaca terlalu sedikit teks. Pilih pesan dan coba lagi.",
+    "noDraft": "AI tidak menemukan pesan untuk dibalas. Pilih pesannya.",
+    "providerError": "Permintaan AI gagal. Periksa penyedia dan model.",
+    "timeoutError": "Waktu respons AI habis. Coba lagi.",
+    "focusError": "Kembali ke obrolan awal dan coba lagi.",
+    "visionError": "Gagal menangkap jendela. Periksa izin perekaman layar.",
+    "insertError": "Gagal menyisipkan draf. Klik kolom obrolan dan coba lagi."
   }
 }

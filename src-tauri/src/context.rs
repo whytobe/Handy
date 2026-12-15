@@ -35,6 +35,8 @@ pub struct WindowContext {
     pub ax_text: Option<String>,
     pub ocr_text: Option<String>,
     pub screenshot: Option<WindowVisualContext>,
+    /// Same-frame local image, never included in prompts unless explicitly promoted.
+    pub pending_reply_image: Option<WindowVisualContext>,
     pub skipped_for_privacy: bool,
 }
 
@@ -57,6 +59,8 @@ pub struct WindowContextCaptureOptions {
     pub mode: WindowContextMode,
     pub excluded_apps: Vec<String>,
     pub prefer_ocr_over_vision: bool,
+    /// Permit retaining an extra JPEG alongside Smart Reply OCR.
+    pub auto_reply_vision: bool,
 }
 
 impl WindowContext {
@@ -72,7 +76,10 @@ impl WindowContext {
 
     /// Returns true if usable text or visual context is present and privacy checks passed.
     pub fn has_context(&self) -> bool {
-        !self.skipped_for_privacy && (self.has_text_details() || self.screenshot.is_some())
+        !self.skipped_for_privacy
+            && (self.has_text_details()
+                || self.screenshot.is_some()
+                || self.pending_reply_image.is_some())
     }
 
     /// Formats non-empty text context fields for injection into an LLM prompt.
@@ -1413,12 +1420,16 @@ mod macos {
             }
         };
 
+        let retain_reply_image = snapshot.is_reply
+            && options.mode == WindowContextMode::Ocr
+            && options.auto_reply_vision
+            && !options.prefer_ocr_over_vision;
         if include_jpeg || include_ocr {
             let ptr = unsafe {
                 window_context_capture_window_visual(
                     pid,
                     snapshot.window_id.unwrap_or(0),
-                    c_int::from(include_jpeg),
+                    c_int::from(include_jpeg || retain_reply_image),
                     c_int::from(
                         include_ocr
                             || (snapshot.is_reply && include_jpeg && ctx.chat_header.is_none()),
@@ -1453,12 +1464,17 @@ mod macos {
                     }
                     if let Some(jpeg_base64) = unsafe { c_ptr_to_non_empty_string(res.jpeg_base64) }
                     {
-                        ctx.screenshot = Some(WindowVisualContext {
+                        let image = WindowVisualContext {
                             jpeg_base64,
                             mime_type: "image/jpeg".to_string(),
                             width: res.width.max(0) as u32,
                             height: res.height.max(0) as u32,
-                        });
+                        };
+                        if include_jpeg {
+                            ctx.screenshot = Some(image);
+                        } else if retain_reply_image {
+                            ctx.pending_reply_image = Some(image);
+                        }
                     }
                 } else if res.permission_denied == 1 {
                     debug!(
@@ -1601,6 +1617,23 @@ mod tests {
         assert!(reply_truncated(&window));
         // Existing transform and post-processing prompts retain their prefix.
         assert!(window.format_for_prompt().unwrap().contains("oldest"));
+    }
+
+    #[test]
+    fn pending_reply_image_survives_capture_without_entering_prompts() {
+        let mut window = WindowContext {
+            pending_reply_image: Some(WindowVisualContext {
+                jpeg_base64: "private-frame".into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(window.has_context());
+        assert!(window.screenshot.is_none());
+        assert!(window.format_for_prompt().is_none());
+        assert!(format_reply_context(&window).is_none());
+        window.skipped_for_privacy = true;
+        assert!(!window.has_context());
     }
 
     #[test]

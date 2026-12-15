@@ -1092,7 +1092,9 @@
       "keywords": "キーワード",
       "remembered_chats": "記憶したチャット",
       "profileHint": "チャット名は全アプリで照合します。アプリと任意のウィンドウタイトルは別のルールです。空欄の文章設定には共通設定が適用されます。",
-      "rulesHint": "1 行に 1 件ずつ入力します。参加者とキーワードはプロファイルの提案にのみ使用します。"
+      "rulesHint": "1 行に 1 件ずつ入力します。参加者とキーワードはプロファイルの提案にのみ使用します。",
+      "auto_vision": "自動で Vision に切り替える",
+      "autoVisionHint": "初期設定はオフです。OCR で読み取れた文字が少ない場合や AI が下書きを返さなかった場合に、サイドバーを含むアクティブウィンドウ全体の画像を AI プロバイダーに送信します。除外したアプリは対象外です。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "返信の作成に失敗しました",
-    "replyFailed": "Text Transform でキャプチャモードと AI プロバイダーを確認し、下書きが表示されるまで同じチャットを選択したままにしてください。",
+    "replyFailed": "スマート返信で操作を完了できませんでした。もう一度お試しください。",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "チャットの読み取りに失敗",
+    "replyFocusTitle": "チャットが変わりました"
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "チャットを読み取り中",
       "primary": "モデルの応答待ち",
-      "fallback": "予備モデルを使用中"
+      "fallback": "予備モデルを使用中",
+      "vision": "画像を読み取り中"
     },
     "transcribing": "文字起こし中…",
     "processing": "処理中…",
@@ -1298,6 +1303,13 @@
     "confirm": "サイドバーを含むチャット画面全体の新しいスクリーンショットを AI プロバイダーに送信しますか？",
     "vision": "Vision で再試行",
     "regenerate": "再生成",
-    "insert": "挿入"
+    "insert": "挿入",
+    "captureError": "読み取れた文字が不足しています。メッセージを選択して再試行してください。",
+    "noDraft": "AI が返信先を特定できませんでした。返信するメッセージを選択してください。",
+    "providerError": "AI へのリクエストに失敗しました。プロバイダーとモデルを確認してください。",
+    "timeoutError": "AI の応答がタイムアウトしました。再試行してください。",
+    "focusError": "元のチャットに戻って再試行してください。",
+    "visionError": "ウィンドウを撮影できませんでした。画面収録の権限を確認してください。",
+    "insertError": "下書きを挿入できませんでした。チャットの入力欄をクリックして再試行してください。"
   }
 }

@@ -1092,7 +1092,9 @@
       "keywords": "Ключові слова",
       "remembered_chats": "Запам’ятовані чати",
       "profileHint": "Назви чатів перевіряються в усіх програмах. Програма й необов’язковий заголовок вікна утворюють окреме правило. Порожні поля стилю успадковують загальні налаштування.",
-      "rulesHint": "Один запис на рядок. Учасники та ключові слова слугують лише для рекомендації профілю."
+      "rulesHint": "Один запис на рядок. Учасники та ключові слова слугують лише для рекомендації профілю.",
+      "auto_vision": "Автоматично використовувати Vision",
+      "autoVisionHint": "Типово вимкнено. Якщо OCR розпізнав мало тексту або ШІ не надав чернетки, Handy надішле постачальнику ШІ знімок усього активного вікна з бічною панеллю. Винятки для програм діють і далі."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Не вдалося створити відповідь",
-    "replyFailed": "Перевірте режим захоплення й постачальника ШІ в Text Transform. Не перемикайтеся з чату, доки не з’явиться чернетка.",
+    "replyFailed": "Smart Reply не вдалося завершити дію. Спробуйте ще раз.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Не вдалося прочитати чат",
+    "replyFocusTitle": "Активний чат змінився"
   },
   "notices": {
     "errorOne": "{{n}} помилка",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Читання чату",
       "primary": "Очікування моделі",
-      "fallback": "Резервна модель"
+      "fallback": "Резервна модель",
+      "vision": "Читання знімка"
     },
     "transcribing": "Обробка...",
     "processing": "Постобробка...",
@@ -1298,6 +1303,13 @@
     "confirm": "Надіслати постачальнику ШІ новий знімок усього вікна чату з бічними панелями?",
     "vision": "Повторити з Vision",
     "regenerate": "Згенерувати ще раз",
-    "insert": "Вставити"
+    "insert": "Вставити",
+    "captureError": "Handy розпізнав мало тексту. Виберіть повідомлення й повторіть спробу.",
+    "noDraft": "ШІ не знайшов повідомлення для відповіді. Виберіть його.",
+    "providerError": "Помилка запиту до ШІ. Перевірте постачальника й модель.",
+    "timeoutError": "ШІ не відповів вчасно. Спробуйте ще раз.",
+    "focusError": "Поверніться до початкового чату й повторіть спробу.",
+    "visionError": "Не вдалося зробити знімок вікна. Перевірте дозвіл на запис екрана.",
+    "insertError": "Не вдалося вставити чернетку. Клацніть поле введення й повторіть спробу."
   }
 }

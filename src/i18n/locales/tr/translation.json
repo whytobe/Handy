@@ -1092,7 +1092,9 @@
       "keywords": "Anahtar kelimeler",
       "remembered_chats": "Hatırlanan sohbetler",
       "profileHint": "Sohbet adları tüm uygulamalarda eşleştirilir. Uygulama ve isteğe bağlı pencere başlığı ayrı bir kural oluşturur. Boş yazım alanları genel tercihleri kullanır.",
-      "rulesHint": "Her satıra bir öğe girin. Katılımcılar ve anahtar kelimeler yalnızca profil önerir."
+      "rulesHint": "Her satıra bir öğe girin. Katılımcılar ve anahtar kelimeler yalnızca profil önerir.",
+      "auto_vision": "Vision’ı otomatik kullan",
+      "autoVisionHint": "Varsayılan olarak kapalıdır. OCR az metin okursa veya yapay zekâ taslak döndürmezse Handy, kenar çubuğu dâhil etkin pencerenin tamamının görüntüsünü yapay zekâ sağlayıcınıza gönderir. Hariç tutulan uygulamalar atlanır."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Yanıt oluşturulamadı",
-    "replyFailed": "Text Transform'da yakalama modunu ve yapay zekâ sağlayıcısını kontrol edin. Taslak görünene kadar aynı sohbette kalın.",
+    "replyFailed": "Smart Reply işlemi tamamlayamadı. Tekrar deneyin.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Sohbet okunamadı",
+    "replyFocusTitle": "Etkin sohbet değişti"
   },
   "notices": {
     "errorOne": "{{n}} hata",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Sohbet okunuyor",
       "primary": "Model bekleniyor",
-      "fallback": "Yedek model"
+      "fallback": "Yedek model",
+      "vision": "Görüntü okunuyor"
     },
     "transcribing": "Transkribe ediliyor...",
     "processing": "İşleniyor...",
@@ -1298,6 +1303,13 @@
     "confirm": "Kenar çubukları dahil tüm sohbet penceresinin yeni ekran görüntüsü AI sağlayıcısına gönderilsin mi?",
     "vision": "Vision ile yeniden dene",
     "regenerate": "Yeniden oluştur",
-    "insert": "Ekle"
+    "insert": "Ekle",
+    "captureError": "Handy yeterince metin okuyamadı. Bir ileti seçip tekrar deneyin.",
+    "noDraft": "Yapay zekâ yanıtlanacak bir ileti bulamadı. Bir ileti seçin.",
+    "providerError": "Yapay zekâ isteği başarısız oldu. Sağlayıcıyı ve modeli kontrol edin.",
+    "timeoutError": "Yapay zekâ zamanında yanıt vermedi. Tekrar deneyin.",
+    "focusError": "İlk sohbete dönüp tekrar deneyin.",
+    "visionError": "Pencere yakalanamadı. Ekran kaydı iznini kontrol edin.",
+    "insertError": "Taslak eklenemedi. Sohbet giriş alanına tıklayıp tekrar deneyin."
   }
 }

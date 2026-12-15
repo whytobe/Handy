@@ -1092,7 +1092,9 @@
       "keywords": "מילות מפתח",
       "remembered_chats": "צ׳אטים שנשמרו",
       "profileHint": "שמות הצ׳אטים נבדקים בכל היישומים. היישום וכותרת החלון האופציונלית הם כלל נפרד. שדות כתיבה ריקים משתמשים בהעדפות הכלליות.",
-      "rulesHint": "פריט אחד בכל שורה. המשתתפים ומילות המפתח משמשים להצעת פרופיל בלבד."
+      "rulesHint": "פריט אחד בכל שורה. המשתתפים ומילות המפתח משמשים להצעת פרופיל בלבד.",
+      "auto_vision": "שימוש אוטומטי ב־Vision",
+      "autoVisionHint": "כבוי כברירת מחדל. אם OCR קרא מעט מדי טקסט או שהבינה המלאכותית לא החזירה טיוטה, Handy שולח לספק הבינה המלאכותית צילום של כל החלון הפעיל כולל סרגל הצד. אפליקציות שהוחרגו יידלגו."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "יצירת התשובה נכשלה",
-    "replyFailed": "בדקו את מצב הלכידה ואת ספק הבינה המלאכותית ב־Text Transform. הישארו באותו צ׳אט עד להופעת הטיוטה.",
+    "replyFailed": "לא ניתן להשלים את הפעולה בתשובה החכמה. נסו שוב.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "קריאת הצ׳אט נכשלה",
+    "replyFocusTitle": "הצ׳אט הפעיל השתנה"
   },
   "notices": {
     "errorOne": "{{n}} שגיאה",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "קריאת הצ׳אט",
       "primary": "בהמתנה למודל",
-      "fallback": "מודל גיבוי"
+      "fallback": "מודל גיבוי",
+      "vision": "קורא את התמונה"
     },
     "transcribing": "מתמלל...",
     "processing": "מעבד...",
@@ -1298,6 +1303,13 @@
     "confirm": "לשלוח לספק הבינה המלאכותית צילום חדש של כל חלון השיחה כולל סרגלי הצד?",
     "vision": "ניסיון נוסף עם Vision",
     "regenerate": "יצירה מחדש",
-    "insert": "הוספה"
+    "insert": "הוספה",
+    "captureError": "Handy קרא מעט מדי טקסט. בחרו הודעה ונסו שוב.",
+    "noDraft": "לא נמצאה הודעה למענה. בחרו את ההודעה הרצויה.",
+    "providerError": "הבקשה נכשלה. בדקו את הספק והמודל.",
+    "timeoutError": "זמן ההמתנה לתשובה הסתיים. נסו שוב.",
+    "focusError": "חזרו לצ׳אט המקורי ונסו שוב.",
+    "visionError": "צילום החלון נכשל. בדקו את ההרשאה להקלטת המסך.",
+    "insertError": "הוספת הטיוטה נכשלה. לחצו בשדה ההקלדה ונסו שוב."
   }
 }

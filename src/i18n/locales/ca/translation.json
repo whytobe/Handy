@@ -1092,7 +1092,9 @@
       "keywords": "Paraules clau",
       "remembered_chats": "Xats recordats",
       "profileHint": "Els noms de xat es comproven a totes les apps. L’app i el títol opcional de la finestra formen una regla independent. Els camps de redacció buits fan servir les preferències globals.",
-      "rulesHint": "Un element per línia. Els participants i les paraules clau només serveixen per suggerir un perfil."
+      "rulesHint": "Un element per línia. Els participants i les paraules clau només serveixen per suggerir un perfil.",
+      "auto_vision": "Usa Vision automàticament",
+      "autoVisionHint": "Desactivat per defecte. Si l’OCR llegeix poc text o la IA no genera cap esborrany, Handy envia al proveïdor d’IA una captura de tota la finestra activa, inclosa la barra lateral. S’ometen les aplicacions excloses."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Error en redactar la resposta",
-    "replyFailed": "Comprova el mode de captura i el proveïdor d’IA a Text Transform. Mantén el mateix xat actiu fins que aparegui l’esborrany.",
+    "replyFailed": "Smart Reply no ha pogut completar l’acció. Torna-ho a provar.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Error en llegir el xat",
+    "replyFocusTitle": "Ha canviat el xat actiu"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Llegint el xat",
       "primary": "Esperant el model",
-      "fallback": "Model alternatiu"
+      "fallback": "Model alternatiu",
+      "vision": "Llegint la imatge"
     },
     "transcribing": "S'està transcrivint...",
     "processing": "S'està processant...",
@@ -1298,6 +1303,13 @@
     "confirm": "Vols enviar al proveïdor d’IA una nova captura de tota la finestra, incloses les barres laterals?",
     "vision": "Torna-ho a provar amb Vision",
     "regenerate": "Regenera",
-    "insert": "Insereix"
+    "insert": "Insereix",
+    "captureError": "Handy ha llegit poc text. Selecciona un missatge i torna-ho a provar.",
+    "noDraft": "La IA no ha trobat cap missatge per respondre. Selecciona’n un.",
+    "providerError": "Ha fallat la sol·licitud a la IA. Comprova el proveïdor i el model.",
+    "timeoutError": "La IA ha trigat massa. Torna-ho a provar.",
+    "focusError": "Torna al xat original i prova-ho de nou.",
+    "visionError": "No s’ha pogut capturar la finestra. Comprova el permís d’enregistrament de pantalla.",
+    "insertError": "No s’ha pogut inserir l’esborrany. Fes clic al camp del xat i torna-ho a provar."
   }
 }

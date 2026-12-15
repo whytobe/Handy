@@ -1092,7 +1092,9 @@
       "keywords": "Schlüsselwörter",
       "remembered_chats": "Gespeicherte Chats",
       "profileHint": "Chatnamen gelten für alle Apps. App und optionaler Fenstertitel bilden eine eigene Regel. Leere Schreibfelder übernehmen die globalen Einstellungen.",
-      "rulesHint": "Ein Eintrag pro Zeile. Teilnehmer und Schlüsselwörter liefern nur Profilvorschläge."
+      "rulesHint": "Ein Eintrag pro Zeile. Teilnehmer und Schlüsselwörter liefern nur Profilvorschläge.",
+      "auto_vision": "Vision automatisch nutzen",
+      "autoVisionHint": "Standardmäßig aus. Wenn OCR zu wenig Text erkennt oder die KI keinen Entwurf liefert, sendet Handy ein Bild des gesamten aktiven Fensters samt Seitenleiste an deinen KI-Anbieter. Ausgeschlossene Apps werden übersprungen."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Antwort fehlgeschlagen",
-    "replyFailed": "Prüfe Erfassungsmodus und KI-Anbieter unter Text Transform. Lass den Chat im Fokus, bis der Entwurf erscheint.",
+    "replyFailed": "Smart Reply konnte die Aktion nicht abschließen. Versuche es erneut.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Chat nicht lesbar",
+    "replyFocusTitle": "Aktiver Chat geändert"
   },
   "notices": {
     "errorOne": "{{n}} Fehler",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Chat wird gelesen",
       "primary": "Warte auf Modell",
-      "fallback": "Ersatzmodell"
+      "fallback": "Ersatzmodell",
+      "vision": "Bild wird gelesen"
     },
     "transcribing": "Transkribiere...",
     "processing": "Verarbeite...",
@@ -1298,6 +1303,13 @@
     "confirm": "Neues Bild des gesamten Chatfensters samt Seitenleisten an den KI-Anbieter senden?",
     "vision": "Mit Vision wiederholen",
     "regenerate": "Neu erstellen",
-    "insert": "Einfügen"
+    "insert": "Einfügen",
+    "captureError": "Handy hat zu wenig Text erkannt. Wähle eine Nachricht aus und versuche es erneut.",
+    "noDraft": "Die KI hat keine Nachricht zum Beantworten gefunden. Wähle eine aus.",
+    "providerError": "KI-Anfrage fehlgeschlagen. Prüfe Anbieter und Modell.",
+    "timeoutError": "Die KI hat nicht rechtzeitig geantwortet. Versuche es erneut.",
+    "focusError": "Kehre zum ursprünglichen Chat zurück und versuche es erneut.",
+    "visionError": "Fensteraufnahme fehlgeschlagen. Prüfe die Berechtigung zur Bildschirmaufnahme.",
+    "insertError": "Einfügen fehlgeschlagen. Klicke ins Eingabefeld des Chats und versuche es erneut."
   }
 }

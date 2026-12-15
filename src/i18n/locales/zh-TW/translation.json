@@ -1092,7 +1092,9 @@
       "keywords": "關鍵字",
       "remembered_chats": "已記住的聊天",
       "profileHint": "跨應用程式比對聊天名稱。應用程式和選填的視窗標題構成獨立規則。空白的寫作欄位沿用全域偏好設定。",
-      "rulesHint": "每行一項。參與者和關鍵字僅用於推薦設定檔。"
+      "rulesHint": "每行一項。參與者和關鍵字僅用於推薦設定檔。",
+      "auto_vision": "自動改用 Vision",
+      "autoVisionHint": "預設關閉。若 OCR 辨識的文字過少，或 AI 未傳回草稿，Handy 會將目前整個視窗的截圖（含側邊欄）傳送給 AI 供應商。已排除的應用程式會略過。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "產生回覆失敗",
-    "replyFailed": "請檢查 Text Transform 中的擷取模式和 AI 供應商。草稿出現前請勿切換聊天室。",
+    "replyFailed": "智慧回覆無法完成操作，請重試。",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "無法讀取聊天內容",
+    "replyFocusTitle": "目前的聊天室已變更"
   },
   "notices": {
     "errorOne": "{{n}} 個錯誤",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "正在讀取聊天",
       "primary": "等待模型回覆",
-      "fallback": "正在使用備用模型"
+      "fallback": "正在使用備用模型",
+      "vision": "正在讀取圖片"
     },
     "transcribing": "正在轉錄...",
     "processing": "處理中...",
@@ -1298,6 +1303,13 @@
     "confirm": "要將包含側邊欄的整個聊天視窗的新截圖傳送給 AI 供應商嗎？",
     "vision": "以 Vision 重試",
     "regenerate": "重新產生",
-    "insert": "插入"
+    "insert": "插入",
+    "captureError": "Handy 讀取的文字不足，請選取一則訊息後重試。",
+    "noDraft": "AI 找不到可回覆的訊息，請選取要回覆的訊息。",
+    "providerError": "AI 請求失敗，請檢查供應商和模型後重試。",
+    "timeoutError": "AI 回應逾時，請重試。",
+    "focusError": "請回到原本的聊天室後重試。",
+    "visionError": "無法擷取視窗，請檢查螢幕錄製權限。",
+    "insertError": "無法插入草稿，請按一下聊天輸入框後重試。"
   }
 }

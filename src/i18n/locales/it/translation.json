@@ -1092,7 +1092,9 @@
       "keywords": "Parole chiave",
       "remembered_chats": "Chat memorizzate",
       "profileHint": "I nomi delle chat vengono verificati in tutte le app. L’app e il titolo facoltativo della finestra formano una regola separata. I campi di scrittura vuoti usano le preferenze globali.",
-      "rulesHint": "Una voce per riga. I partecipanti e le parole chiave servono solo a suggerire un profilo."
+      "rulesHint": "Una voce per riga. I partecipanti e le parole chiave servono solo a suggerire un profilo.",
+      "auto_vision": "Usa Vision automaticamente",
+      "autoVisionHint": "Disattivato per impostazione predefinita. Se l’OCR legge poco testo o l’IA non restituisce una bozza, Handy invia al fornitore di IA un’immagine dell’intera finestra attiva, barra laterale inclusa. Le app escluse vengono ignorate."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Creazione risposta non riuscita",
-    "replyFailed": "Controlla la modalità di acquisizione e il fornitore di IA in Text Transform. Mantieni attiva la stessa chat finché non appare la bozza.",
+    "replyFailed": "Smart Reply non ha completato l’azione. Riprova.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Lettura chat non riuscita",
+    "replyFocusTitle": "Chat attiva cambiata"
   },
   "notices": {
     "errorOne": "{{n}} errore",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Lettura della chat",
       "primary": "Attesa del modello",
-      "fallback": "Modello di riserva"
+      "fallback": "Modello di riserva",
+      "vision": "Lettura immagine"
     },
     "transcribing": "Trascrizione...",
     "processing": "Elaborazione...",
@@ -1298,6 +1303,13 @@
     "confirm": "Inviare al fornitore IA una nuova schermata dell’intera finestra, incluse le barre laterali?",
     "vision": "Riprova con Vision",
     "regenerate": "Rigenera",
-    "insert": "Inserisci"
+    "insert": "Inserisci",
+    "captureError": "Handy ha letto troppo poco testo. Seleziona un messaggio e riprova.",
+    "noDraft": "L’IA non ha trovato un messaggio a cui rispondere. Selezionane uno.",
+    "providerError": "Richiesta IA non riuscita. Verifica il fornitore e il modello.",
+    "timeoutError": "L’IA non ha risposto in tempo. Riprova.",
+    "focusError": "Torna alla chat originale e riprova.",
+    "visionError": "Impossibile acquisire la finestra. Verifica il permesso di registrazione dello schermo.",
+    "insertError": "Impossibile inserire la bozza. Fai clic nel campo della chat e riprova."
   }
 }

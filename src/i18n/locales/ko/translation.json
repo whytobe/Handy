@@ -1092,7 +1092,9 @@
       "keywords": "키워드",
       "remembered_chats": "기억한 채팅",
       "profileHint": "모든 앱에서 채팅 이름을 확인합니다. 앱과 선택 사항인 창 제목은 별도 규칙입니다. 비어 있는 작성 항목에는 공통 설정이 적용됩니다.",
-      "rulesHint": "한 줄에 하나씩 입력하세요. 참여자와 키워드는 프로필 추천에만 사용됩니다."
+      "rulesHint": "한 줄에 하나씩 입력하세요. 참여자와 키워드는 프로필 추천에만 사용됩니다.",
+      "auto_vision": "Vision으로 자동 전환",
+      "autoVisionHint": "기본값은 꺼짐입니다. OCR이 읽은 텍스트가 너무 적거나 AI가 초안을 반환하지 않으면 Handy가 사이드바를 포함한 활성 창 전체의 스크린샷을 AI 제공업체에 보냅니다. 제외된 앱은 건너뜁니다."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "답장 작성 실패",
-    "replyFailed": "Text Transform에서 캡처 모드와 AI 제공업체를 확인하세요. 초안이 나타날 때까지 같은 채팅에 포커스를 유지하세요.",
+    "replyFailed": "스마트 답장이 작업을 완료하지 못했습니다. 다시 시도하세요.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "채팅 읽기 실패",
+    "replyFocusTitle": "활성 채팅 변경됨"
   },
   "notices": {
     "errorOne": "오류 {{n}}개",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "채팅 읽는 중",
       "primary": "모델 응답 대기 중",
-      "fallback": "예비 모델 사용 중"
+      "fallback": "예비 모델 사용 중",
+      "vision": "이미지 읽는 중"
     },
     "transcribing": "텍스트로 변환 중...",
     "processing": "처리 중...",
@@ -1298,6 +1303,13 @@
     "confirm": "사이드바를 포함한 전체 채팅 창의 새 스크린샷을 AI 제공업체에 보내시겠습니까?",
     "vision": "Vision으로 재시도",
     "regenerate": "다시 생성",
-    "insert": "삽입"
+    "insert": "삽입",
+    "captureError": "읽은 텍스트가 부족합니다. 메시지를 선택하고 다시 시도하세요.",
+    "noDraft": "AI가 답장할 메시지를 찾지 못했습니다. 메시지를 선택하세요.",
+    "providerError": "AI 요청이 실패했습니다. 제공업체와 모델을 확인하세요.",
+    "timeoutError": "AI 응답 시간이 초과되었습니다. 다시 시도하세요.",
+    "focusError": "원래 채팅으로 돌아가 다시 시도하세요.",
+    "visionError": "창을 캡처하지 못했습니다. 화면 기록 권한을 확인하세요.",
+    "insertError": "초안을 삽입하지 못했습니다. 채팅 입력란을 클릭하고 다시 시도하세요."
   }
 }

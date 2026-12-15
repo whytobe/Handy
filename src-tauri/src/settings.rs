@@ -214,6 +214,7 @@ impl fmt::Debug for ReplyProfile {
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Type)]
 #[serde(default)]
 pub struct SmartReplySettings {
+    pub auto_vision: bool,
     pub fallback_model: String,
     pub fallback_provider_id: String,
     pub role: String,
@@ -237,6 +238,7 @@ impl Default for SmartReplySettings {
             role: String::new(),
             background: String::new(),
             profiles: Vec::new(),
+            auto_vision: false,
             fallback_model: String::new(),
             fallback_provider_id: String::new(),
             suggest_mode: ReplyMode::Choices,

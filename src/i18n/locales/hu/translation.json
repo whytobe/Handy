@@ -1092,7 +1092,9 @@
       "keywords": "Kulcsszavak",
       "remembered_chats": "Megjegyzett csevegések",
       "profileHint": "A csevegésnevek minden alkalmazásban érvényesek. Az alkalmazás és az opcionális ablakcím külön szabályt alkot. Az üres írási mezők a globális beállításokat használják.",
-      "rulesHint": "Soronként egy elem. A résztvevők és a kulcsszavak csak profiljavaslatra szolgálnak."
+      "rulesHint": "Soronként egy elem. A résztvevők és a kulcsszavak csak profiljavaslatra szolgálnak.",
+      "auto_vision": "A Vision automatikus használata",
+      "autoVisionHint": "Alapértelmezés szerint kikapcsolva. Ha az OCR kevés szöveget olvas be, vagy az MI nem ad vázlatot, a Handy elküldi az MI-szolgáltatónak a teljes aktív ablak képét az oldalsávval együtt. A kizárt appokat kihagyja."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Nem sikerült válaszolni",
-    "replyFailed": "Ellenőrizd a rögzítési módot és az AI-szolgáltatót a Text Transform beállításaiban. A piszkozat megjelenéséig maradj ugyanabban a csevegésben.",
+    "replyFailed": "A Smart Reply nem tudta befejezni a műveletet. Próbáld újra.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "A csevegés nem olvasható",
+    "replyFocusTitle": "Másik csevegés aktív"
   },
   "notices": {
     "errorOne": "{{n}} hiba",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Csevegés olvasása",
       "primary": "Várakozás a modellre",
-      "fallback": "Tartalék modell"
+      "fallback": "Tartalék modell",
+      "vision": "Kép olvasása"
     },
     "transcribing": "Átírás...",
     "processing": "Feldolgozás...",
@@ -1298,6 +1303,13 @@
     "confirm": "Elküldi a teljes csevegőablak új képét az oldalsávokkal együtt az MI-szolgáltatónak?",
     "vision": "Újra a Visionnel",
     "regenerate": "Újragenerálás",
-    "insert": "Beszúrás"
+    "insert": "Beszúrás",
+    "captureError": "A Handy kevés szöveget olvasott be. Jelölj ki egy üzenetet, és próbáld újra.",
+    "noDraft": "Az MI nem talált megválaszolható üzenetet. Jelölj ki egyet.",
+    "providerError": "Az MI-kérés sikertelen. Ellenőrizd a szolgáltatót és a modellt.",
+    "timeoutError": "Az MI nem válaszolt időben. Próbáld újra.",
+    "focusError": "Térj vissza az eredeti csevegéshez, és próbáld újra.",
+    "visionError": "Az ablak rögzítése sikertelen. Ellenőrizd a képernyőrögzítés engedélyét.",
+    "insertError": "A vázlat beillesztése sikertelen. Kattints a beviteli mezőbe, és próbáld újra."
   }
 }

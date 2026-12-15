@@ -1092,7 +1092,9 @@
       "keywords": "الكلمات المفتاحية",
       "remembered_chats": "المحادثات المحفوظة",
       "profileHint": "تُطابق أسماء المحادثات في جميع التطبيقات. يشكّل التطبيق وعنوان النافذة الاختياري قاعدة منفصلة. تستخدم حقول الكتابة الفارغة التفضيلات العامة.",
-      "rulesHint": "عنصر واحد في كل سطر. يُستخدم المشاركون والكلمات المفتاحية لاقتراح ملف شخصي فقط."
+      "rulesHint": "عنصر واحد في كل سطر. يُستخدم المشاركون والكلمات المفتاحية لاقتراح ملف شخصي فقط.",
+      "auto_vision": "استخدام Vision تلقائيًا",
+      "autoVisionHint": "معطّل افتراضيًا. إذا قرأ OCR نصًا قليلًا أو لم يُرجع الذكاء الاصطناعي مسودة، يرسل Handy لقطة للنافذة النشطة بأكملها مع الشريط الجانبي إلى مزوّد الذكاء الاصطناعي. يتم تخطي التطبيقات المستثناة."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "تعذّر إنشاء الرد",
-    "replyFailed": "تحقق من وضع الالتقاط ومزوّد الذكاء الاصطناعي في Text Transform. أبقِ المحادثة نفسها نشطة حتى تظهر المسودة.",
+    "replyFailed": "تعذّر إكمال إجراء الرد الذكي. حاول مجددًا.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "تعذّرت قراءة المحادثة",
+    "replyFocusTitle": "تغيّرت المحادثة النشطة"
   },
   "notices": {
     "errorOne": "{{n}} خطأ",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "قراءة المحادثة",
       "primary": "بانتظار النموذج",
-      "fallback": "النموذج الاحتياطي"
+      "fallback": "النموذج الاحتياطي",
+      "vision": "جارٍ قراءة الصورة"
     },
     "transcribing": "جاري التفريغ...",
     "processing": "جاري المعالجة...",
@@ -1298,6 +1303,13 @@
     "confirm": "إرسال لقطة جديدة لنافذة المحادثة بالكامل مع الأشرطة الجانبية إلى مزود الذكاء الاصطناعي؟",
     "vision": "إعادة المحاولة باستخدام Vision",
     "regenerate": "إعادة الإنشاء",
-    "insert": "إدراج"
+    "insert": "إدراج",
+    "captureError": "لم يقرأ Handy نصًا كافيًا. حدّد رسالة وحاول مجددًا.",
+    "noDraft": "لم يجد الذكاء الاصطناعي رسالة للرد عليها. حدّد الرسالة.",
+    "providerError": "فشل طلب الذكاء الاصطناعي. تحقّق من المزوّد والنموذج.",
+    "timeoutError": "انتهت مهلة الرد. حاول مجددًا.",
+    "focusError": "عُد إلى المحادثة الأصلية وحاول مجددًا.",
+    "visionError": "تعذّر التقاط النافذة. تحقّق من إذن تسجيل الشاشة.",
+    "insertError": "تعذّر إدراج المسودة. انقر في حقل المحادثة وحاول مجددًا."
   }
 }

@@ -1092,7 +1092,9 @@
       "keywords": "Palavras-chave",
       "remembered_chats": "Conversas memorizadas",
       "profileHint": "Os nomes das conversas são verificados em todos os apps. O app e o título opcional da janela formam uma regra separada. Campos de escrita vazios usam as preferências globais.",
-      "rulesHint": "Um item por linha. Os participantes e as palavras-chave servem apenas para sugerir um perfil."
+      "rulesHint": "Um item por linha. Os participantes e as palavras-chave servem apenas para sugerir um perfil.",
+      "auto_vision": "Usar o Vision automaticamente",
+      "autoVisionHint": "Desativado por padrão. Se o OCR ler pouco texto ou a IA não gerar um rascunho, o Handy envia ao provedor de IA uma captura de toda a janela ativa, inclusive a barra lateral. Apps excluídos são ignorados."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1217,9 +1219,11 @@
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
     "replyFailedTitle": "Falha ao criar resposta",
-    "replyFailed": "Verifique o modo de captura e o provedor de IA em Text Transform. Mantenha a mesma conversa ativa até o rascunho aparecer.",
+    "replyFailed": "O Smart Reply não concluiu a ação. Tente novamente.",
     "transformFailedTitle": "Transform Failed",
-    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
+    "transformFailed": "Text transform didn't finish, so your selected text was left unchanged.",
+    "replyCaptureTitle": "Falha ao ler a conversa",
+    "replyFocusTitle": "A conversa ativa mudou"
   },
   "notices": {
     "errorOne": "{{n}} erro",
@@ -1245,7 +1249,8 @@
     "replyProgress": {
       "capture": "Lendo a conversa",
       "primary": "Aguardando o modelo",
-      "fallback": "Modelo alternativo"
+      "fallback": "Modelo alternativo",
+      "vision": "Lendo imagem"
     },
     "transcribing": "Transcrevendo...",
     "processing": "Processando...",
@@ -1298,6 +1303,13 @@
     "confirm": "Enviar uma nova captura da janela inteira, incluindo as barras laterais, ao provedor de IA?",
     "vision": "Tentar com Vision",
     "regenerate": "Gerar novamente",
-    "insert": "Inserir"
+    "insert": "Inserir",
+    "captureError": "O Handy leu pouco texto. Selecione uma mensagem e tente novamente.",
+    "noDraft": "A IA não encontrou uma mensagem para responder. Selecione uma.",
+    "providerError": "A solicitação à IA falhou. Confira o provedor e o modelo.",
+    "timeoutError": "A IA demorou demais. Tente novamente.",
+    "focusError": "Volte à conversa original e tente novamente.",
+    "visionError": "Não foi possível capturar a janela. Verifique a permissão de gravação da tela.",
+    "insertError": "Não foi possível inserir o rascunho. Clique no campo da conversa e tente novamente."
   }
 }

@@ -1637,6 +1637,10 @@ export type RecordingPhase =
 "cancelled"
 export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type RecordingStateEvent = { phase: RecordingPhase }
+/**
+ * A chat the user explicitly associated with a profile on this device.
+ */
+export type RememberedChat = { bundle_id: string; header: string }
 export type ReplyEmoji = "auto" | "never" | "occasionally"
 export type ReplyGreeting = "auto" | "always" | "never"
 export type ReplyLanguage = "auto" | "thai" | "english"
@@ -1646,10 +1650,10 @@ export type ReplyLength = "very_short" | "short" | "normal" | "detailed"
  */
 export type ReplyMode = "instant" | "preview" | "choices"
 /**
- * A user-authored context. Empty app IDs are manual-only.
+ * User-authored context with local selection rules.
  */
-export type ReplyProfile = { name: string; bundle_id: string; window_title: string; identity: string; role: string; background: string; contacts: string; instructions: string }
-export type ReplyState = { profile_names: string[]; profile_index: number | null; aliases: string[]; reply_as: string; reply_to: string; candidates: string[]; target_message: string; uncertain: boolean; attribution: string; manual_target: boolean; id: number; drafts: string[]; busy: boolean; error: boolean; app: string; mode: WindowContextMode; model: string; provider: string; ax: string; ocr: string; selected: string; sent: string; transcript: string; prompt: string; response: string; elapsed_ms: number; truncated: boolean; sidebar_filtered: boolean; screenshot: boolean; can_retry_vision: boolean; image: string | null; tokens: number | null }
+export type ReplyProfile = { name: string; bundle_id: string; window_title: string; chat_names: string[]; participants: string[]; keywords: string[]; remembered_chats: RememberedChat[]; identity: string; role: string; background: string; contacts: string; instructions: string }
+export type ReplyState = { chat_header: string; header_source: string; detection_source: string; matched_rule: string; suggested_profile: number | null; remembered: boolean; can_remember: boolean; profile_names: string[]; profile_index: number | null; aliases: string[]; reply_as: string; reply_to: string; candidates: string[]; target_message: string; uncertain: boolean; attribution: string; manual_target: boolean; id: number; drafts: string[]; busy: boolean; error: boolean; app: string; mode: WindowContextMode; model: string; provider: string; ax: string; ocr: string; selected: string; sent: string; transcript: string; prompt: string; response: string; elapsed_ms: number; truncated: boolean; sidebar_filtered: boolean; screenshot: boolean; can_retry_vision: boolean; image: string | null; tokens: number | null }
 export type ReplyTone = "auto" | "casual" | "friendly" | "professional"
 /**
  * A retired ONNX model found on disk.

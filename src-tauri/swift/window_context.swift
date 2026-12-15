@@ -67,6 +67,7 @@ private func encodeJPEG(_ image: CGImage, quality: CGFloat = 0.75) -> String? {
 // Vision coordinates have a bottom-left origin. Keep the latest visible lines
 // and report any cutoff to the inspector instead of silently taking a prefix.
 private struct ReplyOCR: Encodable {
+    let chat_header: String?
     let text: String
     let sidebar_filtered: Bool
     let truncated: Bool
@@ -100,7 +101,35 @@ private func conversationLines(_ lines: [OCRLine]) -> [OCRLine] {
     return lines
 }
 
-private func replyOCRPayload(_ lines: [OCRLine]) -> String? {
+// Only inspect the title bar of the active pane. A fixed height in window
+// points keeps the first message out even on very tall, downscaled captures.
+private func chatHeader(_ conversation: [OCRLine], sidebarFiltered: Bool, height: CGFloat) -> String? {
+    guard height >= 160 else { return nil }
+    func memberCount(_ text: String) -> Bool {
+        text.range(of: #"(?i)^(?:[0-9,]+ members?\b|สมาชิก [0-9,]+)"#, options: .regularExpression) != nil
+    }
+    let titles = conversation.filter { line in
+        let y = (1 - line.box.midY) * height
+        guard (9...35).contains(y), line.box.minX < 0.75,
+              line.text.count <= 120, line.text.rangeOfCharacter(from: .letters) != nil,
+              !line.text.contains("://"), !line.text.contains("\n"), !memberCount(line.text),
+              !["chats", "search", "telegram", "line", "slack", "online"].contains(line.text.lowercased())
+        else { return false }
+        if sidebarFiltered { return true }
+        // A short conversation may lack a clear gutter. Require a group
+        // count in the title (LINE) or on the next aligned row (Telegram).
+        guard line.box.minX >= 0.24 else { return false }
+        if line.text.range(of: #"\([0-9,]+\)$"#, options: .regularExpression) != nil { return true }
+        return conversation.contains { status in
+            let delta = (line.box.midY - status.box.midY) * height
+            return (8...22).contains(delta) && abs(status.box.minX - line.box.minX) < 0.02
+                && memberCount(status.text)
+        }
+    }
+    return titles.count == 1 ? titles.first?.text : nil
+}
+
+private func replyOCRPayload(_ lines: [OCRLine], windowHeight: CGFloat?) -> String? {
     let sorted = lines.sorted {
         if $0.box.midY == $1.box.midY { return $0.box.minX < $1.box.minX }
         return $0.box.midY > $1.box.midY
@@ -109,14 +138,17 @@ private func replyOCRPayload(_ lines: [OCRLine]) -> String? {
     let text = conversation.map { $0.text }.joined(separator: "\n")
     guard !text.isEmpty else { return nil }
     let limit = 8000
-    let result = ReplyOCR(text: String(text.unicodeScalars.suffix(limit)),
+    let header = windowHeight.flatMap {
+        chatHeader(conversation, sidebarFiltered: conversation.count != lines.count, height: $0)
+    }
+    let result = ReplyOCR(chat_header: header, text: String(text.unicodeScalars.suffix(limit)),
                           sidebar_filtered: conversation.count != lines.count,
                           truncated: text.unicodeScalars.count > limit)
     guard let data = try? JSONEncoder().encode(result) else { return nil }
     return String(data: data, encoding: .utf8)
 }
 
-private func recognizeText(in image: CGImage, maxChars: Int) -> String? {
+private func recognizeText(in image: CGImage, maxChars: Int, windowHeight: CGFloat? = nil) -> String? {
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = true
@@ -143,7 +175,7 @@ private func recognizeText(in image: CGImage, maxChars: Int) -> String? {
         return trimmed.isEmpty ? nil : OCRLine(text: trimmed, box: observation.boundingBox)
     }
 
-    if maxChars == 0 { return replyOCRPayload(lines) }
+    if maxChars == 0 { return replyOCRPayload(lines, windowHeight: windowHeight) }
     let joined = lines.map { $0.text }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     guard !joined.isEmpty else {
         return nil
@@ -340,8 +372,13 @@ public func windowContextCaptureWindowVisual(
             }
 
             var extractedOcr: String?
+            // A slow local header pass must not discard a valid Vision screenshot.
+            if wantJpeg && wantOcr && clampedMaxOcr == 0 {
+                box.setSuccess(jpeg: encodedJpeg, width: Int32(cgImage.width),
+                               height: Int32(cgImage.height), ocr: nil)
+            }
             if wantOcr {
-                extractedOcr = recognizeText(in: cgImage, maxChars: clampedMaxOcr)
+                extractedOcr = recognizeText(in: cgImage, maxChars: clampedMaxOcr, windowHeight: window.frame.height)
             }
 
             box.setSuccess(
@@ -356,12 +393,12 @@ public func windowContextCaptureWindowVisual(
     }
 
     let waitResult = semaphore.wait(timeout: .now() + .milliseconds(1500))
-    if waitResult == .timedOut {
+    let snap = box.snapshot()
+    if waitResult == .timedOut && !snap.succeeded {
         resultPtr.pointee.error_message = duplicateCString("Timed out capturing focused window.")
         return resultPtr
     }
 
-    let snap = box.snapshot()
     if snap.succeeded {
         resultPtr.pointee.success = 1
         resultPtr.pointee.width = snap.width

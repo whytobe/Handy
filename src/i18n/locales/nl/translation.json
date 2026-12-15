@@ -1085,7 +1085,12 @@
       "contacts": "Personen en relaties",
       "manual": "Handmatig",
       "removeProfile": "‘{{name}}’ verwijderen?",
-      "profileHint": "Kies een app voor automatische selectie of laat dit leeg om zelf te kiezen. Lege schrijfvelden gebruiken de algemene voorkeuren."
+      "chat_names": "Naam van actieve chat bevat",
+      "participants": "Namen van deelnemers",
+      "keywords": "Trefwoorden",
+      "remembered_chats": "Onthouden chats",
+      "profileHint": "Chatnamen gelden voor alle apps. De app en de optionele venstertitel vormen een aparte regel. Lege schrijfvelden gebruiken de algemene voorkeuren.",
+      "rulesHint": "Eén item per regel. Deelnemers en trefwoorden worden alleen gebruikt om een profiel voor te stellen."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Sluiten"
   },
   "replyPanel": {
+    "remember": "Deze chat onthouden",
+    "forget": "Deze chat vergeten",
+    "use": "{{name}} gebruiken",
+    "ambiguous": "Meerdere profielen komen overeen. Kies er hierboven één.",
+    "low": "Lage zekerheid",
+    "high": "Hoge zekerheid",
+    "app": "App",
+    "chat": "Chatnaam",
+    "title": "Venstertitel",
+    "reason": "Profielovereenkomst",
     "profile": "Context",
     "global": "Algemeen",
     "as": "Antwoorden als",

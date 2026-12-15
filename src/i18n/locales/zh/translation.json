@@ -1085,7 +1085,12 @@
       "contacts": "人物及关系",
       "manual": "手动",
       "removeProfile": "删除“{{name}}”？",
-      "profileHint": "选择应用以自动匹配，留空则手动选择。空白的写作字段沿用全局偏好。"
+      "chat_names": "当前聊天名称包含",
+      "participants": "参与者姓名",
+      "keywords": "关键词",
+      "remembered_chats": "已记住的聊天",
+      "profileHint": "跨应用匹配聊天名称。应用和可选的窗口标题构成独立规则。空白的写作字段沿用全局偏好。",
+      "rulesHint": "每行一项。参与者和关键词仅用于推荐配置。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "关闭"
   },
   "replyPanel": {
+    "remember": "记住此聊天",
+    "forget": "忘记此聊天",
+    "use": "使用 {{name}}",
+    "ambiguous": "多个配置文件匹配。请在上方选择一个。",
+    "low": "置信度低",
+    "high": "置信度高",
+    "app": "应用",
+    "chat": "聊天名称",
+    "title": "窗口标题",
+    "reason": "配置文件匹配依据",
     "profile": "上下文",
     "global": "全局",
     "as": "回复身份",

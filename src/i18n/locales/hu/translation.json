@@ -1085,7 +1085,12 @@
       "contacts": "Személyek és kapcsolatok",
       "manual": "Kézi",
       "removeProfile": "Törli a(z) „{{name}}” profilt?",
-      "profileHint": "Az automatikus kiválasztáshoz válasszon alkalmazást, kézihez hagyja üresen. Az üres írási mezők a globális beállításokat használják."
+      "chat_names": "Az aktív csevegés neve tartalmazza",
+      "participants": "Résztvevők neve",
+      "keywords": "Kulcsszavak",
+      "remembered_chats": "Megjegyzett csevegések",
+      "profileHint": "A csevegésnevek minden alkalmazásban érvényesek. Az alkalmazás és az opcionális ablakcím külön szabályt alkot. Az üres írási mezők a globális beállításokat használják.",
+      "rulesHint": "Soronként egy elem. A résztvevők és a kulcsszavak csak profiljavaslatra szolgálnak."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Elrejtés"
   },
   "replyPanel": {
+    "remember": "Csevegés megjegyzése",
+    "forget": "Csevegés elfelejtése",
+    "use": "{{name}} használata",
+    "ambiguous": "Több profil is illik rá. Válassz egyet fent.",
+    "low": "Alacsony bizonyosság",
+    "high": "Magas bizonyosság",
+    "app": "Alkalmazás",
+    "chat": "Csevegés neve",
+    "title": "Ablak címe",
+    "reason": "Profilegyezés",
     "profile": "Környezet",
     "global": "Globális",
     "as": "Válasz mint",

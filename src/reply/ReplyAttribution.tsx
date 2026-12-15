@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Bookmark,
+  BookmarkCheck,
   ChevronDown,
   MessageSquareQuote,
   TriangleAlert,
@@ -10,7 +12,7 @@ import type { ReplyState } from "@/bindings";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
-export type AttributionAction = "as" | "to" | "profile";
+export type AttributionAction = "as" | "to" | "profile" | "remember" | "forget";
 
 interface AttributionProps {
   state: ReplyState;
@@ -53,6 +55,78 @@ function Picker({
         />
       </span>
     </label>
+  );
+}
+
+function ChatContext({ state, busy, change }: AttributionProps) {
+  const { t } = useTranslation();
+  const suggestion = state.suggested_profile;
+  const ambiguous = state.detection_source === "ambiguous";
+  const showMemory =
+    state.remembered || (state.can_remember && state.profile_index !== null);
+  return (
+    <>
+      {state.chat_header && (
+        <div className="flex items-center gap-2 text-small text-ink-2">
+          <span className="min-w-0 flex-1 select-text break-words">
+            {showMemory && state.app && (
+              <>
+                <bdi>{state.app}</bdi> ·{" "}
+              </>
+            )}
+            <bdi>{state.chat_header}</bdi>
+          </span>
+          {showMemory && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="flex max-w-[55%] items-center gap-1.5 text-plum"
+              disabled={busy}
+              onClick={() =>
+                change(state.remembered ? "forget" : "remember", "")
+              }
+            >
+              {state.remembered ? (
+                <BookmarkCheck size={14} className="shrink-0" />
+              ) : (
+                <Bookmark size={14} className="shrink-0" />
+              )}
+              {state.remembered
+                ? t("replyPanel.forget")
+                : t("replyPanel.remember")}
+            </Button>
+          )}
+        </div>
+      )}
+      {(ambiguous || suggestion !== null) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-control bg-warning-wash px-3 py-2 text-small"
+        >
+          <TriangleAlert size={15} className="shrink-0 text-warning" />
+          <span className="min-w-0 flex-1 break-words">
+            {ambiguous ? t("replyPanel.ambiguous") : t("replyPanel.low")}
+            {!ambiguous && state.matched_rule && (
+              <>
+                {" "}
+                · <bdi>{state.matched_rule}</bdi>
+              </>
+            )}
+          </span>
+          {!ambiguous && suggestion !== null && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="max-w-[60%] break-words"
+              disabled={busy}
+              onClick={() => change("profile", String(suggestion))}
+            >
+              {t("replyPanel.use", { name: state.profile_names[suggestion] })}
+            </Button>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -131,6 +205,7 @@ export function ReplyAttribution({ state, busy, change }: AttributionProps) {
           <option value="custom">{t("replyPanel.customTarget")}</option>
         </Picker>
       </fieldset>
+      <ChatContext state={state} busy={busy} change={change} />
       {custom !== null && (
         <form
           className="flex gap-2"

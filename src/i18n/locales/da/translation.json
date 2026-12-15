@@ -1085,7 +1085,12 @@
       "contacts": "Personer og relationer",
       "manual": "Manuel",
       "removeProfile": "Slet “{{name}}”?",
-      "profileHint": "Vælg en app for automatisk valg, eller lad feltet være tomt for manuelt valg. Tomme skrivefelter bruger de globale indstillinger."
+      "chat_names": "Navnet på den aktive chat indeholder",
+      "participants": "Deltagernavne",
+      "keywords": "Nøgleord",
+      "remembered_chats": "Huskede chats",
+      "profileHint": "Chatnavne matches på tværs af apps. Appen og den valgfrie vinduestitel udgør en separat regel. Tomme skrivefelter bruger de globale indstillinger.",
+      "rulesHint": "Ét element pr. linje. Deltagere og nøgleord bruges kun til at foreslå en profil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Afvis"
   },
   "replyPanel": {
+    "remember": "Husk denne chat",
+    "forget": "Glem denne chat",
+    "use": "Brug {{name}}",
+    "ambiguous": "Flere profiler passer. Vælg en ovenfor.",
+    "low": "Lav sikkerhed",
+    "high": "Høj sikkerhed",
+    "app": "App",
+    "chat": "Chatnavn",
+    "title": "Vinduestitel",
+    "reason": "Profilmatch",
     "profile": "Kontekst",
     "global": "Global",
     "as": "Svar som",

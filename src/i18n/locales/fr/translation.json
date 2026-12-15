@@ -1085,7 +1085,12 @@
       "contacts": "Personnes et relations",
       "manual": "Manuel",
       "removeProfile": "Supprimer « {{name}} » ?",
-      "profileHint": "Sélectionnez une app pour activer le profil automatiquement. Sinon, choisissez-le manuellement. Les champs de rédaction vides héritent des préférences générales."
+      "chat_names": "Le nom de la discussion active contient",
+      "participants": "Noms des participants",
+      "keywords": "Mots-clés",
+      "remembered_chats": "Discussions mémorisées",
+      "profileHint": "Les noms de discussion sont vérifiés dans toutes les apps. L’app et le titre de fenêtre facultatif forment une règle distincte. Les champs de rédaction vides héritent des préférences générales.",
+      "rulesHint": "Un élément par ligne. Les participants et les mots-clés servent uniquement à suggérer un profil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Ignorer"
   },
   "replyPanel": {
+    "remember": "Mémoriser cette discussion",
+    "forget": "Oublier cette discussion",
+    "use": "Utiliser {{name}}",
+    "ambiguous": "Plusieurs profils correspondent. Choisissez-en un ci-dessus.",
+    "low": "Confiance faible",
+    "high": "Confiance élevée",
+    "app": "Application",
+    "chat": "Nom de la discussion",
+    "title": "Titre de la fenêtre",
+    "reason": "Correspondance du profil",
     "profile": "Contexte",
     "global": "Global",
     "as": "Répondre en tant que",

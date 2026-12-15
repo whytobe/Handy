@@ -1085,7 +1085,12 @@
       "contacts": "Osoby a vztahy",
       "manual": "Ručně",
       "removeProfile": "Smazat „{{name}}“?",
-      "profileHint": "Pro automatický výběr zvolte aplikaci. Pro ruční výběr ponechte prázdné. Prázdná pole pro psaní použijí globální nastavení."
+      "chat_names": "Název aktivního chatu obsahuje",
+      "participants": "Jména účastníků",
+      "keywords": "Klíčová slova",
+      "remembered_chats": "Zapamatované chaty",
+      "profileHint": "Názvy chatů se porovnávají ve všech aplikacích. Aplikace a volitelný název okna tvoří samostatné pravidlo. Prázdná pole pro psaní použijí globální nastavení.",
+      "rulesHint": "Jedna položka na řádek. Účastníci a klíčová slova slouží jen k doporučení profilu."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Zavřít"
   },
   "replyPanel": {
+    "remember": "Zapamatovat tento chat",
+    "forget": "Zapomenout tento chat",
+    "use": "Použít {{name}}",
+    "ambiguous": "Odpovídá více profilů. Vyberte jeden výše.",
+    "low": "Nízká jistota",
+    "high": "Vysoká jistota",
+    "app": "Aplikace",
+    "chat": "Název chatu",
+    "title": "Název okna",
+    "reason": "Shoda profilu",
     "profile": "Kontext",
     "global": "Globální",
     "as": "Odpovědět jako",

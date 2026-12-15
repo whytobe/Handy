@@ -139,12 +139,30 @@ const blankProfile: ReplyProfile = {
   name: "",
   bundle_id: "",
   window_title: "",
+  chat_names: [],
+  participants: [],
+  keywords: [],
+  remembered_chats: [],
   identity: "",
   role: "",
   background: "",
   contacts: "",
   instructions: "",
 };
+
+type ListRule = "chat_names" | "participants" | "keywords";
+
+function normalizeRules(lines: string[]) {
+  const seen = new Set<string>();
+  return lines
+    .map((line) => line.trim())
+    .filter((line) => {
+      const key = line.toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
 
 function ContextProfiles({
   profiles,
@@ -161,7 +179,10 @@ function ContextProfiles({
   const [draft, setDraft] = React.useState<ReplyProfile>(blankProfile);
   const [apps, setApps] = React.useState<AppInfo[]>([]);
   const [deleting, setDeleting] = React.useState(false);
+  // The reply panel may remember or forget a chat while this editor is open.
+  const originalChats = React.useRef<ReplyProfile["remembered_chats"]>([]);
   function edit(index: number) {
+    originalChats.current = profiles[index]?.remembered_chats ?? [];
     setDraft(profiles[index] ?? blankProfile);
     setEditing(index);
     setDeleting(false);
@@ -177,14 +198,46 @@ function ContextProfiles({
     else
       updated[editing] = {
         ...draft,
+        remembered_chats: (profiles[editing]?.remembered_chats ?? []).filter(
+          (chat) => {
+            const same = (other: typeof chat) =>
+              other.bundle_id === chat.bundle_id &&
+              other.header === chat.header;
+            return (
+              !originalChats.current.some(same) ||
+              draft.remembered_chats.some(same)
+            );
+          },
+        ),
         name: draft.name.trim(),
         bundle_id: draft.bundle_id.trim(),
         window_title: draft.window_title.trim(),
+        chat_names: normalizeRules(draft.chat_names),
+        participants: normalizeRules(draft.participants),
+        keywords: normalizeRules(draft.keywords),
       };
     onSave(updated);
     setEditing(null);
   }
-  function field(key: keyof ReplyProfile, multiline = false) {
+  function listRule(key: ListRule) {
+    return (
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span>{label(key)}</span>
+        <Textarea
+          variant="compact"
+          className="w-full"
+          value={draft[key].join("\n")}
+          onChange={(e) =>
+            setDraft({ ...draft, [key]: e.target.value.split("\n") })
+          }
+        />
+      </label>
+    );
+  }
+  function field(
+    key: Exclude<keyof ReplyProfile, ListRule | "remembered_chats">,
+    multiline = false,
+  ) {
     return (
       <label className="block space-y-1.5 text-sm font-medium">
         <span>{label(key)}</span>
@@ -231,9 +284,18 @@ function ContextProfiles({
                 onClick={() => edit(index)}
                 disabled={busy}
               >
-                <span className="truncate">{profile.name}</span>
+                <span className="max-w-[45%] shrink-0 truncate">
+                  {profile.name}
+                </span>
                 <span className="ms-auto truncate text-xs text-ink-3">
-                  {[profile.bundle_id, profile.window_title]
+                  {[
+                    profile.bundle_id,
+                    profile.window_title,
+                    ...profile.chat_names,
+                    ...profile.remembered_chats.map((chat) => chat.header),
+                    ...profile.participants,
+                    ...profile.keywords,
+                  ]
                     .filter(Boolean)
                     .join(" · ") || label("manual")}
                 </span>
@@ -262,6 +324,45 @@ function ContextProfiles({
             ) : (
               <>
                 {field("name")}
+                <p className="text-xs text-ink-3">{label("rulesHint")}</p>
+                {listRule("chat_names")}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {listRule("participants")}
+                  {listRule("keywords")}
+                </div>
+                {draft.remembered_chats.length > 0 && (
+                  <section className="space-y-1.5">
+                    <h4 className="text-sm font-medium">
+                      {label("remembered_chats")}
+                    </h4>
+                    {draft.remembered_chats.map((chat, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 break-words text-sm">
+                          {chat.header}
+                          <p className="text-xs text-ink-3">{chat.bundle_id}</p>
+                        </div>
+                        <Button
+                          variant="danger-ghost"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() =>
+                            setDraft({
+                              ...draft,
+                              remembered_chats: draft.remembered_chats.filter(
+                                (_, i) => i !== index,
+                              ),
+                            })
+                          }
+                        >
+                          {t("common.delete")}
+                        </Button>
+                      </div>
+                    ))}
+                  </section>
+                )}
                 {apps.length > 0 && (
                   <Dropdown
                     options={apps.map((app) => ({

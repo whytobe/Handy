@@ -1,13 +1,15 @@
 //! Bind a review to the profiles available at capture time. A settings change
 //! cannot silently reinterpret a profile index while the panel is open.
+use super::detection::{self, Detection};
 use super::{attribution, WindowContext, WindowContextSnapshot};
-use crate::settings::SmartReplySettings;
+use crate::settings::{RememberedChat, SmartReplySettings};
 use serde::Deserialize;
 use serde_json::json;
 
 #[derive(Clone)]
 pub(super) struct Direction {
     preferences: SmartReplySettings,
+    pub detection: Detection,
     pub profile: Option<usize>,
     pub aliases: Vec<String>,
     pub as_name: String,
@@ -42,17 +44,11 @@ impl Direction {
         window: &WindowContext,
         speech: Option<&str>,
     ) -> Self {
-        let profile = prefs.matching_profile(
-            target
-                .app
-                .as_ref()
-                .map(|a| a.bundle_id.as_str())
-                .unwrap_or_default(),
-            target.title.as_deref().unwrap_or_default(),
-        );
+        let detection = Detection::resolve(prefs, target, window);
         let mut result = Self {
             preferences: prefs.clone(),
-            profile,
+            profile: detection.profile,
+            detection,
             aliases: vec![],
             as_name: String::new(),
             explicit: None,
@@ -103,6 +99,7 @@ impl Direction {
                             .ok_or("invalid profile")?,
                     )
                 };
+                self.detection = Detection::empty("manual");
                 self.as_name.clear();
                 self.explicit = None;
             }
@@ -114,6 +111,44 @@ impl Direction {
             _ => return Err("invalid reply selection".into()),
         }
         self.refresh(window);
+        Ok(())
+    }
+
+    pub fn memory_status(&self, chat: Option<&RememberedChat>) -> (bool, bool) {
+        let (Some(chat), Some(index)) = (chat, self.profile) else {
+            return (false, false);
+        };
+        let profiles = &self.preferences.profiles;
+        let remembered = detection::remembers(&profiles[index], chat);
+        (
+            remembered,
+            !profiles.iter().any(|p| detection::remembers(p, chat)),
+        )
+    }
+
+    pub fn set_remembered(
+        &mut self,
+        prefs: &mut SmartReplySettings,
+        chat: RememberedChat,
+        remember: bool,
+    ) -> Result<(), String> {
+        if prefs.profiles != self.preferences.profiles {
+            return Err("profiles changed".into());
+        }
+        let (remembered, available) = self.memory_status(Some(&chat));
+        let index = self.profile.ok_or("select a profile")?;
+        let entries = &mut prefs.profiles[index].remembered_chats;
+        if remember && available {
+            entries.push(chat);
+        } else if !remember && remembered {
+            entries.retain(|c| !detection::same_chat(c, &chat));
+            if self.detection.source == "remembered" {
+                self.detection = Detection::empty("manual");
+            }
+        } else {
+            return Err("invalid chat association".into());
+        }
+        self.preferences.profiles.clone_from(&prefs.profiles);
         Ok(())
     }
 

@@ -1085,7 +1085,12 @@
       "contacts": "Kişiler ve ilişkiler",
       "manual": "Elle",
       "removeProfile": "“{{name}}” silinsin mi?",
-      "profileHint": "Otomatik seçim için uygulama seçin, elle seçim için boş bırakın. Boş yazım alanları genel tercihleri kullanır."
+      "chat_names": "Etkin sohbet adı şunu içerir",
+      "participants": "Katılımcı adları",
+      "keywords": "Anahtar kelimeler",
+      "remembered_chats": "Hatırlanan sohbetler",
+      "profileHint": "Sohbet adları tüm uygulamalarda eşleştirilir. Uygulama ve isteğe bağlı pencere başlığı ayrı bir kural oluşturur. Boş yazım alanları genel tercihleri kullanır.",
+      "rulesHint": "Her satıra bir öğe girin. Katılımcılar ve anahtar kelimeler yalnızca profil önerir."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Kapat"
   },
   "replyPanel": {
+    "remember": "Bu sohbeti hatırla",
+    "forget": "Bu sohbeti unut",
+    "use": "{{name}} kullan",
+    "ambiguous": "Birden fazla profil eşleşti. Yukarıdan birini seçin.",
+    "low": "Düşük güven",
+    "high": "Yüksek güven",
+    "app": "Uygulama",
+    "chat": "Sohbet adı",
+    "title": "Pencere başlığı",
+    "reason": "Profil eşleşmesi",
     "profile": "Bağlam",
     "global": "Genel",
     "as": "Yanıtlayan",

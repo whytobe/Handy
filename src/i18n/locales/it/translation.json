@@ -1085,7 +1085,12 @@
       "contacts": "Persone e relazioni",
       "manual": "Manuale",
       "removeProfile": "Eliminare «{{name}}»?",
-      "profileHint": "Scegli un’app per la selezione automatica o lascia vuoto per la selezione manuale. I campi di scrittura vuoti usano le preferenze globali."
+      "chat_names": "Il nome della chat attiva contiene",
+      "participants": "Nomi dei partecipanti",
+      "keywords": "Parole chiave",
+      "remembered_chats": "Chat memorizzate",
+      "profileHint": "I nomi delle chat vengono verificati in tutte le app. L’app e il titolo facoltativo della finestra formano una regola separata. I campi di scrittura vuoti usano le preferenze globali.",
+      "rulesHint": "Una voce per riga. I partecipanti e le parole chiave servono solo a suggerire un profilo."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Ignora"
   },
   "replyPanel": {
+    "remember": "Ricorda questa chat",
+    "forget": "Dimentica questa chat",
+    "use": "Usa {{name}}",
+    "ambiguous": "Corrispondono più profili. Scegline uno sopra.",
+    "low": "Bassa affidabilità",
+    "high": "Alta affidabilità",
+    "app": "App",
+    "chat": "Nome della chat",
+    "title": "Titolo della finestra",
+    "reason": "Corrispondenza del profilo",
     "profile": "Contesto",
     "global": "Globale",
     "as": "Rispondi come",

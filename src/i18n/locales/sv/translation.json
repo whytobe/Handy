@@ -1085,7 +1085,12 @@
       "contacts": "Personer och relationer",
       "manual": "Manuellt",
       "removeProfile": "Ta bort ”{{name}}”?",
-      "profileHint": "Välj en app för automatiskt val eller lämna tomt för manuellt val. Tomma skrivfält använder de globala inställningarna."
+      "chat_names": "Namnet på den aktiva chatten innehåller",
+      "participants": "Deltagarnamn",
+      "keywords": "Nyckelord",
+      "remembered_chats": "Sparade chattar",
+      "profileHint": "Chattnamn matchas i alla appar. Appen och den valfria fönstertiteln är en separat regel. Tomma skrivfält använder de globala inställningarna.",
+      "rulesHint": "Ett objekt per rad. Deltagare och nyckelord används bara för att föreslå en profil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Avfärda"
   },
   "replyPanel": {
+    "remember": "Kom ihåg chatten",
+    "forget": "Glöm chatten",
+    "use": "Använd {{name}}",
+    "ambiguous": "Flera profiler matchar. Välj en ovan.",
+    "low": "Låg säkerhet",
+    "high": "Hög säkerhet",
+    "app": "App",
+    "chat": "Chattnamn",
+    "title": "Fönstertitel",
+    "reason": "Profilmatchning",
     "profile": "Sammanhang",
     "global": "Globalt",
     "as": "Svara som",

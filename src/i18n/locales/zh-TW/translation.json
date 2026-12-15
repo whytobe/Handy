@@ -1085,7 +1085,12 @@
       "contacts": "人物與關係",
       "manual": "手動",
       "removeProfile": "刪除「{{name}}」？",
-      "profileHint": "選擇應用程式以自動比對，留空則手動選擇。空白的寫作欄位沿用全域偏好設定。"
+      "chat_names": "目前聊天名稱包含",
+      "participants": "參與者姓名",
+      "keywords": "關鍵字",
+      "remembered_chats": "已記住的聊天",
+      "profileHint": "跨應用程式比對聊天名稱。應用程式和選填的視窗標題構成獨立規則。空白的寫作欄位沿用全域偏好設定。",
+      "rulesHint": "每行一項。參與者和關鍵字僅用於推薦設定檔。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "關閉"
   },
   "replyPanel": {
+    "remember": "記住此對話",
+    "forget": "忘記此對話",
+    "use": "使用 {{name}}",
+    "ambiguous": "有多個相符的設定檔。請在上方選擇一個。",
+    "low": "信心度低",
+    "high": "信心度高",
+    "app": "應用程式",
+    "chat": "對話名稱",
+    "title": "視窗標題",
+    "reason": "設定檔比對依據",
     "profile": "情境",
     "global": "全域",
     "as": "回覆身分",

@@ -1085,7 +1085,12 @@
       "contacts": "Osoby i relacje",
       "manual": "Ręcznie",
       "removeProfile": "Usunąć „{{name}}”?",
-      "profileHint": "Wybierz aplikację dla automatycznego dopasowania lub pozostaw puste, aby wybierać ręcznie. Puste pola pisania używają ustawień globalnych."
+      "chat_names": "Nazwa aktywnego czatu zawiera",
+      "participants": "Nazwy uczestników",
+      "keywords": "Słowa kluczowe",
+      "remembered_chats": "Zapamiętane czaty",
+      "profileHint": "Nazwy czatów są sprawdzane we wszystkich aplikacjach. Aplikacja i opcjonalny tytuł okna tworzą odrębną regułę. Puste pola pisania używają ustawień globalnych.",
+      "rulesHint": "Jeden wpis na wiersz. Uczestnicy i słowa kluczowe służą tylko do sugerowania profilu."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Odrzuć"
   },
   "replyPanel": {
+    "remember": "Zapamiętaj ten czat",
+    "forget": "Zapomnij ten czat",
+    "use": "Użyj {{name}}",
+    "ambiguous": "Pasuje kilka profili. Wybierz jeden powyżej.",
+    "low": "Niska pewność",
+    "high": "Wysoka pewność",
+    "app": "Aplikacja",
+    "chat": "Nazwa czatu",
+    "title": "Tytuł okna",
+    "reason": "Dopasowanie profilu",
     "profile": "Kontekst",
     "global": "Ogólny",
     "as": "Odpowiedz jako",

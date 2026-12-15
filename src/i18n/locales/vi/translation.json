@@ -1085,7 +1085,12 @@
       "contacts": "Người và mối quan hệ",
       "manual": "Thủ công",
       "removeProfile": "Xóa “{{name}}”?",
-      "profileHint": "Chọn ứng dụng để tự động khớp hoặc để trống để chọn thủ công. Các trường viết để trống dùng thiết lập chung."
+      "chat_names": "Tên cuộc trò chuyện hiện tại chứa",
+      "participants": "Tên người tham gia",
+      "keywords": "Từ khóa",
+      "remembered_chats": "Cuộc trò chuyện đã ghi nhớ",
+      "profileHint": "Tên cuộc trò chuyện được đối chiếu trên mọi ứng dụng. Ứng dụng và tiêu đề cửa sổ tùy chọn tạo thành một quy tắc riêng. Các trường viết để trống dùng thiết lập chung.",
+      "rulesHint": "Mỗi dòng một mục. Người tham gia và từ khóa chỉ dùng để gợi ý hồ sơ."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Bỏ qua"
   },
   "replyPanel": {
+    "remember": "Ghi nhớ cuộc trò chuyện này",
+    "forget": "Quên cuộc trò chuyện này",
+    "use": "Dùng {{name}}",
+    "ambiguous": "Có nhiều hồ sơ phù hợp. Hãy chọn một hồ sơ ở trên.",
+    "low": "Độ tin cậy thấp",
+    "high": "Độ tin cậy cao",
+    "app": "Ứng dụng",
+    "chat": "Tên cuộc trò chuyện",
+    "title": "Tiêu đề cửa sổ",
+    "reason": "Khớp hồ sơ",
     "profile": "Ngữ cảnh",
     "global": "Chung",
     "as": "Trả lời với tên",

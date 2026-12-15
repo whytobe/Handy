@@ -1085,7 +1085,12 @@
       "contacts": "Orang dan hubungan",
       "manual": "Manual",
       "removeProfile": "Hapus “{{name}}”?",
-      "profileHint": "Pilih aplikasi untuk mencocokkan secara otomatis atau kosongkan untuk memilih manual. Kolom penulisan yang kosong mengikuti preferensi global."
+      "chat_names": "Nama obrolan aktif berisi",
+      "participants": "Nama peserta",
+      "keywords": "Kata kunci",
+      "remembered_chats": "Obrolan yang diingat",
+      "profileHint": "Nama obrolan dicocokkan di semua aplikasi. Aplikasi dan judul jendela opsional menjadi aturan terpisah. Kolom penulisan yang kosong mengikuti preferensi global.",
+      "rulesHint": "Satu item per baris. Peserta dan kata kunci hanya digunakan untuk menyarankan profil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Tutup"
   },
   "replyPanel": {
+    "remember": "Ingat obrolan ini",
+    "forget": "Lupakan obrolan ini",
+    "use": "Gunakan {{name}}",
+    "ambiguous": "Beberapa profil cocok. Pilih satu di atas.",
+    "low": "Keyakinan rendah",
+    "high": "Keyakinan tinggi",
+    "app": "Aplikasi",
+    "chat": "Nama obrolan",
+    "title": "Judul jendela",
+    "reason": "Kecocokan profil",
     "profile": "Konteks",
     "global": "Global",
     "as": "Balas sebagai",

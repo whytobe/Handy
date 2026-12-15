@@ -152,14 +152,7 @@ fn labeled(line: &str) -> Option<(&str, &str)> {
     .then_some((speaker, body))
 }
 
-pub(super) fn analyze(window: &WindowContext, aliases: &[String]) -> Attribution {
-    let mut out = Attribution {
-        uncertain: true,
-        ..Default::default()
-    };
-    if window.skipped_for_privacy {
-        return out;
-    }
+pub(super) fn recent_text(window: &WindowContext) -> (&str, Option<&str>, bool) {
     let selected = window
         .selected_text
         .as_deref()
@@ -186,6 +179,18 @@ pub(super) fn analyze(window: &WindowContext, aliases: &[String]) -> Attribution
         .rev()
         .nth(limit - 1)
         .map_or(source, |(start, _)| &source[start..]);
+    (text, selected, ocr.is_some())
+}
+
+pub(super) fn analyze(window: &WindowContext, aliases: &[String]) -> Attribution {
+    let mut out = Attribution {
+        uncertain: true,
+        ..Default::default()
+    };
+    if window.skipped_for_privacy {
+        return out;
+    }
+    let (text, selected, used_ocr) = recent_text(window);
     let mut quote = false;
     let mut mine = false;
     let mut mention = false;
@@ -270,7 +275,7 @@ pub(super) fn analyze(window: &WindowContext, aliases: &[String]) -> Attribution
         || (out.candidates.len() > 1 && !mention && selected.is_none());
     let source = if selected.is_some() {
         "selection"
-    } else if ocr.is_some() {
+    } else if used_ocr {
         "ocr"
     } else {
         "accessibility"

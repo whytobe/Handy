@@ -1085,7 +1085,12 @@
       "contacts": "People and relationships",
       "manual": "Manual",
       "removeProfile": "Delete “{{name}}”?",
-      "profileHint": "Choose an app for automatic matching. Leave it blank for manual selection. Empty writing fields use global preferences."
+      "chat_names": "Active chat name contains",
+      "participants": "Participant names",
+      "keywords": "Keywords",
+      "remembered_chats": "Remembered chats",
+      "profileHint": "Chat names match across apps. The app and optional window title form a separate rule. Empty writing fields use global preferences.",
+      "rulesHint": "Enter one item per line. Participants and keywords only suggest a profile."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Dismiss"
   },
   "replyPanel": {
+    "remember": "Remember this chat",
+    "forget": "Forget this chat",
+    "use": "Use {{name}}",
+    "ambiguous": "Multiple profiles match. Choose one above.",
+    "low": "Low confidence",
+    "high": "High confidence",
+    "app": "App",
+    "chat": "Chat name",
+    "title": "Window title",
+    "reason": "Profile match",
     "profile": "Context",
     "global": "Global",
     "as": "Reply as",

@@ -1085,7 +1085,12 @@
       "contacts": "Persones i relacions",
       "manual": "Manual",
       "removeProfile": "Vols suprimir «{{name}}»?",
-      "profileHint": "Tria una app per a la selecció automàtica o deixa el camp buit per triar manualment. Els camps de redacció buits fan servir les preferències globals."
+      "chat_names": "El nom del xat actiu conté",
+      "participants": "Noms dels participants",
+      "keywords": "Paraules clau",
+      "remembered_chats": "Xats recordats",
+      "profileHint": "Els noms de xat es comproven a totes les apps. L’app i el títol opcional de la finestra formen una regla independent. Els camps de redacció buits fan servir les preferències globals.",
+      "rulesHint": "Un element per línia. Els participants i les paraules clau només serveixen per suggerir un perfil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Descarta"
   },
   "replyPanel": {
+    "remember": "Recorda aquest xat",
+    "forget": "Oblida aquest xat",
+    "use": "Fes servir {{name}}",
+    "ambiguous": "Hi ha diversos perfils coincidents. Tria’n un a dalt.",
+    "low": "Confiança baixa",
+    "high": "Confiança alta",
+    "app": "Aplicació",
+    "chat": "Nom del xat",
+    "title": "Títol de la finestra",
+    "reason": "Coincidència de perfil",
     "profile": "Context",
     "global": "Global",
     "as": "Respon com a",

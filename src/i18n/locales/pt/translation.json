@@ -1085,7 +1085,12 @@
       "contacts": "Pessoas e relações",
       "manual": "Manual",
       "removeProfile": "Excluir “{{name}}”?",
-      "profileHint": "Escolha um app para seleção automática ou deixe em branco para escolher manualmente. Campos de escrita vazios usam as preferências globais."
+      "chat_names": "O nome da conversa ativa contém",
+      "participants": "Nomes dos participantes",
+      "keywords": "Palavras-chave",
+      "remembered_chats": "Conversas memorizadas",
+      "profileHint": "Os nomes das conversas são verificados em todos os apps. O app e o título opcional da janela formam uma regra separada. Campos de escrita vazios usam as preferências globais.",
+      "rulesHint": "Um item por linha. Os participantes e as palavras-chave servem apenas para sugerir um perfil."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Dispensar"
   },
   "replyPanel": {
+    "remember": "Lembrar desta conversa",
+    "forget": "Esquecer esta conversa",
+    "use": "Usar {{name}}",
+    "ambiguous": "Vários perfis correspondem. Escolha um acima.",
+    "low": "Baixa confiança",
+    "high": "Alta confiança",
+    "app": "Aplicativo",
+    "chat": "Nome da conversa",
+    "title": "Título da janela",
+    "reason": "Correspondência de perfil",
     "profile": "Contexto",
     "global": "Global",
     "as": "Responder como",

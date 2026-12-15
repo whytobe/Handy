@@ -1,6 +1,7 @@
 //! A reply session lives only while its review window is open. Neither raw
 //! context nor the rendered prompt belongs in the dictation history.
 mod attribution;
+mod detection;
 mod direction;
 use super::*;
 use crate::context::WindowContextSnapshot;
@@ -318,7 +319,11 @@ impl Session {
     }
 
     pub(super) fn review(&self) -> bool {
-        self.mode != ReplyMode::Instant || (self.direction.uncertain() && !self.error)
+        self.mode != ReplyMode::Instant
+            || (!self.error
+                && (self.direction.uncertain()
+                    || self.direction.detection.suggestion.is_some()
+                    || self.direction.detection.source == "ambiguous"))
     }
 }
 
@@ -515,6 +520,13 @@ fn is_current(id: u32) -> bool {
 
 #[derive(Serialize, Type)]
 pub(crate) struct ReplyState {
+    chat_header: String,
+    header_source: String,
+    detection_source: String,
+    matched_rule: String,
+    suggested_profile: Option<u32>,
+    remembered: bool,
+    can_remember: bool,
     profile_names: Vec<String>,
     profile_index: Option<u32>,
     aliases: Vec<String>,
@@ -558,7 +570,18 @@ pub(crate) fn reply_state(window: WebviewWindow) -> Option<ReplyState> {
     let state = PANEL.lock().ok()?;
     let s = state.as_ref()?;
     let w = &s.window;
+    let detection = &s.direction.detection;
+    let (remembered, can_remember) = s
+        .direction
+        .memory_status(detection::chat(&s.target, w).as_ref());
     Some(ReplyState {
+        chat_header: w.chat_header.clone().unwrap_or_default(),
+        header_source: w.header_source.clone(),
+        detection_source: detection.source.into(),
+        matched_rule: detection.rule.clone(),
+        suggested_profile: detection.suggestion.map(|i| i as u32),
+        remembered,
+        can_remember,
         profile_names: s.direction.names(),
         profile_index: s.direction.profile.map(|i| i as u32),
         aliases: s.direction.aliases.clone(),
@@ -681,6 +704,10 @@ async fn recapture(window: &WebviewWindow, s: &mut Session, settings: &mut AppSe
     {
         return false;
     }
+    // Never carry a private identity into another conversation on a retry.
+    if s.window.chat_header.is_some() && s.window.chat_header != new.chat_header {
+        return false;
+    }
     s.direction.refresh(&new);
     s.window = new;
     s.capture_mode = WindowContextMode::Vision;
@@ -714,6 +741,23 @@ pub(crate) async fn reply_action(
             return Err("busy".into());
         }
         match action.as_str() {
+            "remember" | "forget" => {
+                let chat = detection::chat(&s.target, &s.window).ok_or("no chat header")?;
+                let mut settings = get_settings(app);
+                s.direction.set_remembered(
+                    &mut settings.smart_reply,
+                    chat,
+                    action == "remember",
+                )?;
+                crate::settings::write_settings(app, settings);
+                drop(state);
+                let _ = app.emit(
+                    "settings-changed",
+                    serde_json::json!({"setting":"smart_reply"}),
+                );
+                let _ = window.emit("reply-updated", ());
+                return Ok(());
+            }
             "select" => {
                 s.selected = text;
                 return Ok(());

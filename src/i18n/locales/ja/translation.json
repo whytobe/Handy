@@ -1085,7 +1085,12 @@
       "contacts": "人物と関係",
       "manual": "手動",
       "removeProfile": "「{{name}}」を削除しますか？",
-      "profileHint": "自動選択するにはアプリを指定し、手動で選ぶ場合は空欄にします。空欄の文章設定には共通設定が適用されます。"
+      "chat_names": "現在のチャット名に含まれる文字列",
+      "participants": "参加者名",
+      "keywords": "キーワード",
+      "remembered_chats": "記憶したチャット",
+      "profileHint": "チャット名は全アプリで照合します。アプリと任意のウィンドウタイトルは別のルールです。空欄の文章設定には共通設定が適用されます。",
+      "rulesHint": "1 行に 1 件ずつ入力します。参加者とキーワードはプロファイルの提案にのみ使用します。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "閉じる"
   },
   "replyPanel": {
+    "remember": "このチャットを記憶",
+    "forget": "このチャットの記憶を解除",
+    "use": "{{name}} を使用",
+    "ambiguous": "複数のプロファイルが一致しました。上で選択してください。",
+    "low": "信頼度が低い",
+    "high": "信頼度が高い",
+    "app": "アプリ",
+    "chat": "チャット名",
+    "title": "ウィンドウタイトル",
+    "reason": "プロファイルの一致条件",
     "profile": "コンテキスト",
     "global": "共通",
     "as": "返信者",

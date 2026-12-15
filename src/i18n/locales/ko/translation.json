@@ -1085,7 +1085,12 @@
       "contacts": "인물과 관계",
       "manual": "수동",
       "removeProfile": "‘{{name}}’을 삭제할까요?",
-      "profileHint": "자동 선택하려면 앱을 지정하고 수동 선택하려면 비워 두세요. 비어 있는 작성 항목에는 공통 설정이 적용됩니다."
+      "chat_names": "현재 채팅 이름에 포함된 문구",
+      "participants": "참여자 이름",
+      "keywords": "키워드",
+      "remembered_chats": "기억한 채팅",
+      "profileHint": "모든 앱에서 채팅 이름을 확인합니다. 앱과 선택 사항인 창 제목은 별도 규칙입니다. 비어 있는 작성 항목에는 공통 설정이 적용됩니다.",
+      "rulesHint": "한 줄에 하나씩 입력하세요. 참여자와 키워드는 프로필 추천에만 사용됩니다."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "닫기"
   },
   "replyPanel": {
+    "remember": "이 채팅 기억하기",
+    "forget": "이 채팅 기억 해제",
+    "use": "{{name}} 사용",
+    "ambiguous": "여러 프로필이 일치합니다. 위에서 하나를 선택하세요.",
+    "low": "낮은 신뢰도",
+    "high": "높은 신뢰도",
+    "app": "앱",
+    "chat": "채팅 이름",
+    "title": "창 제목",
+    "reason": "프로필 일치 기준",
     "profile": "맥락",
     "global": "공통",
     "as": "답장할 이름",

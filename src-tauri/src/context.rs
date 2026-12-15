@@ -24,6 +24,9 @@ pub struct WindowVisualContext {
 pub struct WindowContext {
     pub app: Option<AppInfo>,
     pub window_title: Option<String>,
+    /// Locally identified conversation title, separate from body and sidebar text.
+    pub chat_header: Option<String>,
+    pub header_source: String,
     pub document: Option<String>,
     pub surrounding_text: Option<String>,
     pub selected_text: Option<String>,
@@ -237,6 +240,7 @@ pub fn reply_truncated(window: &WindowContext) -> bool {
 #[cfg(any(target_os = "macos", test))]
 #[derive(Deserialize)]
 struct ReplyOcr {
+    chat_header: Option<String>,
     text: String,
     sidebar_filtered: bool,
     truncated: bool,
@@ -990,13 +994,27 @@ mod macos {
         None
     }
 
+    // AX positions use global screen points with a top-left origin.
+    fn ax_position(element: AXUIElementRef) -> Option<[f64; 2]> {
+        let value = copy_ax_attribute(element, "AXPosition")?;
+        let mut point = [0.0_f64; 2];
+        const K_AX_VALUE_TYPE_CG_POINT: u32 = 1;
+        let ok = unsafe {
+            AXValueGetValue(value.0, K_AX_VALUE_TYPE_CG_POINT, point.as_mut_ptr().cast())
+        };
+        (ok != 0).then_some(point)
+    }
+
     fn collect_ax_window_text(
         window_el: AXUIElementRef,
         reply: bool,
-        truncated: &mut bool,
+        ctx: &mut WindowContext,
     ) -> Option<String> {
+        let truncated = &mut ctx.reply_capture_truncated;
+        let origin = if reply { ax_position(window_el) } else { None };
+        let mut headers = HashSet::new();
         let deadline = Instant::now() + AX_WALK_BUDGET;
-        let mut queue: VecDeque<(CfGuard, usize)> = VecDeque::new();
+        let mut queue: VecDeque<(CfGuard, usize, bool)> = VecDeque::new();
         // Visit later siblings first for chats so bounded walks reach recent messages.
         let children = |element| {
             let mut nodes = copy_ax_children(element);
@@ -1006,7 +1024,7 @@ mod macos {
             nodes
         };
         for child in children(window_el) {
-            queue.push_back((child, 1));
+            queue.push_back((child, 1, false));
         }
 
         let mut visited = 0usize;
@@ -1014,7 +1032,7 @@ mod macos {
         let mut snippets: Vec<String> = Vec::new();
         let mut seen: HashSet<String> = HashSet::new();
 
-        while let Some((node, depth)) = queue.pop_front() {
+        while let Some((node, depth, toolbar)) = queue.pop_front() {
             if visited >= AX_MAX_NODES
                 || char_count >= AX_MAX_TEXT_CHARS
                 || Instant::now() >= deadline
@@ -1034,6 +1052,18 @@ mod macos {
             }
 
             if let Some(text) = extract_node_text(node.0, reply, truncated) {
+                // Avoid selected rows and arbitrary static text in scroll views.
+                if let Some([left, top]) = origin {
+                    if (role == "AXHeading" || (toolbar && role == "AXStaticText"))
+                        && !text.contains(['\r', '\n'])
+                        && text.chars().count() <= 120
+                        && ax_position(node.0).is_some_and(|[x, y]| {
+                            x - left >= 180.0 && (0.0..=35.0).contains(&(y - top))
+                        })
+                    {
+                        headers.insert(text.clone());
+                    }
+                }
                 if seen.insert(text.clone()) {
                     let len = text.chars().count();
                     let remaining = AX_MAX_TEXT_CHARS.saturating_sub(char_count);
@@ -1056,13 +1086,17 @@ mod macos {
 
             if depth < AX_MAX_DEPTH && char_count < AX_MAX_TEXT_CHARS {
                 for child in children(node.0) {
-                    queue.push_back((child, depth + 1));
+                    queue.push_back((child, depth + 1, toolbar || role == "AXToolbar"));
                 }
             }
         }
 
         if reply {
             snippets.reverse();
+            if headers.len() == 1 {
+                ctx.chat_header = headers.into_iter().next();
+                ctx.header_source = "ax".into();
+            }
         }
         if snippets.is_empty() {
             None
@@ -1291,7 +1325,7 @@ mod macos {
             ctx.document = copy_ax_string(win_el.0, "AXDocument")
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty());
-            ctx.ax_text = collect_ax_window_text(win_el.0, reply, &mut ctx.reply_capture_truncated);
+            ctx.ax_text = collect_ax_window_text(win_el.0, reply, ctx);
         }
 
         // Electron / Chromium apps often keep their accessibility tree dormant
@@ -1325,8 +1359,7 @@ mod macos {
                         .map(|s| s.trim().to_string())
                         .filter(|s| !s.is_empty());
                 }
-                ctx.ax_text =
-                    collect_ax_window_text(win_el.0, reply, &mut ctx.reply_capture_truncated);
+                ctx.ax_text = collect_ax_window_text(win_el.0, reply, ctx);
             }
         }
 
@@ -1386,7 +1419,10 @@ mod macos {
                     pid,
                     snapshot.window_id.unwrap_or(0),
                     c_int::from(include_jpeg),
-                    c_int::from(include_ocr),
+                    c_int::from(
+                        include_ocr
+                            || (snapshot.is_reply && include_jpeg && ctx.chat_header.is_none()),
+                    ),
                     VISUAL_MAX_DIMENSION,
                     if snapshot.is_reply {
                         0
@@ -1402,9 +1438,15 @@ mod macos {
                     let text = unsafe { c_ptr_to_non_empty_string(res.ocr_text) };
                     if snapshot.is_reply {
                         if let Some(ocr) = text.as_deref().and_then(super::reply_ocr) {
-                            ctx.sidebar_filtered = ocr.sidebar_filtered;
-                            ctx.reply_capture_truncated |= ocr.truncated;
-                            ctx.ocr_text = Some(ocr.text);
+                            if ctx.chat_header.is_none() && ocr.chat_header.is_some() {
+                                ctx.chat_header = ocr.chat_header;
+                                ctx.header_source = "ocr".into();
+                            }
+                            if include_ocr {
+                                ctx.sidebar_filtered = ocr.sidebar_filtered;
+                                ctx.reply_capture_truncated |= ocr.truncated;
+                                ctx.ocr_text = Some(ocr.text);
+                            }
                         }
                     } else {
                         ctx.ocr_text = text;
@@ -1559,6 +1601,16 @@ mod tests {
         assert!(reply_truncated(&window));
         // Existing transform and post-processing prompts retain their prefix.
         assert!(window.format_for_prompt().unwrap().contains("oldest"));
+    }
+
+    #[test]
+    fn smart_reply_ocr_header_is_separate_from_message_keywords() {
+        let ocr = reply_ocr(r#"{"text":"IntelHouse","chat_header":"CabGo (12)","sidebar_filtered":true,"truncated":false}"#).unwrap();
+        assert_eq!(ocr.chat_header.as_deref(), Some("CabGo (12)"));
+        let no_title =
+            reply_ocr(r#"{"text":"IntelHouse","sidebar_filtered":false,"truncated":false}"#)
+                .unwrap();
+        assert!(no_title.chat_header.is_none());
     }
 
     #[test]

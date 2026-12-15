@@ -1085,7 +1085,12 @@
       "contacts": "Personen und Beziehungen",
       "manual": "Manuell",
       "removeProfile": "„{{name}}“ löschen?",
-      "profileHint": "App für automatische Auswahl wählen oder für manuelle Auswahl leer lassen. Leere Schreibfelder übernehmen die globalen Einstellungen."
+      "chat_names": "Name des aktiven Chats enthält",
+      "participants": "Namen der Teilnehmer",
+      "keywords": "Schlüsselwörter",
+      "remembered_chats": "Gespeicherte Chats",
+      "profileHint": "Chatnamen gelten für alle Apps. App und optionaler Fenstertitel bilden eine eigene Regel. Leere Schreibfelder übernehmen die globalen Einstellungen.",
+      "rulesHint": "Ein Eintrag pro Zeile. Teilnehmer und Schlüsselwörter liefern nur Profilvorschläge."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1251,6 +1256,16 @@
     "dismiss": "Ausblenden"
   },
   "replyPanel": {
+    "remember": "Diesen Chat merken",
+    "forget": "Diesen Chat vergessen",
+    "use": "{{name}} verwenden",
+    "ambiguous": "Mehrere Profile passen. Wähle oben eines aus.",
+    "low": "Geringe Sicherheit",
+    "high": "Hohe Sicherheit",
+    "app": "App",
+    "chat": "Chatname",
+    "title": "Fenstertitel",
+    "reason": "Profilzuordnung",
     "profile": "Kontext",
     "global": "Global",
     "as": "Antworten als",

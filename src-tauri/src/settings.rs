@@ -172,13 +172,31 @@ pub enum ReplyGreeting {
     Never,
 }
 
-/// A user-authored context. Empty app IDs are manual-only.
+/// A chat the user explicitly associated with a profile on this device.
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq, Eq, Type)]
+#[serde(default)]
+pub struct RememberedChat {
+    pub bundle_id: String,
+    pub header: String,
+}
+
+impl fmt::Debug for RememberedChat {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("RememberedChat([redacted])")
+    }
+}
+
+/// User-authored context with local selection rules.
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq, Eq, Type)]
 #[serde(default)]
 pub struct ReplyProfile {
     pub name: String,
     pub bundle_id: String,
     pub window_title: String,
+    pub chat_names: Vec<String>,
+    pub participants: Vec<String>,
+    pub keywords: Vec<String>,
+    pub remembered_chats: Vec<RememberedChat>,
     pub identity: String,
     pub role: String,
     pub background: String,
@@ -241,12 +259,19 @@ impl fmt::Debug for SmartReplySettings {
     }
 }
 
+#[derive(Debug, PartialEq)]
+pub(crate) struct AmbiguousProfile;
+
 impl SmartReplySettings {
     /// Resolve rules locally. A title-specific match beats an app-wide rule.
     /// Ties fall back to global preferences rather than sharing the wrong context.
-    pub fn matching_profile(&self, bundle_id: &str, window_title: &str) -> Option<usize> {
+    pub(crate) fn matching_profile(
+        &self,
+        bundle_id: &str,
+        window_title: &str,
+    ) -> Result<Option<usize>, AmbiguousProfile> {
         if bundle_id.trim().is_empty() {
-            return None;
+            return Ok(None);
         }
         let title = window_title.to_lowercase();
         let mut best = None;
@@ -273,7 +298,11 @@ impl SmartReplySettings {
                 ambiguous = false;
             }
         }
-        best.filter(|_| !ambiguous)
+        if ambiguous {
+            Err(AmbiguousProfile)
+        } else {
+            Ok(best)
+        }
     }
 
     /// Build only the effective writing preferences. Never include matching rules,
@@ -3080,6 +3109,31 @@ mod tests {
     }
 
     #[test]
+    fn smart_reply_profile_rules_survive_restart_and_default_to_empty_for_legacy_profiles() {
+        let mut prefs: SmartReplySettings = serde_json::from_value(serde_json::json!({
+            "profiles": [{"name":"Team", "bundle_id":"org.chat", "window_title":"Project"}]
+        }))
+        .unwrap();
+        let profile = &mut prefs.profiles[0];
+        assert!(profile.chat_names.is_empty());
+        assert!(profile.participants.is_empty());
+        assert!(profile.keywords.is_empty());
+        assert!(profile.remembered_chats.is_empty());
+        profile.chat_names.push("Design team".into());
+        profile.participants.push("Taylor".into());
+        profile.keywords.push("Roadmap".into());
+        profile.remembered_chats.push(RememberedChat {
+            bundle_id: "org.other".into(),
+            header: "Secret chat".into(),
+        });
+        assert!(!format!("{:?}", profile.remembered_chats).contains("Secret chat"));
+        let restored: SmartReplySettings =
+            serde_json::from_value(serde_json::to_value(&prefs).unwrap()).unwrap();
+        assert_eq!(restored, prefs);
+        assert_eq!(restored.profiles[0].window_title, "Project");
+    }
+
+    #[test]
     fn smart_reply_only_selects_unambiguous_local_profiles() {
         let mut prefs: SmartReplySettings = serde_json::from_value(serde_json::json!({
             "identity": "Global Name", "role": "Analyst", "instructions": "Use short sentences",
@@ -3089,12 +3143,15 @@ mod tests {
                 {"name":"Work","bundle_id":"org.chat","window_title":"Project","identity":"work-only","contacts":"Sky is a client","background":"Team A"}
             ]
         })).unwrap();
-        assert_eq!(prefs.matching_profile("", "Project"), None);
-        assert_eq!(prefs.matching_profile("org.chat.other", "Project"), None);
-        assert_eq!(prefs.matching_profile("org.chat", "General"), Some(1));
+        assert_eq!(prefs.matching_profile("", "Project"), Ok(None));
+        assert_eq!(
+            prefs.matching_profile("org.chat.other", "Project"),
+            Ok(None)
+        );
+        assert_eq!(prefs.matching_profile("org.chat", "General"), Ok(Some(1)));
         assert_eq!(
             prefs.matching_profile("ORG.CHAT", "My project room"),
-            Some(2)
+            Ok(Some(2))
         );
         let work = prefs.for_profile(Some(2));
         assert!(work.profiles.is_empty());
@@ -3116,8 +3173,11 @@ mod tests {
         assert!(!format!("{prefs:?}").contains("Global Name"));
         assert!(!format!("{:?}", prefs.profiles).contains("work-only"));
         prefs.profiles.push(prefs.profiles[2].clone());
-        assert_eq!(prefs.matching_profile("org.chat", "Project"), None);
-        assert_eq!(prefs.matching_profile("org.chat", "General"), Some(1));
+        assert_eq!(
+            prefs.matching_profile("org.chat", "Project"),
+            Err(AmbiguousProfile)
+        );
+        assert_eq!(prefs.matching_profile("org.chat", "General"), Ok(Some(1)));
     }
 
     #[test]

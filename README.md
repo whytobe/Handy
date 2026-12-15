@@ -96,7 +96,11 @@ Click the chat input and keep the conversation focused while generating a reply.
 
 **Identity and context** — enter your names and handles separated by commas under Writing preferences. You can also describe your role and background. A mention identifies an addressee, while sender labels help identify the author. Quotes and forwarded text are treated as context. If the recipient is uncertain, even immediate insertion opens the review panel.
 
-**Context profiles** can override names, role, background and writing instructions, and add private notes about contacts. Empty fields inherit global values. Choose an app and optionally a phrase in the window title for automatic matching. A title-specific match takes priority over an app-wide match. Ties use global settings. Leave the app empty for manual selection. Matching uses the local app identifier and window title. Only the effective preferences go into the prompt. Check the active profile before including sensitive information, especially if multiple accounts share one app.
+**Context profiles** can override names, role, background and writing instructions, and add private notes about contacts. Empty fields inherit global values. In **Active chat name contains**, enter one phrase per line to match across apps. Handy looks for a unique conversation heading in the accessibility tree or the top of the active pane in OCR. Some layouts expose no usable heading.
+
+Manual selection takes priority, followed by a remembered chat, chat name, app plus window title, then app alone. Ties use global preferences. Participant names and keywords only suggest a profile in review. Accepting a suggestion regenerates the drafts with that profile. Inspect the capture to see the detected heading, source and matching rule. Profile selection runs locally. Only the effective writing preferences enter the model prompt.
+
+**Remember this chat** stores the app identifier and visible heading in local settings. Forget it in the reply panel or profile editor. Chats with the same heading in the same app share this rule, even across accounts. Check the active profile before including sensitive information.
 
 In review, change **Context**, **Reply as** or **Reply to** to regenerate. Choose a participant, enter a name or address the group. Hold the shortcut and say "Reply to Dara instead" to change the target by voice. This changes the wording of the draft within the original chat. It never switches chat rooms or sends a message. Inspect shows the local speaker hints and the resolved recipient.
 

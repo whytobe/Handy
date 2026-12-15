@@ -48,6 +48,29 @@ function Inspector({ state }: { state: ReplyState }) {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState<boolean | null>(null);
   const { image, drafts: _drafts, profile_names: _profiles, ...report } = state;
+  const sources: Record<string, string> = {
+    manual: t("settings.replyPreferences.manual"),
+    remembered: t("settings.replyPreferences.remembered_chats"),
+    header: t("replyPanel.chat"),
+    title: t("replyPanel.title"),
+    app: t("replyPanel.app"),
+    participants: t("settings.replyPreferences.participants"),
+    keywords: t("settings.replyPreferences.keywords"),
+    ambiguous: t("replyPanel.ambiguous"),
+    global: t("replyPanel.global"),
+  };
+  const source = state.detection_source;
+  const confidence = ["header", "title", "app", "remembered"].includes(source)
+    ? t("replyPanel.high")
+    : state.suggested_profile !== null
+      ? t("replyPanel.low")
+      : "";
+  const reason = [sources[source], state.matched_rule, confidence]
+    .filter(Boolean)
+    .join(" · ");
+  const chat = [state.chat_header, state.header_source.toUpperCase()]
+    .filter(Boolean)
+    .join(" · ");
   const sections = [
     [t("replyPanel.attribution"), state.attribution],
     [t("replyPanel.sent"), state.sent],
@@ -66,6 +89,9 @@ function Inspector({ state }: { state: ReplyState }) {
     <div className="space-y-3">
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-small text-ink-2">
         {[
+          [t("replyPanel.app"), state.app || "—"],
+          [t("replyPanel.chat"), chat || "—"],
+          [t("replyPanel.reason"), reason || "—"],
           [
             t("settings.windowContext.mode.title"),
             t(`settings.windowContext.mode.options.${state.mode}`),

@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Tap to suggest",
+      "guided_mode": "Hold to guide",
+      "instant": "Insert immediately",
+      "preview": "Preview one draft",
+      "choices": "Choose from three",
+      "style": "Writing preferences",
+      "tone": "Tone",
+      "length": "Length",
+      "language": "Reply language",
+      "emoji": "Emoji",
+      "greeting": "Greeting",
+      "avoid_commitments": "Only make commitments when I ask",
+      "privacy": "Your AI provider receives these preferences with each reply.",
+      "identity": "My names and usernames",
+      "instructions": "Personal writing instructions",
+      "auto": "Automatic",
+      "casual": "Casual",
+      "friendly": "Friendly",
+      "professional": "Professional",
+      "natural": "Natural",
+      "very_short": "Very short",
+      "short": "Short",
+      "normal": "Normal",
+      "detailed": "Detailed",
+      "thai": "Thai",
+      "english": "English",
+      "never": "Never",
+      "occasionally": "Occasionally",
+      "always": "Always"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "replyPanel": {
+    "sent": "Text sent to AI",
+    "voice": "Voice transcript",
+    "selected": "Selected text",
+    "prompt": "System prompt",
+    "response": "Model response",
+    "time": "Response time",
+    "tokens": "Tokens",
+    "filtered": "Sidebar filtered",
+    "copy": "Copy report with chat text",
+    "drafts": "Drafts",
+    "inspect": "Inspect",
+    "truncated": "Some window text was cut off.",
+    "edit": "Edit draft",
+    "refine": "Hold the Smart Reply shortcut to refine this draft by voice.",
+    "confirm": "Send a new screenshot of the entire chat window, including sidebars, to your AI provider?",
+    "vision": "Retry with Vision",
+    "regenerate": "Regenerate",
+    "insert": "Insert"
   }
 }

@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Premi per un suggerimento",
+      "guided_mode": "Tieni premuto per guidare",
+      "instant": "Inserisci subito",
+      "preview": "Anteprima della bozza",
+      "choices": "Scegli fra tre",
+      "style": "Preferenze di scrittura",
+      "tone": "Tono",
+      "length": "Lunghezza",
+      "language": "Lingua di risposta",
+      "emoji": "Emoji",
+      "greeting": "Saluto",
+      "avoid_commitments": "Prendi impegni solo su mia richiesta",
+      "privacy": "Il fornitore IA riceve queste preferenze a ogni risposta.",
+      "identity": "I miei nomi e nomi utente",
+      "instructions": "Istruzioni di scrittura personali",
+      "auto": "Automatico",
+      "casual": "Informale",
+      "friendly": "Cordiale",
+      "professional": "Professionale",
+      "natural": "Naturale",
+      "very_short": "Molto breve",
+      "short": "Breve",
+      "normal": "Normale",
+      "detailed": "Dettagliato",
+      "thai": "Thailandese",
+      "english": "Inglese",
+      "never": "Mai",
+      "occasionally": "A volte",
+      "always": "Sempre"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Come risolvere",
     "recorderBlocked": "Non è possibile registrare scorciatoie in questo momento: Secure Input di macOS sta bloccando gli eventi dei tasti. Risolvi prima l'avviso di Secure Input.",
     "dismiss": "Ignora"
+  },
+  "replyPanel": {
+    "sent": "Testo inviato all’IA",
+    "voice": "Trascrizione vocale",
+    "selected": "Testo selezionato",
+    "prompt": "Istruzioni di sistema",
+    "response": "Risposta del modello",
+    "time": "Tempo di risposta",
+    "tokens": "Token",
+    "filtered": "Barra laterale filtrata",
+    "copy": "Copia report con il testo della chat",
+    "drafts": "Bozze",
+    "inspect": "Ispeziona",
+    "truncated": "Una parte del testo della finestra è stata tagliata.",
+    "edit": "Modifica bozza",
+    "refine": "Tieni premuta la scorciatoia di risposta per modificare la bozza a voce.",
+    "confirm": "Inviare al fornitore IA una nuova schermata dell’intera finestra, incluse le barre laterali?",
+    "vision": "Riprova con Vision",
+    "regenerate": "Rigenera",
+    "insert": "Inserisci"
   }
 }

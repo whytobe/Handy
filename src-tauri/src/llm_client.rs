@@ -237,6 +237,7 @@ struct ChatCompletionRequest {
 
 #[derive(Debug, Deserialize)]
 struct ChatCompletionResponse {
+    usage: Option<Value>,
     choices: Vec<ChatChoice>,
 }
 
@@ -266,6 +267,7 @@ struct AnthropicMessagesRequest {
 
 #[derive(Debug, Deserialize)]
 struct AnthropicMessagesResponse {
+    usage: Option<Value>,
     content: Vec<AnthropicContentBlock>,
     stop_reason: Option<String>,
 }
@@ -541,10 +543,6 @@ pub async fn send_chat_completion_with_media(
     disable_reasoning: bool,
     image: Option<&ImageAttachment>,
 ) -> Result<Option<String>, LlmRequestError> {
-    if provider.api_format == PostProcessApiFormat::Anthropic {
-        return send_anthropic_message(provider, api_key, model, prompt, None, image).await;
-    }
-
     send_chat_completion_with_schema_and_media(
         provider,
         api_key,
@@ -579,6 +577,41 @@ pub async fn send_chat_completion_with_schema_and_media(
     disable_reasoning: bool,
     image: Option<&ImageAttachment>,
 ) -> Result<Option<String>, LlmRequestError> {
+    completion_with_usage(
+        provider,
+        api_key,
+        model,
+        user_content,
+        system_prompt,
+        json_schema,
+        disable_reasoning,
+        image,
+    )
+    .await
+    .map(|(text, _)| text)
+}
+
+fn token_count(usage: Option<&Value>) -> Option<u64> {
+    let usage = usage?;
+    usage["total_tokens"].as_u64().or_else(|| {
+        usage["input_tokens"]
+            .as_u64()?
+            .checked_add(usage["output_tokens"].as_u64()?)
+    })
+}
+
+/// Return the provider-reported token count when available, without estimating it.
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn completion_with_usage(
+    provider: &PostProcessProvider,
+    api_key: String,
+    model: &str,
+    user_content: String,
+    system_prompt: Option<String>,
+    json_schema: Option<Value>,
+    disable_reasoning: bool,
+    image: Option<&ImageAttachment>,
+) -> Result<(Option<String>, Option<u64>), LlmRequestError> {
     if provider.api_format == PostProcessApiFormat::Anthropic {
         return send_anthropic_message(
             provider,
@@ -706,7 +739,7 @@ pub async fn send_chat_completion_with_schema_and_media(
     })?;
 
     let Some(choice) = completion.choices.into_iter().next() else {
-        return Ok(None);
+        return Ok((None, token_count(completion.usage.as_ref())));
     };
 
     // A response cut off at the provider's output limit is incomplete; pasting
@@ -718,7 +751,10 @@ pub async fn send_chat_completion_with_schema_and_media(
         ));
     }
 
-    Ok(choice.message.content)
+    Ok((
+        choice.message.content,
+        token_count(completion.usage.as_ref()),
+    ))
 }
 
 /// Send a single-prompt request to an Anthropic Messages API (`/messages`).
@@ -733,7 +769,7 @@ async fn send_anthropic_message(
     prompt: String,
     system_prompt: Option<String>,
     image: Option<&ImageAttachment>,
-) -> Result<Option<String>, LlmRequestError> {
+) -> Result<(Option<String>, Option<u64>), LlmRequestError> {
     let url = format!("{}/messages", provider.base_url.trim_end_matches('/'));
 
     debug!(
@@ -788,7 +824,8 @@ async fn send_anthropic_message(
         )));
     }
 
-    Ok(message.into_text())
+    let tokens = token_count(message.usage.as_ref());
+    Ok((message.into_text(), tokens))
 }
 
 /// Fetch available models from an OpenAI-compatible API

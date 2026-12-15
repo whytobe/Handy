@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Koppintás javaslatért",
+      "guided_mode": "Nyomva tartás utasításhoz",
+      "instant": "Azonnali beillesztés",
+      "preview": "Egy vázlat előnézete",
+      "choices": "Választás háromból",
+      "style": "Írási beállítások",
+      "tone": "Hangnem",
+      "length": "Hossz",
+      "language": "Válasz nyelve",
+      "emoji": "Emodzsik",
+      "greeting": "Üdvözlés",
+      "avoid_commitments": "Csak kérésemre tegyen ígéretet",
+      "privacy": "Az MI-szolgáltató minden válasznál megkapja ezeket a beállításokat.",
+      "identity": "Neveim és felhasználóneveim",
+      "instructions": "Személyes írási utasítások",
+      "auto": "Automatikus",
+      "casual": "Közvetlen",
+      "friendly": "Barátságos",
+      "professional": "Szakmai",
+      "natural": "Természetes",
+      "very_short": "Nagyon rövid",
+      "short": "Rövid",
+      "normal": "Normál",
+      "detailed": "Részletes",
+      "thai": "Thai",
+      "english": "Angol",
+      "never": "Soha",
+      "occasionally": "Néha",
+      "always": "Mindig"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Megoldás",
     "recorderBlocked": "Most nem lehet billentyűparancsot rögzíteni: a macOS Biztonságos bevitele blokkolja a billentyűeseményeket. Előbb szüntesd meg a Biztonságos bevitel okozta problémát.",
     "dismiss": "Elrejtés"
+  },
+  "replyPanel": {
+    "sent": "MI-nek küldött szöveg",
+    "voice": "Beszédátirat",
+    "selected": "Kijelölt szöveg",
+    "prompt": "Rendszerutasítás",
+    "response": "Modell válasza",
+    "time": "Válaszidő",
+    "tokens": "Tokenek",
+    "filtered": "Oldalsáv kiszűrve",
+    "copy": "Jelentés másolása a csevegéssel",
+    "drafts": "Piszkozatok",
+    "inspect": "Vizsgálat",
+    "truncated": "Az ablak szövegének egy része lemaradt.",
+    "edit": "Piszkozat szerkesztése",
+    "refine": "Tartsa nyomva a válasz gyorsbillentyűjét a hangalapú javításhoz.",
+    "confirm": "Elküldi a teljes csevegőablak új képét az oldalsávokkal együtt az MI-szolgáltatónak?",
+    "vision": "Újra a Visionnel",
+    "regenerate": "Újragenerálás",
+    "insert": "Beszúrás"
   }
 }

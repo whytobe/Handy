@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Stisknout pro návrh",
+      "guided_mode": "Podržet pro pokyny",
+      "instant": "Vložit ihned",
+      "preview": "Zobrazit jeden návrh",
+      "choices": "Vybrat ze tří",
+      "style": "Styl psaní",
+      "tone": "Tón",
+      "length": "Délka",
+      "language": "Jazyk odpovědi",
+      "emoji": "Emoji",
+      "greeting": "Pozdrav",
+      "avoid_commitments": "Slibovat pouze na mou žádost",
+      "privacy": "Poskytovatel AI obdrží tyto předvolby při každé odpovědi.",
+      "identity": "Moje jména a přezdívky",
+      "instructions": "Osobní pokyny pro psaní",
+      "auto": "Automaticky",
+      "casual": "Neformální",
+      "friendly": "Přátelský",
+      "professional": "Profesionální",
+      "natural": "Přirozený",
+      "very_short": "Velmi krátká",
+      "short": "Krátká",
+      "normal": "Běžná",
+      "detailed": "Podrobná",
+      "thai": "Thajština",
+      "english": "Angličtina",
+      "never": "Nikdy",
+      "occasionally": "Občas",
+      "always": "Vždy"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Jak to vyřešit",
     "recorderBlocked": "Zkratky teď nelze nahrát — Secure Input v macOS blokuje události kláves. Nejprve vyřešte upozornění na Secure Input.",
     "dismiss": "Zavřít"
+  },
+  "replyPanel": {
+    "sent": "Text odeslaný AI",
+    "voice": "Přepis hlasu",
+    "selected": "Vybraný text",
+    "prompt": "Systémový pokyn",
+    "response": "Odpověď modelu",
+    "time": "Doba odezvy",
+    "tokens": "Tokeny",
+    "filtered": "Postranní panel odfiltrován",
+    "copy": "Kopírovat zprávu včetně chatu",
+    "drafts": "Koncepty",
+    "inspect": "Zkontrolovat",
+    "truncated": "Část textu okna byla oříznuta.",
+    "edit": "Upravit koncept",
+    "refine": "Podržte zkratku odpovědi pro hlasovou úpravu konceptu.",
+    "confirm": "Odeslat poskytovateli AI nový snímek celého okna chatu včetně postranních panelů?",
+    "vision": "Opakovat s Vision",
+    "regenerate": "Vytvořit znovu",
+    "insert": "Vložit"
   }
 }

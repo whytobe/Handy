@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Tippen für Vorschlag",
+      "guided_mode": "Halten für Anweisungen",
+      "instant": "Sofort einfügen",
+      "preview": "Einen Entwurf anzeigen",
+      "choices": "Aus drei auswählen",
+      "style": "Schreibstil",
+      "tone": "Ton",
+      "length": "Länge",
+      "language": "Antwortsprache",
+      "emoji": "Emojis",
+      "greeting": "Begrüßung",
+      "avoid_commitments": "Zusagen nur auf meine Anweisung",
+      "privacy": "Dein KI-Anbieter erhält diese Einstellungen bei jeder Antwort.",
+      "identity": "Meine Namen und Benutzernamen",
+      "instructions": "Persönliche Schreibhinweise",
+      "auto": "Automatisch",
+      "casual": "Locker",
+      "friendly": "Freundlich",
+      "professional": "Professionell",
+      "natural": "Natürlich",
+      "very_short": "Sehr kurz",
+      "short": "Kurz",
+      "normal": "Normal",
+      "detailed": "Ausführlich",
+      "thai": "Thailändisch",
+      "english": "Englisch",
+      "never": "Nie",
+      "occasionally": "Gelegentlich",
+      "always": "Immer"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "So behebst du das",
     "recorderBlocked": "Tastenkürzel können gerade nicht aufgezeichnet werden — macOS Secure Input blockiert Tastenereignisse. Behebe zuerst die Secure-Input-Warnung.",
     "dismiss": "Ausblenden"
+  },
+  "replyPanel": {
+    "sent": "An KI gesendeter Text",
+    "voice": "Sprachtranskript",
+    "selected": "Auswahl",
+    "prompt": "Systemanweisung",
+    "response": "Modellantwort",
+    "time": "Antwortzeit",
+    "tokens": "Token",
+    "filtered": "Seitenleiste gefiltert",
+    "copy": "Bericht mit Chattext kopieren",
+    "drafts": "Entwürfe",
+    "inspect": "Prüfen",
+    "truncated": "Ein Teil des Fenstertexts wurde abgeschnitten.",
+    "edit": "Entwurf bearbeiten",
+    "refine": "Zum Anpassen per Sprache das Antwortkürzel gedrückt halten.",
+    "confirm": "Neues Bild des gesamten Chatfensters samt Seitenleisten an den KI-Anbieter senden?",
+    "vision": "Mit Vision wiederholen",
+    "regenerate": "Neu erstellen",
+    "insert": "Einfügen"
   }
 }

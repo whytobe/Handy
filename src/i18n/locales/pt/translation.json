@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Toque para sugerir",
+      "guided_mode": "Segure para orientar",
+      "instant": "Inserir imediatamente",
+      "preview": "Ver um rascunho",
+      "choices": "Escolher entre três",
+      "style": "Preferências de escrita",
+      "tone": "Tom",
+      "length": "Extensão",
+      "language": "Idioma da resposta",
+      "emoji": "Emojis",
+      "greeting": "Saudação",
+      "avoid_commitments": "Assumir compromissos só quando eu pedir",
+      "privacy": "O provedor de IA recebe estas preferências a cada resposta.",
+      "identity": "Meus nomes e usuários",
+      "instructions": "Instruções pessoais de escrita",
+      "auto": "Automático",
+      "casual": "Informal",
+      "friendly": "Amigável",
+      "professional": "Profissional",
+      "natural": "Natural",
+      "very_short": "Muito curto",
+      "short": "Curto",
+      "normal": "Normal",
+      "detailed": "Detalhado",
+      "thai": "Tailandês",
+      "english": "Inglês",
+      "never": "Nunca",
+      "occasionally": "Às vezes",
+      "always": "Sempre"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Como resolver isso",
     "recorderBlocked": "Não é possível gravar atalhos agora — o Secure Input do macOS está bloqueando os eventos de tecla. Resolva primeiro o aviso do Secure Input.",
     "dismiss": "Dispensar"
+  },
+  "replyPanel": {
+    "sent": "Texto enviado à IA",
+    "voice": "Transcrição de voz",
+    "selected": "Texto selecionado",
+    "prompt": "Instruções do sistema",
+    "response": "Resposta do modelo",
+    "time": "Tempo de resposta",
+    "tokens": "Tokens",
+    "filtered": "Barra lateral filtrada",
+    "copy": "Copiar relatório com a conversa",
+    "drafts": "Rascunhos",
+    "inspect": "Inspecionar",
+    "truncated": "Parte do texto da janela foi cortada.",
+    "edit": "Editar rascunho",
+    "refine": "Mantenha o atalho de resposta pressionado para ajustar o rascunho por voz.",
+    "confirm": "Enviar uma nova captura da janela inteira, incluindo as barras laterais, ao provedor de IA?",
+    "vision": "Tentar com Vision",
+    "regenerate": "Gerar novamente",
+    "insert": "Inserir"
   }
 }

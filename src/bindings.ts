@@ -355,6 +355,25 @@ async changeTransformEnabledSetting(enabled: boolean) : Promise<Result<null, str
     else return { status: "error", error: e  as any };
 }
 },
+async changeSmartReplySetting(preferences: SmartReplySettings) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_smart_reply_setting", { preferences }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async replyState() : Promise<ReplyState | null> {
+    return await TAURI_INVOKE("reply_state");
+},
+async replyAction(id: number, action: string, text: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reply_action", { id, action, text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeTransformModeSetting(mode: TransformMode) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_transform_mode_setting", { mode }) };
@@ -1323,7 +1342,7 @@ selected_channel?: number | null; clamshell_microphone?: string | null; selected
  * Every language the person dictates in (codes, e.g. ["en", "zh"]),
  * picked during onboarding. Empty until then.
  */
-spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; transform_enabled?: boolean; transform_mode?: TransformMode; transform_prompts?: LLMPrompt[]; transform_prompt_selection_behaviors?: Partial<{ [key in string]: TransformSelectionBehavior }>; transform_selected_prompt_id?: string | null; transform_default_dictation_prompt_id?: string | null; transform_app_rules?: TransformAppRule[]; transform_clipboard_fallback?: boolean; window_context_mode?: WindowContextMode; window_context_for_post_process?: boolean; window_context_for_transform?: boolean; window_context_excluded_apps?: string[]; window_glow_mode?: WindowGlowMode; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean; 
+spoken_languages?: string[]; overlay_position?: OverlayPosition; debug_mode?: boolean; log_level?: LogLevel; custom_words?: string[]; model_unload_timeout?: ModelUnloadTimeout; word_correction_threshold?: number; history_limit?: number; recording_retention_period?: RecordingRetentionPeriod; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; post_process_enabled?: boolean; post_process_provider_id?: string; post_process_providers?: PostProcessProvider[]; post_process_api_keys?: SecretMap; post_process_models?: Partial<{ [key in string]: string }>; post_process_prompts?: LLMPrompt[]; post_process_selected_prompt_id?: string | null; transform_enabled?: boolean; transform_mode?: TransformMode; transform_prompts?: LLMPrompt[]; transform_prompt_selection_behaviors?: Partial<{ [key in string]: TransformSelectionBehavior }>; transform_selected_prompt_id?: string | null; transform_default_dictation_prompt_id?: string | null; transform_app_rules?: TransformAppRule[]; transform_clipboard_fallback?: boolean; smart_reply?: SmartReplySettings; window_context_mode?: WindowContextMode; window_context_for_post_process?: boolean; window_context_for_transform?: boolean; window_context_excluded_apps?: string[]; window_glow_mode?: WindowGlowMode; mute_while_recording?: boolean; append_trailing_space?: boolean; app_language?: string; theme?: Theme; experimental_enabled?: boolean; lazy_stream_close?: boolean;
 /**
  * Experimental, macOS only: move a Bluetooth headset (AirPods) to this
  * Mac while recording, so its microphone does not return silence while
@@ -1618,6 +1637,16 @@ export type RecordingPhase =
 "cancelled"
 export type RecordingRetentionPeriod = "never" | "preserve_limit" | "days_3" | "weeks_2" | "months_3"
 export type RecordingStateEvent = { phase: RecordingPhase }
+export type ReplyEmoji = "auto" | "never" | "occasionally"
+export type ReplyGreeting = "auto" | "always" | "never"
+export type ReplyLanguage = "auto" | "thai" | "english"
+export type ReplyLength = "very_short" | "short" | "normal" | "detailed"
+/**
+ * How a completed Smart Reply draft is presented.
+ */
+export type ReplyMode = "instant" | "preview" | "choices"
+export type ReplyState = { id: number; drafts: string[]; busy: boolean; error: boolean; app: string; mode: WindowContextMode; model: string; provider: string; ax: string; ocr: string; selected: string; sent: string; transcript: string; prompt: string; response: string; elapsed_ms: number; truncated: boolean; sidebar_filtered: boolean; screenshot: boolean; can_retry_vision: boolean; image: string | null; tokens: number | null }
+export type ReplyTone = "auto" | "casual" | "friendly" | "professional"
 /**
  * A retired ONNX model found on disk.
  */
@@ -1689,6 +1718,10 @@ export type SidecarSettings = { paxa_poopeyasr: SidecarEndpointConfig; paxa_poop
  * Optional Hugging Face read token (used for gated repos like `paxalabs/paxa-poopeyasr-50m`).
  */
 hf_token: string }
+/**
+ * Shared writing preferences and per-gesture presentation. No captured conversation is stored.
+ */
+export type SmartReplySettings = { suggest_mode: ReplyMode; guided_mode: ReplyMode; identity: string; instructions: string; tone: ReplyTone; length: ReplyLength; language: ReplyLanguage; emoji: ReplyEmoji; greeting: ReplyGreeting; avoid_commitments: boolean }
 export type SoundTheme = "marimba" | "pop" | "custom"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.

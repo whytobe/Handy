@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Naciśnij, aby uzyskać sugestię",
+      "guided_mode": "Przytrzymaj, aby podać wskazówki",
+      "instant": "Wstaw od razu",
+      "preview": "Podgląd jednej wersji",
+      "choices": "Wybierz z trzech",
+      "style": "Preferencje pisania",
+      "tone": "Ton",
+      "length": "Długość",
+      "language": "Język odpowiedzi",
+      "emoji": "Emoji",
+      "greeting": "Powitanie",
+      "avoid_commitments": "Składaj obietnice tylko na moją prośbę",
+      "privacy": "Dostawca AI otrzymuje te ustawienia przy każdej odpowiedzi.",
+      "identity": "Moje imiona i nazwy użytkownika",
+      "instructions": "Osobiste wskazówki dotyczące pisania",
+      "auto": "Automatycznie",
+      "casual": "Swobodny",
+      "friendly": "Przyjazny",
+      "professional": "Profesjonalny",
+      "natural": "Naturalny",
+      "very_short": "Bardzo krótko",
+      "short": "Krótko",
+      "normal": "Normalnie",
+      "detailed": "Szczegółowo",
+      "thai": "Tajski",
+      "english": "Angielski",
+      "never": "Nigdy",
+      "occasionally": "Czasami",
+      "always": "Zawsze"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Jak to naprawić",
     "recorderBlocked": "Nie można teraz nagrać skrótu — Secure Input w macOS blokuje zdarzenia klawiszy. Najpierw rozwiąż ostrzeżenie o Secure Input.",
     "dismiss": "Odrzuć"
+  },
+  "replyPanel": {
+    "sent": "Tekst wysłany do AI",
+    "voice": "Transkrypcja",
+    "selected": "Zaznaczony tekst",
+    "prompt": "Instrukcja systemowa",
+    "response": "Odpowiedź modelu",
+    "time": "Czas odpowiedzi",
+    "tokens": "Tokeny",
+    "filtered": "Pominięto panel boczny",
+    "copy": "Kopiuj raport z treścią czatu",
+    "drafts": "Szkice",
+    "inspect": "Sprawdź",
+    "truncated": "Część tekstu okna została obcięta.",
+    "edit": "Edytuj szkic",
+    "refine": "Przytrzymaj skrót odpowiedzi, aby poprawić szkic głosem.",
+    "confirm": "Wysłać dostawcy AI nowy zrzut całego okna czatu wraz z panelami bocznymi?",
+    "vision": "Ponów z Vision",
+    "regenerate": "Generuj ponownie",
+    "insert": "Wstaw"
   }
 }

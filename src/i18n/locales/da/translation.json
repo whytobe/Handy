@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Tryk for forslag",
+      "guided_mode": "Hold nede for vejledning",
+      "instant": "Indsæt straks",
+      "preview": "Vis ét udkast",
+      "choices": "Vælg mellem tre",
+      "style": "Skriveindstillinger",
+      "tone": "Tone",
+      "length": "Længde",
+      "language": "Svarsprog",
+      "emoji": "Emojier",
+      "greeting": "Hilsen",
+      "avoid_commitments": "Giv kun løfter på min anmodning",
+      "privacy": "Din AI-udbyder modtager disse indstillinger ved hvert svar.",
+      "identity": "Mine navne og brugernavne",
+      "instructions": "Personlige skriveinstruktioner",
+      "auto": "Automatisk",
+      "casual": "Afslappet",
+      "friendly": "Venlig",
+      "professional": "Professionel",
+      "natural": "Naturlig",
+      "very_short": "Meget kort",
+      "short": "Kort",
+      "normal": "Normal",
+      "detailed": "Detaljeret",
+      "thai": "Thai",
+      "english": "Engelsk",
+      "never": "Aldrig",
+      "occasionally": "Nogle gange",
+      "always": "Altid"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Sådan løser du det",
     "recorderBlocked": "Genveje kan ikke optages lige nu — macOS Secure Input blokerer tastehændelser. Løs advarslen om Secure Input først.",
     "dismiss": "Afvis"
+  },
+  "replyPanel": {
+    "sent": "Tekst sendt til AI",
+    "voice": "Transskription",
+    "selected": "Markeret tekst",
+    "prompt": "Systeminstruktion",
+    "response": "Modellens svar",
+    "time": "Svartid",
+    "tokens": "Tokens",
+    "filtered": "Sidepanel filtreret",
+    "copy": "Kopiér rapport med chattekst",
+    "drafts": "Kladder",
+    "inspect": "Undersøg",
+    "truncated": "En del af vinduets tekst blev afkortet.",
+    "edit": "Rediger kladde",
+    "refine": "Hold svargenvejen nede for at redigere kladden med stemmen.",
+    "confirm": "Send et nyt billede af hele chatvinduet inklusive sidepaneler til AI-udbyderen?",
+    "vision": "Prøv med Vision",
+    "regenerate": "Gendan svar",
+    "insert": "Indsæt"
   }
 }

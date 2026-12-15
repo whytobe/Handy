@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "タップで返信を提案",
+      "guided_mode": "長押しで音声指示",
+      "instant": "すぐに挿入",
+      "preview": "下書きを1件表示",
+      "choices": "3案から選択",
+      "style": "文章のスタイル",
+      "tone": "口調",
+      "length": "長さ",
+      "language": "返信言語",
+      "emoji": "絵文字",
+      "greeting": "挨拶",
+      "avoid_commitments": "指示した場合のみ約束する",
+      "privacy": "返信のたびにこれらの設定がAIプロバイダーに送信されます。",
+      "identity": "自分の名前とユーザー名",
+      "instructions": "文章に関する個別の指示",
+      "auto": "自動",
+      "casual": "カジュアル",
+      "friendly": "親しみやすい",
+      "professional": "ビジネス向け",
+      "natural": "自然",
+      "very_short": "非常に短い",
+      "short": "短い",
+      "normal": "標準",
+      "detailed": "詳しい",
+      "thai": "タイ語",
+      "english": "英語",
+      "never": "使わない",
+      "occasionally": "時々",
+      "always": "常に"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "解決方法",
     "recorderBlocked": "現在ショートカットを記録できません。macOS の Secure Input がキーイベントをブロックしています。先に Secure Input の警告を解消してください。",
     "dismiss": "閉じる"
+  },
+  "replyPanel": {
+    "sent": "AI に送ったテキスト",
+    "voice": "音声の文字起こし",
+    "selected": "選択したテキスト",
+    "prompt": "システムプロンプト",
+    "response": "モデルの応答",
+    "time": "応答時間",
+    "tokens": "トークン",
+    "filtered": "サイドバーを除外済み",
+    "copy": "チャットを含むレポートをコピー",
+    "drafts": "下書き",
+    "inspect": "詳細",
+    "truncated": "ウィンドウ内の一部のテキストが省略されました。",
+    "edit": "下書きを編集",
+    "refine": "返信ショートカットを長押しして音声で下書きを修正します。",
+    "confirm": "サイドバーを含むチャット画面全体の新しいスクリーンショットを AI プロバイダーに送信しますか？",
+    "vision": "Vision で再試行",
+    "regenerate": "再生成",
+    "insert": "挿入"
   }
 }

@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Öneri için dokun",
+      "guided_mode": "Yönlendirmek için basılı tut",
+      "instant": "Hemen ekle",
+      "preview": "Bir taslağı önizle",
+      "choices": "Üç seçenekten birini seç",
+      "style": "Yazım tercihleri",
+      "tone": "Üslup",
+      "length": "Uzunluk",
+      "language": "Yanıt dili",
+      "emoji": "Emoji",
+      "greeting": "Selamlama",
+      "avoid_commitments": "Yalnızca istediğimde söz ver",
+      "privacy": "Yapay zekâ sağlayıcınız her yanıtta bu tercihleri alır.",
+      "identity": "Adlarım ve kullanıcı adlarım",
+      "instructions": "Kişisel yazım talimatları",
+      "auto": "Otomatik",
+      "casual": "Gündelik",
+      "friendly": "Samimi",
+      "professional": "Profesyonel",
+      "natural": "Doğal",
+      "very_short": "Çok kısa",
+      "short": "Kısa",
+      "normal": "Normal",
+      "detailed": "Ayrıntılı",
+      "thai": "Tayca",
+      "english": "İngilizce",
+      "never": "Asla",
+      "occasionally": "Bazen",
+      "always": "Her zaman"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Bu nasıl düzeltilir",
     "recorderBlocked": "Şu anda kısayol kaydedilemiyor — macOS Secure Input tuş olaylarını engelliyor. Önce Secure Input uyarısını giderin.",
     "dismiss": "Kapat"
+  },
+  "replyPanel": {
+    "sent": "AI'ya gönderilen metin",
+    "voice": "Ses dökümü",
+    "selected": "Seçili metin",
+    "prompt": "Sistem istemi",
+    "response": "Model yanıtı",
+    "time": "Yanıt süresi",
+    "tokens": "Belirteçler",
+    "filtered": "Kenar çubuğu filtrelendi",
+    "copy": "Sohbet metniyle raporu kopyala",
+    "drafts": "Taslaklar",
+    "inspect": "İncele",
+    "truncated": "Pencere metninin bir kısmı kesildi.",
+    "edit": "Taslağı düzenle",
+    "refine": "Sesle düzenlemek için yanıt kısayolunu basılı tutun.",
+    "confirm": "Kenar çubukları dahil tüm sohbet penceresinin yeni ekran görüntüsü AI sağlayıcısına gönderilsin mi?",
+    "vision": "Vision ile yeniden dene",
+    "regenerate": "Yeniden oluştur",
+    "insert": "Ekle"
   }
 }

@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Pulsar para sugerir",
+      "guided_mode": "Mantener para indicar",
+      "instant": "Insertar de inmediato",
+      "preview": "Ver un borrador",
+      "choices": "Elegir entre tres",
+      "style": "Preferencias de redacción",
+      "tone": "Tono",
+      "length": "Extensión",
+      "language": "Idioma de respuesta",
+      "emoji": "Emojis",
+      "greeting": "Saludo",
+      "avoid_commitments": "Asumir compromisos solo si lo pido",
+      "privacy": "Tu proveedor de IA recibe estas preferencias con cada respuesta.",
+      "identity": "Mis nombres y usuarios",
+      "instructions": "Instrucciones personales de redacción",
+      "auto": "Automático",
+      "casual": "Informal",
+      "friendly": "Amable",
+      "professional": "Profesional",
+      "natural": "Natural",
+      "very_short": "Muy breve",
+      "short": "Breve",
+      "normal": "Normal",
+      "detailed": "Detallado",
+      "thai": "Tailandés",
+      "english": "Inglés",
+      "never": "Nunca",
+      "occasionally": "A veces",
+      "always": "Siempre"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Cómo solucionarlo",
     "recorderBlocked": "Ahora mismo no se pueden grabar atajos: Secure Input de macOS está bloqueando los eventos de teclado. Resuelve primero el aviso de Secure Input.",
     "dismiss": "Descartar"
+  },
+  "replyPanel": {
+    "sent": "Texto enviado a la IA",
+    "voice": "Transcripción de voz",
+    "selected": "Texto seleccionado",
+    "prompt": "Instrucciones del sistema",
+    "response": "Respuesta del modelo",
+    "time": "Tiempo de respuesta",
+    "tokens": "Tokens",
+    "filtered": "Barra lateral filtrada",
+    "copy": "Copiar informe con el chat",
+    "drafts": "Borradores",
+    "inspect": "Inspeccionar",
+    "truncated": "Se recortó parte del texto de la ventana.",
+    "edit": "Editar borrador",
+    "refine": "Mantén pulsado el atajo de respuesta para ajustar el borrador con la voz.",
+    "confirm": "¿Enviar una nueva captura de toda la ventana, incluidas las barras laterales, al proveedor de IA?",
+    "vision": "Reintentar con Vision",
+    "regenerate": "Regenerar",
+    "insert": "Insertar"
   }
 }

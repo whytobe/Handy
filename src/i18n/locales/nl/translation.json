@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Tik voor een suggestie",
+      "guided_mode": "Houd vast voor instructies",
+      "instant": "Direct invoegen",
+      "preview": "Eén concept bekijken",
+      "choices": "Kiezen uit drie",
+      "style": "Schrijfvoorkeuren",
+      "tone": "Toon",
+      "length": "Lengte",
+      "language": "Antwoordtaal",
+      "emoji": "Emoji",
+      "greeting": "Begroeting",
+      "avoid_commitments": "Doe alleen toezeggingen op mijn verzoek",
+      "privacy": "Je AI-provider krijgt deze voorkeuren bij elk antwoord.",
+      "identity": "Mijn namen en gebruikersnamen",
+      "instructions": "Persoonlijke schrijfinstructies",
+      "auto": "Automatisch",
+      "casual": "Informeel",
+      "friendly": "Vriendelijk",
+      "professional": "Professioneel",
+      "natural": "Natuurlijk",
+      "very_short": "Heel kort",
+      "short": "Kort",
+      "normal": "Normaal",
+      "detailed": "Uitgebreid",
+      "thai": "Thais",
+      "english": "Engels",
+      "never": "Nooit",
+      "occasionally": "Soms",
+      "always": "Altijd"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Hoe je dit oplost",
     "recorderBlocked": "Sneltoetsen kunnen nu niet worden opgenomen — Secure Input van macOS blokkeert toetsgebeurtenissen. Los eerst de Secure Input-waarschuwing op.",
     "dismiss": "Sluiten"
+  },
+  "replyPanel": {
+    "sent": "Tekst naar AI",
+    "voice": "Spraaktranscript",
+    "selected": "Geselecteerde tekst",
+    "prompt": "Systeemprompt",
+    "response": "Modelantwoord",
+    "time": "Reactietijd",
+    "tokens": "Tokens",
+    "filtered": "Zijbalk gefilterd",
+    "copy": "Rapport met chattekst kopiëren",
+    "drafts": "Concepten",
+    "inspect": "Inspecteren",
+    "truncated": "Een deel van de venstertekst is afgekapt.",
+    "edit": "Concept bewerken",
+    "refine": "Houd de antwoordsneltoets ingedrukt om dit concept met je stem aan te passen.",
+    "confirm": "Een nieuwe schermafbeelding van het hele chatvenster inclusief zijbalken naar de AI-provider sturen?",
+    "vision": "Opnieuw met Vision",
+    "regenerate": "Opnieuw maken",
+    "insert": "Invoegen"
   }
 }

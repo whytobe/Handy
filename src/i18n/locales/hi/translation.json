@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "सुझाव के लिए दबाएँ",
+      "guided_mode": "निर्देश देने के लिए दबाए रखें",
+      "instant": "तुरंत डालें",
+      "preview": "एक मसौदा देखें",
+      "choices": "तीन में से चुनें",
+      "style": "लेखन प्राथमिकताएँ",
+      "tone": "लहजा",
+      "length": "लंबाई",
+      "language": "जवाब की भाषा",
+      "emoji": "इमोजी",
+      "greeting": "अभिवादन",
+      "avoid_commitments": "केवल मेरे कहने पर वादा करें",
+      "privacy": "हर जवाब के साथ ये प्राथमिकताएँ आपके AI प्रदाता को भेजी जाती हैं।",
+      "identity": "मेरे नाम और उपयोगकर्ता नाम",
+      "instructions": "लेखन के निजी निर्देश",
+      "auto": "अपने आप",
+      "casual": "अनौपचारिक",
+      "friendly": "दोस्ताना",
+      "professional": "पेशेवर",
+      "natural": "स्वाभाविक",
+      "very_short": "बहुत छोटा",
+      "short": "छोटा",
+      "normal": "सामान्य",
+      "detailed": "विस्तृत",
+      "thai": "थाई",
+      "english": "अंग्रेज़ी",
+      "never": "कभी नहीं",
+      "occasionally": "कभी-कभी",
+      "always": "हमेशा"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "इसे कैसे ठीक करें",
     "recorderBlocked": "अभी शॉर्टकट रिकॉर्ड नहीं किए जा सकते — macOS Secure Input कुंजी इवेंट ब्लॉक कर रहा है. पहले Secure Input चेतावनी हल करें.",
     "dismiss": "खारिज करें"
+  },
+  "replyPanel": {
+    "sent": "AI को भेजा गया पाठ",
+    "voice": "आवाज़ का प्रतिलेख",
+    "selected": "चुना हुआ पाठ",
+    "prompt": "सिस्टम निर्देश",
+    "response": "मॉडल का जवाब",
+    "time": "जवाब का समय",
+    "tokens": "टोकन",
+    "filtered": "साइडबार छाँटा गया",
+    "copy": "चैट सहित रिपोर्ट कॉपी करें",
+    "drafts": "ड्राफ़्ट",
+    "inspect": "जाँचें",
+    "truncated": "विंडो का कुछ पाठ काटा गया।",
+    "edit": "ड्राफ़्ट संपादित करें",
+    "refine": "बोलकर बदलाव के लिए जवाब का शॉर्टकट दबाए रखें।",
+    "confirm": "साइडबार समेत पूरी चैट विंडो का नया स्क्रीनशॉट AI प्रदाता को भेजें?",
+    "vision": "Vision से दोबारा प्रयास करें",
+    "regenerate": "फिर से बनाएँ",
+    "insert": "डालें"
   }
 }

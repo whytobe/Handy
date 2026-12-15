@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "اضغط لاقتراح رد",
+      "guided_mode": "اضغط مطولاً للتوجيه",
+      "instant": "إدراج فوري",
+      "preview": "معاينة مسودة",
+      "choices": "الاختيار من ثلاثة",
+      "style": "تفضيلات الكتابة",
+      "tone": "النبرة",
+      "length": "الطول",
+      "language": "لغة الرد",
+      "emoji": "الرموز التعبيرية",
+      "greeting": "التحية",
+      "avoid_commitments": "عدم تقديم وعود إلا بطلب مني",
+      "privacy": "يتلقى مزود الذكاء الاصطناعي هذه التفضيلات مع كل رد.",
+      "identity": "أسمائي وأسماء المستخدم الخاصة بي",
+      "instructions": "تعليمات الكتابة الشخصية",
+      "auto": "تلقائي",
+      "casual": "عفوي",
+      "friendly": "ودود",
+      "professional": "مهني",
+      "natural": "طبيعي",
+      "very_short": "قصير جدًا",
+      "short": "قصير",
+      "normal": "عادي",
+      "detailed": "مفصل",
+      "thai": "التايلاندية",
+      "english": "الإنجليزية",
+      "never": "أبدًا",
+      "occasionally": "أحيانًا",
+      "always": "دائمًا"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "كيفية الإصلاح",
     "recorderBlocked": "لا يمكن تسجيل الاختصارات الآن — يحجب Secure Input في macOS أحداث المفاتيح. عالج تحذير Secure Input أولاً.",
     "dismiss": "تجاهل"
+  },
+  "replyPanel": {
+    "sent": "النص المرسل إلى الذكاء الاصطناعي",
+    "voice": "النص الصوتي",
+    "selected": "النص المحدد",
+    "prompt": "تعليمات النظام",
+    "response": "رد النموذج",
+    "time": "زمن الاستجابة",
+    "tokens": "الرموز",
+    "filtered": "تمت تصفية الشريط الجانبي",
+    "copy": "نسخ التقرير مع نص المحادثة",
+    "drafts": "المسودات",
+    "inspect": "فحص",
+    "truncated": "تم اقتطاع جزء من نص النافذة.",
+    "edit": "تحرير المسودة",
+    "refine": "اضغط مطولاً على اختصار الرد لتعديل المسودة صوتيًا.",
+    "confirm": "إرسال لقطة جديدة لنافذة المحادثة بالكامل مع الأشرطة الجانبية إلى مزود الذكاء الاصطناعي؟",
+    "vision": "إعادة المحاولة باستخدام Vision",
+    "regenerate": "إعادة الإنشاء",
+    "insert": "إدراج"
   }
 }

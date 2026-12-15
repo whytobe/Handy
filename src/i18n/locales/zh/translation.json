@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "轻按建议回复",
+      "guided_mode": "长按语音指导",
+      "instant": "立即插入",
+      "preview": "预览一个草稿",
+      "choices": "三选一",
+      "style": "写作偏好",
+      "tone": "语气",
+      "length": "长度",
+      "language": "回复语言",
+      "emoji": "表情符号",
+      "greeting": "问候语",
+      "avoid_commitments": "仅在我明确要求时做出承诺",
+      "privacy": "每次回复都会将这些偏好发送给 AI 提供商。",
+      "identity": "我的姓名和用户名",
+      "instructions": "个人写作要求",
+      "auto": "自动",
+      "casual": "随意",
+      "friendly": "友好",
+      "professional": "专业",
+      "natural": "自然",
+      "very_short": "极短",
+      "short": "简短",
+      "normal": "正常",
+      "detailed": "详细",
+      "thai": "泰语",
+      "english": "英语",
+      "never": "从不",
+      "occasionally": "偶尔",
+      "always": "始终"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "如何解决",
     "recorderBlocked": "当前无法录制快捷键——macOS 的 Secure Input 正在阻止按键事件。请先解决 Secure Input 警告。",
     "dismiss": "关闭"
+  },
+  "replyPanel": {
+    "sent": "发送给 AI 的文本",
+    "voice": "语音转写",
+    "selected": "所选文本",
+    "prompt": "系统提示词",
+    "response": "模型回复",
+    "time": "响应时间",
+    "tokens": "词元",
+    "filtered": "已过滤侧边栏",
+    "copy": "复制包含聊天内容的报告",
+    "drafts": "草稿",
+    "inspect": "检查",
+    "truncated": "部分窗口文本已截断。",
+    "edit": "编辑草稿",
+    "refine": "按住智能回复快捷键，通过语音修改草稿。",
+    "confirm": "要向 AI 提供商发送包含侧边栏的整个聊天窗口的新截图吗？",
+    "vision": "用 Vision 重试",
+    "regenerate": "重新生成",
+    "insert": "插入"
   }
 }

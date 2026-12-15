@@ -86,13 +86,17 @@ Control Handy from [Raycast](https://www.raycast.com) — start/stop recording, 
 
 In **Text Transform**, set a Smart Reply shortcut, choose a **Focused Window Context** capture mode, and configure the shared AI provider and model. The shortcut starts unassigned and works independently of the Text Transform toggle.
 
-Click the chat input and keep it focused until the draft appears.
+Click the chat input and keep the conversation focused while generating a reply. If the app exposes selected text through Accessibility, Handy prioritizes that message.
 
-- **Suggest Reply** — tap the shortcut to draft from the visible conversation without starting a recording.
-- **Guided Reply** — hold until recording starts (300 ms by default), speak instructions in your preferred language, then release. For example, say "Ask if we can test this tomorrow." Handy uses the conversation's language unless you specify another.
-- Use the cancel shortcut (Escape by default) to cancel. Review the draft and send it yourself. Smart Reply disables Auto Submit for both gestures.
+- **Suggest Reply** — tap to request short, natural and professional drafts in one call.
+- **Guided Reply** — hold until recording starts (300 ms by default), speak instructions and release. The default inserts one draft immediately.
+- Choose **Insert immediately**, **Preview one draft** or **Choose from three** independently for each gesture. A model returning one plain answer instead of an array still gets a single review card. Handy disables Auto Submit for replies.
+- In the floating panel, use arrows to select a draft, the pencil to edit, and Enter to insert. Keys 1–3 insert a choice directly. Hold the same shortcut to refine the selected draft by voice, press Cmd+R to regenerate or Escape to cancel.
+- **Writing preferences** controls tone, length, language, greetings, emoji and commitments. Optional names and personal instructions are sent to the provider with each request.
 
-The provider receives window text and, in Vision mode, potentially the entire focused window image including sidebars. Local OCR extracts text on the Mac before sending it. Guided Reply uses the usual dictation history settings. Handy checks window identity and available title and document information before pasting. It cannot detect every chat switch within the same window.
+**Inspect** compares captured text with the prompt and message sent to the model. It shows truncation, voice guidance, the response, elapsed time and token usage when available. Use a preview mode to inspect a gesture. The panel keeps this information in memory until dismissed, replaced or inserted. Copying a report includes chat text and personal instructions but excludes the image. Guided dictation still follows normal audio and history settings.
+
+Local OCR prioritizes the bottom of the conversation and attempts to exclude a recognizable sidebar. Vision sends the focused window image, including sidebars. Retrying with Vision asks for confirmation and captures a fresh image without changing the default mode. Handy checks the original process, window ID, title and document before pasting. Some apps expose identical metadata for different chats, so keep the same conversation open.
 
 ### Debug Mode
 

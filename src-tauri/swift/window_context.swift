@@ -63,6 +63,59 @@ private func encodeJPEG(_ image: CGImage, quality: CGFloat = 0.75) -> String? {
     return (mutableData as Data).base64EncodedString()
 }
 
+// A zero OCR budget selects the Smart Reply format on this internal bridge.
+// Vision coordinates have a bottom-left origin. Keep the latest visible lines
+// and report any cutoff to the inspector instead of silently taking a prefix.
+private struct ReplyOCR: Encodable {
+    let text: String
+    let sidebar_filtered: Bool
+    let truncated: Bool
+}
+
+private struct OCRLine {
+    let text: String
+    let box: CGRect
+}
+
+private func conversationLines(_ lines: [OCRLine]) -> [OCRLine] {
+    // Look for a clear vertical gutter, plus repeated rows on each side.
+    // Single-column windows and short, ambiguous chats retain all lines.
+    guard lines.count >= 8 else { return lines }
+    for step in 18...40 {
+        let x = CGFloat(step) / 100
+        let left = lines.filter { $0.box.maxX < x - 0.006 }
+        let right = lines.filter { $0.box.minX > x + 0.006 }
+        guard left.count + right.count == lines.count, left.count >= 4, right.count >= 4,
+              left.filter({ $0.box.minX < 0.14 }).count >= 3,
+              right.contains(where: { $0.box.maxX > 0.58 }) else { continue }
+        // Stacked messages on opposite sides alone do not imply a sidebar.
+        let overlaps = left.filter { item in
+            right.contains { abs($0.box.midY - item.box.midY) <= max(item.box.height, $0.box.height) }
+        }
+        if overlaps.count >= 3, let top = overlaps.first, let bottom = overlaps.last,
+           top.box.midY - bottom.box.midY > 0.22 {
+            return right
+        }
+    }
+    return lines
+}
+
+private func replyOCRPayload(_ lines: [OCRLine]) -> String? {
+    let sorted = lines.sorted {
+        if $0.box.midY == $1.box.midY { return $0.box.minX < $1.box.minX }
+        return $0.box.midY > $1.box.midY
+    }
+    let conversation = conversationLines(sorted)
+    let text = conversation.map { $0.text }.joined(separator: "\n")
+    guard !text.isEmpty else { return nil }
+    let limit = 8000
+    let result = ReplyOCR(text: String(text.unicodeScalars.suffix(limit)),
+                          sidebar_filtered: conversation.count != lines.count,
+                          truncated: text.unicodeScalars.count > limit)
+    guard let data = try? JSONEncoder().encode(result) else { return nil }
+    return String(data: data, encoding: .utf8)
+}
+
 private func recognizeText(in image: CGImage, maxChars: Int) -> String? {
     let request = VNRecognizeTextRequest()
     request.recognitionLevel = .accurate
@@ -82,15 +135,16 @@ private func recognizeText(in image: CGImage, maxChars: Int) -> String? {
         return nil
     }
 
-    let lines = observations.compactMap { observation -> String? in
+    let lines = observations.compactMap { observation -> OCRLine? in
         guard let candidate = observation.topCandidates(1).first?.string else {
             return nil
         }
         let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
+        return trimmed.isEmpty ? nil : OCRLine(text: trimmed, box: observation.boundingBox)
     }
 
-    let joined = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    if maxChars == 0 { return replyOCRPayload(lines) }
+    let joined = lines.map { $0.text }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     guard !joined.isEmpty else {
         return nil
     }
@@ -179,7 +233,7 @@ public func windowContextCaptureWindowVisual(
     let wantJpeg = includeJpeg != 0
     let wantOcr = includeOcr != 0
     let clampedMaxDim = max(256, Int(maxDimension))
-    let clampedMaxOcr = max(256, Int(maxOcrChars))
+    let clampedMaxOcr = maxOcrChars == 0 ? 0 : max(256, Int(maxOcrChars))
 
     final class ResultBox: @unchecked Sendable {
         private let lock = NSLock()
@@ -227,7 +281,13 @@ public func windowContextCaptureWindowVisual(
 
             var targetWindow: SCWindow?
             if preferredWindowID != 0 {
-                targetWindow = content.windows.first { $0.windowID == CGWindowID(preferredWindowID) }
+                targetWindow = content.windows.first {
+                    $0.windowID == CGWindowID(preferredWindowID) && $0.owningApplication?.processID == pid
+                }
+                if targetWindow == nil && clampedMaxOcr == 0 {
+                    box.setError("Reply window is no longer available.")
+                    return
+                }
             }
             if targetWindow == nil, let zOrderID = frontmostWindowIDForPid(pid) {
                 targetWindow = content.windows.first { $0.windowID == zOrderID }
@@ -329,7 +389,7 @@ public func windowContextOcrJpegBase64(
 ) -> UnsafeMutablePointer<WindowVisualCaptureResult> {
     let resultPtr = makeResult()
     let base64String = String(cString: jpegBase64)
-    let clampedMaxOcr = max(256, Int(maxOcrChars))
+    let clampedMaxOcr = maxOcrChars == 0 ? 0 : max(256, Int(maxOcrChars))
 
     guard let imageData = Data(base64Encoded: base64String) else {
         resultPtr.pointee.error_message = duplicateCString("Invalid base64 image payload.")

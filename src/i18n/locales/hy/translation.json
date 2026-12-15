@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Սեղմել առաջարկի համար",
+      "guided_mode": "Պահել հրահանգի համար",
+      "instant": "Տեղադրել անմիջապես",
+      "preview": "Դիտել մեկ սևագիր",
+      "choices": "Ընտրել երեքից",
+      "style": "Գրելու նախապատվություններ",
+      "tone": "Տոն",
+      "length": "Երկարություն",
+      "language": "Պատասխանի լեզու",
+      "emoji": "Էմոջիներ",
+      "greeting": "Ողջույն",
+      "avoid_commitments": "Խոստանալ միայն իմ խնդրանքով",
+      "privacy": "ԱԲ մատակարարը ստանում է այս նախապատվությունները յուրաքանչյուր պատասխանի հետ։",
+      "identity": "Իմ անուններն ու օգտանունները",
+      "instructions": "Գրելու անձնական հրահանգներ",
+      "auto": "Ավտոմատ",
+      "casual": "Ոչ պաշտոնական",
+      "friendly": "Ընկերական",
+      "professional": "Մասնագիտական",
+      "natural": "Բնական",
+      "very_short": "Շատ կարճ",
+      "short": "Կարճ",
+      "normal": "Սովորական",
+      "detailed": "Մանրամասն",
+      "thai": "Թայերեն",
+      "english": "Անգլերեն",
+      "never": "Երբեք",
+      "occasionally": "Երբեմն",
+      "always": "Միշտ"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Ինչպես ուղղել",
     "recorderBlocked": "Այս պահին հնարավոր չէ գրանցել դյուրանցումներ — macOS-ի Secure Input-ն արգելափակում է ստեղների իրադարձությունները։ Նախ լուծեք Secure Input-ի խնդիրը։",
     "dismiss": "Փակել"
+  },
+  "replyPanel": {
+    "sent": "ԱԲ-ին ուղարկված տեքստ",
+    "voice": "Ձայնի սղագրություն",
+    "selected": "Ընտրված տեքստ",
+    "prompt": "Համակարգի հրահանգ",
+    "response": "Մոդելի պատասխան",
+    "time": "Պատասխանի ժամանակ",
+    "tokens": "Տոկեններ",
+    "filtered": "Կողագոտին զտվել է",
+    "copy": "Պատճենել զեկույցը զրույցի հետ",
+    "drafts": "Սևագրեր",
+    "inspect": "Ստուգել",
+    "truncated": "Պատուհանի տեքստի մասը կտրվել է։",
+    "edit": "Խմբագրել սևագիրը",
+    "refine": "Պահեք պատասխանի ստեղները ձայնով խմբագրելու համար։",
+    "confirm": "Ուղարկե՞լ զրույցի ամբողջ պատուհանի նոր պատկերը կողագոտիներով ԱԲ մատակարարին։",
+    "vision": "Կրկնել Vision-ով",
+    "regenerate": "Վերստեղծել",
+    "insert": "Տեղադրել"
   }
 }

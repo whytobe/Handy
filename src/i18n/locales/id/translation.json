@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Ketuk untuk saran",
+      "guided_mode": "Tahan untuk arahan",
+      "instant": "Sisipkan langsung",
+      "preview": "Pratinjau satu draf",
+      "choices": "Pilih dari tiga",
+      "style": "Preferensi penulisan",
+      "tone": "Nada",
+      "length": "Panjang",
+      "language": "Bahasa balasan",
+      "emoji": "Emoji",
+      "greeting": "Salam",
+      "avoid_commitments": "Buat janji hanya jika saya minta",
+      "privacy": "Penyedia AI menerima preferensi ini untuk setiap balasan.",
+      "identity": "Nama dan nama pengguna saya",
+      "instructions": "Petunjuk penulisan pribadi",
+      "auto": "Otomatis",
+      "casual": "Santai",
+      "friendly": "Ramah",
+      "professional": "Profesional",
+      "natural": "Alami",
+      "very_short": "Sangat singkat",
+      "short": "Singkat",
+      "normal": "Normal",
+      "detailed": "Terperinci",
+      "thai": "Thai",
+      "english": "Inggris",
+      "never": "Tidak pernah",
+      "occasionally": "Sesekali",
+      "always": "Selalu"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Cara memperbaiki",
     "recorderBlocked": "Pintasan tidak dapat direkam saat ini — macOS Secure Input memblokir peristiwa tombol. Selesaikan peringatan Secure Input terlebih dahulu.",
     "dismiss": "Tutup"
+  },
+  "replyPanel": {
+    "sent": "Teks yang dikirim ke AI",
+    "voice": "Transkrip suara",
+    "selected": "Teks terpilih",
+    "prompt": "Instruksi sistem",
+    "response": "Respons model",
+    "time": "Waktu respons",
+    "tokens": "Token",
+    "filtered": "Bilah samping difilter",
+    "copy": "Salin laporan beserta isi obrolan",
+    "drafts": "Draf",
+    "inspect": "Periksa",
+    "truncated": "Sebagian teks jendela terpotong.",
+    "edit": "Edit draf",
+    "refine": "Tahan pintasan balasan untuk menyunting draf dengan suara.",
+    "confirm": "Kirim tangkapan layar baru seluruh jendela obrolan, termasuk bilah samping, ke penyedia AI?",
+    "vision": "Coba lagi dengan Vision",
+    "regenerate": "Buat ulang",
+    "insert": "Sisipkan"
   }
 }

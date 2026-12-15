@@ -710,6 +710,9 @@ fn build_specta_builder() -> Builder<tauri::Wry> {
             shortcut::delete_post_process_prompt,
             shortcut::set_post_process_selected_prompt,
             shortcut::change_transform_enabled_setting,
+            shortcut::change_smart_reply_setting,
+            actions::reply::reply_state,
+            actions::reply::reply_action,
             shortcut::change_transform_mode_setting,
             shortcut::change_transform_clipboard_fallback_setting,
             shortcut::set_transform_selected_prompt,
@@ -1194,6 +1197,9 @@ pub fn run(cli_args: CliArgs) {
             Ok(())
         })
         .on_window_event(|window, event| match event {
+            tauri::WindowEvent::CloseRequested { .. } if window.label()=="reply" => {
+                actions::reply::clear();
+            }
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 let tray_enabled = tray::tray_enabled_for(window.app_handle());
 

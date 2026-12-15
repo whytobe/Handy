@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Nhấn để gợi ý",
+      "guided_mode": "Giữ để hướng dẫn",
+      "instant": "Chèn ngay",
+      "preview": "Xem trước một bản nháp",
+      "choices": "Chọn từ ba bản",
+      "style": "Tùy chọn viết",
+      "tone": "Giọng điệu",
+      "length": "Độ dài",
+      "language": "Ngôn ngữ trả lời",
+      "emoji": "Biểu tượng cảm xúc",
+      "greeting": "Lời chào",
+      "avoid_commitments": "Chỉ cam kết khi tôi yêu cầu",
+      "privacy": "Nhà cung cấp AI nhận các tùy chọn này trong mỗi lần trả lời.",
+      "identity": "Tên và tên người dùng của tôi",
+      "instructions": "Hướng dẫn viết cá nhân",
+      "auto": "Tự động",
+      "casual": "Thân mật",
+      "friendly": "Thân thiện",
+      "professional": "Chuyên nghiệp",
+      "natural": "Tự nhiên",
+      "very_short": "Rất ngắn",
+      "short": "Ngắn",
+      "normal": "Bình thường",
+      "detailed": "Chi tiết",
+      "thai": "Tiếng Thái",
+      "english": "Tiếng Anh",
+      "never": "Không bao giờ",
+      "occasionally": "Thỉnh thoảng",
+      "always": "Luôn luôn"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Cách khắc phục",
     "recorderBlocked": "Hiện không thể ghi phím tắt — Secure Input của macOS đang chặn các sự kiện phím. Hãy xử lý cảnh báo Secure Input trước.",
     "dismiss": "Bỏ qua"
+  },
+  "replyPanel": {
+    "sent": "Văn bản gửi cho AI",
+    "voice": "Bản chép lời",
+    "selected": "Văn bản đã chọn",
+    "prompt": "Chỉ dẫn hệ thống",
+    "response": "Phản hồi của mô hình",
+    "time": "Thời gian phản hồi",
+    "tokens": "Token",
+    "filtered": "Đã lọc thanh bên",
+    "copy": "Sao chép báo cáo kèm nội dung trò chuyện",
+    "drafts": "Bản nháp",
+    "inspect": "Kiểm tra",
+    "truncated": "Một phần văn bản cửa sổ đã bị cắt.",
+    "edit": "Sửa bản nháp",
+    "refine": "Giữ phím tắt trả lời để chỉnh bản nháp bằng giọng nói.",
+    "confirm": "Gửi ảnh chụp mới của toàn bộ cửa sổ trò chuyện, kể cả thanh bên, cho nhà cung cấp AI?",
+    "vision": "Thử lại bằng Vision",
+    "regenerate": "Tạo lại",
+    "insert": "Chèn"
   }
 }

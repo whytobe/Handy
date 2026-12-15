@@ -28,6 +28,7 @@ import { ResetButton } from "@/components/ui/ResetButton";
 import { Switch } from "@/components/ui/Switch";
 import { ShortcutInput } from "../ShortcutInput";
 import { PostProcessingSettingsApi } from "../PostProcessingSettingsApi";
+import { SmartReplySettings } from "./SmartReplySettings";
 import { WindowContextSettings } from "../WindowContextSettings";
 
 const USE_POST_PROCESSING_PROMPT_VALUE = "__use_post_processing_prompt__";
@@ -967,18 +968,7 @@ export const TransformSettings: React.FC = () => {
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
       <TransformCoreSettings />
-      {osType === "macos" && (
-        <SettingsGroup>
-          <ShortcutInput
-            shortcutId="smart_reply"
-            descriptionMode="inline"
-            grouped
-          />
-          <Alert variant="info" contained>
-            {t("settings.general.shortcut.bindings.smart_reply.context")}
-          </Alert>
-        </SettingsGroup>
-      )}
+      {osType === "macos" && <SmartReplySettings />}
       <WindowContextSettings />
       <TransformPromptsSettings />
       <TransformAppRulesSettings />

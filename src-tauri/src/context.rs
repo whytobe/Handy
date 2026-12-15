@@ -26,6 +26,9 @@ pub struct WindowContext {
     pub window_title: Option<String>,
     pub document: Option<String>,
     pub surrounding_text: Option<String>,
+    pub selected_text: Option<String>,
+    pub reply_capture_truncated: bool,
+    pub sidebar_filtered: bool,
     pub ax_text: Option<String>,
     pub ocr_text: Option<String>,
     pub screenshot: Option<WindowVisualContext>,
@@ -39,6 +42,7 @@ pub struct WindowContextSnapshot {
     pub app: Option<AppInfo>,
     pub pid: Option<i32>,
     pub window_id: Option<u32>,
+    pub is_reply: bool,
     pub title: Option<String>,
     pub document: Option<String>,
     pub skipped_for_privacy: bool,
@@ -58,6 +62,7 @@ impl WindowContext {
         self.window_title.is_some()
             || self.document.is_some()
             || self.surrounding_text.is_some()
+            || self.selected_text.is_some()
             || self.ax_text.is_some()
             || self.ocr_text.is_some()
     }
@@ -159,6 +164,89 @@ impl WindowContext {
             Some(parts.join("\n\n"))
         }
     }
+}
+
+// Chat windows put the newest messages at the bottom. Bound text in Unicode
+// scalars like the regular formatter, but retain the tail before every cutoff.
+fn recent_text(text: &str, limit: usize, truncated: &mut bool) -> String {
+    match text.char_indices().rev().nth(limit) {
+        Some((idx, ch)) => {
+            *truncated = true;
+            format!("…{}", &text[idx + ch.len_utf8()..])
+        }
+        None => text.to_owned(),
+    }
+}
+
+fn reply_parts(window: &WindowContext) -> (Option<String>, bool) {
+    if window.skipped_for_privacy {
+        return (None, false);
+    }
+    let mut truncated = window.reply_capture_truncated;
+    let mut parts = Vec::new();
+    let mut add = |label: &str, body: Option<&str>, limit| {
+        if let Some(text) = body.map(str::trim).filter(|s| !s.is_empty()) {
+            parts.push(format!(
+                "{label}:\n{}",
+                recent_text(text, limit, &mut truncated)
+            ));
+        }
+    };
+    add(
+        "Application",
+        window.app.as_ref().map(|a| a.name.as_str()),
+        120,
+    );
+    add("Window title", window.window_title.as_deref(), 300);
+    // Do not reintroduce sidebar text via the unstructured AX tree when
+    // geometry has allowed us to isolate the conversation in local OCR.
+    let ocr = window
+        .ocr_text
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let ax = window.ax_text.as_deref().map(str::trim);
+    if !window.sidebar_filtered && ax != ocr {
+        add(
+            "Visible window text (Accessibility)",
+            ax,
+            if ocr.is_some() { 1800 } else { 4000 },
+        );
+    }
+    add("Visible conversation (OCR)", ocr, 4000);
+    add(
+        "Selected message to reply to (priority)",
+        window.selected_text.as_deref(),
+        2000,
+    );
+    ((!parts.is_empty()).then(|| parts.join("\n\n")), truncated)
+}
+
+/// Exact text supplied as window context for a Smart Reply request.
+pub fn format_reply_context(window: &WindowContext) -> Option<String> {
+    reply_parts(window).0
+}
+
+/// Whether a capture or prompt budget omitted part of the window text.
+pub fn reply_truncated(window: &WindowContext) -> bool {
+    reply_parts(window).1
+}
+
+// In reply mode the Swift bridge returns bounded, geometrically filtered
+// observations as JSON so truncation and sidebar removal remain explicit.
+#[cfg(any(target_os = "macos", test))]
+#[derive(Deserialize)]
+struct ReplyOcr {
+    text: String,
+    sidebar_filtered: bool,
+    truncated: bool,
+}
+
+#[cfg(any(target_os = "macos", test))]
+fn reply_ocr(raw: &str) -> Option<ReplyOcr> {
+    serde_json::from_str::<ReplyOcr>(raw)
+        .ok()
+        .filter(|ocr| !ocr.text.trim().is_empty())
 }
 
 /// Captured desktop context at the moment a transform shortcut is triggered.
@@ -407,7 +495,20 @@ pub fn capture_window_context_from_snapshot(
 pub fn ocr_jpeg_base64(jpeg_base64: &str) -> Option<String> {
     #[cfg(target_os = "macos")]
     {
-        macos::ocr_jpeg_base64(jpeg_base64)
+        macos::ocr_jpeg_base64(jpeg_base64, false)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = jpeg_base64;
+        None
+    }
+}
+
+/// Recover recent conversation text after an image is rejected by a model.
+pub fn ocr_reply_jpeg_base64(jpeg_base64: &str) -> Option<String> {
+    #[cfg(target_os = "macos")]
+    {
+        macos::ocr_jpeg_base64(jpeg_base64, true)
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -548,6 +649,7 @@ mod macos {
         fn AXIsProcessTrusted() -> u8;
         fn AXUIElementCreateSystemWide() -> AXUIElementRef;
         fn AXUIElementCreateApplication(pid: i32) -> AXUIElementRef;
+        fn AXUIElementGetPid(element: AXUIElementRef, pid: *mut i32) -> AXError;
         fn AXUIElementSetMessagingTimeout(
             element: AXUIElementRef,
             timeout_in_seconds: f32,
@@ -868,22 +970,42 @@ mod macos {
         }
     }
 
-    fn extract_node_text(element: AXUIElementRef) -> Option<String> {
+    fn extract_node_text(
+        element: AXUIElementRef,
+        reply: bool,
+        truncated: &mut bool,
+    ) -> Option<String> {
         for attr in ["AXValue", "AXTitle", "AXDescription"] {
             if let Some(raw) = copy_ax_string(element, attr) {
                 let trimmed = raw.trim();
                 if !trimmed.is_empty() {
-                    return Some(truncate_chars(trimmed, AX_MAX_NODE_TEXT_CHARS));
+                    return Some(if reply {
+                        super::recent_text(trimmed, AX_MAX_NODE_TEXT_CHARS, truncated)
+                    } else {
+                        truncate_chars(trimmed, AX_MAX_NODE_TEXT_CHARS)
+                    });
                 }
             }
         }
         None
     }
 
-    fn collect_ax_window_text(window_el: AXUIElementRef) -> Option<String> {
+    fn collect_ax_window_text(
+        window_el: AXUIElementRef,
+        reply: bool,
+        truncated: &mut bool,
+    ) -> Option<String> {
         let deadline = Instant::now() + AX_WALK_BUDGET;
         let mut queue: VecDeque<(CfGuard, usize)> = VecDeque::new();
-        for child in copy_ax_children(window_el) {
+        // Visit later siblings first for chats so bounded walks reach recent messages.
+        let children = |element| {
+            let mut nodes = copy_ax_children(element);
+            if reply {
+                nodes.reverse();
+            }
+            nodes
+        };
+        for child in children(window_el) {
             queue.push_back((child, 1));
         }
 
@@ -897,6 +1019,7 @@ mod macos {
                 || char_count >= AX_MAX_TEXT_CHARS
                 || Instant::now() >= deadline
             {
+                *truncated |= reply;
                 break;
             }
             visited += 1;
@@ -910,7 +1033,7 @@ mod macos {
                 continue;
             }
 
-            if let Some(text) = extract_node_text(node.0) {
+            if let Some(text) = extract_node_text(node.0, reply, truncated) {
                 if seen.insert(text.clone()) {
                     let len = text.chars().count();
                     let remaining = AX_MAX_TEXT_CHARS.saturating_sub(char_count);
@@ -918,7 +1041,11 @@ mod macos {
                         break;
                     }
                     let pushed = if len > remaining {
-                        truncate_chars(&text, remaining)
+                        if reply {
+                            super::recent_text(&text, remaining, truncated)
+                        } else {
+                            truncate_chars(&text, remaining)
+                        }
                     } else {
                         text
                     };
@@ -928,12 +1055,15 @@ mod macos {
             }
 
             if depth < AX_MAX_DEPTH && char_count < AX_MAX_TEXT_CHARS {
-                for child in copy_ax_children(node.0) {
+                for child in children(node.0) {
                     queue.push_back((child, depth + 1));
                 }
             }
         }
 
+        if reply {
+            snippets.reverse();
+        }
         if snippets.is_empty() {
             None
         } else {
@@ -1120,22 +1250,36 @@ mod macos {
             app: Some(app_info),
             pid: Some(pid),
             window_id,
+            is_reply: include_navigation,
             title,
             document,
             skipped_for_privacy: false,
         }
     }
 
-    fn capture_ax_context_for_pid(pid: i32, ctx: &mut WindowContext) -> bool {
+    fn capture_ax_context_for_pid(pid: i32, ctx: &mut WindowContext, reply: bool) -> bool {
+        // A background worker can observe a different app's system-wide AX
+        // focus. Do not read its selection into the original conversation.
+        let unsafe_focus = |focused| {
+            let mut owner = 0;
+            (reply
+                && (unsafe { AXUIElementGetPid(focused, &mut owner) } != K_AX_ERROR_SUCCESS
+                    || owner != pid))
+                || is_secure_ax_element(focused)
+        };
         if unsafe { AXIsProcessTrusted() } == 0 {
             debug!("Accessibility not trusted; skipping AX window context");
             return false;
         }
 
         if let Some(focused) = focused_element_for_pid(Some(pid)) {
-            if is_secure_ax_element(focused.0) {
+            if unsafe_focus(focused.0) {
                 ctx.skipped_for_privacy = true;
                 return true;
+            }
+            if reply {
+                ctx.selected_text = read_selected_text_from_element(focused.0)
+                    .map(|text| super::recent_text(&text, 4000, &mut ctx.reply_capture_truncated));
             }
             ctx.surrounding_text = read_surrounding_text_from_element(focused.0);
         }
@@ -1147,21 +1291,26 @@ mod macos {
             ctx.document = copy_ax_string(win_el.0, "AXDocument")
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty());
-            ctx.ax_text = collect_ax_window_text(win_el.0);
+            ctx.ax_text = collect_ax_window_text(win_el.0, reply, &mut ctx.reply_capture_truncated);
         }
 
         // Electron / Chromium apps often keep their accessibility tree dormant
         // until AXManualAccessibility / AXEnhancedUserInterface is enabled.
-        if ctx.surrounding_text.is_none() && ctx.ax_text.is_none() {
+        if ctx.surrounding_text.is_none() && ctx.ax_text.is_none() && ctx.selected_text.is_none() {
             enable_manual_accessibility(pid);
             if let Some(focused) = focused_element_for_pid(Some(pid)) {
-                if is_secure_ax_element(focused.0) {
+                if unsafe_focus(focused.0) {
                     ctx.surrounding_text = None;
                     ctx.window_title = None;
                     ctx.document = None;
                     ctx.ax_text = None;
                     ctx.skipped_for_privacy = true;
                     return true;
+                }
+                if reply {
+                    ctx.selected_text = read_selected_text_from_element(focused.0).map(|text| {
+                        super::recent_text(&text, 4000, &mut ctx.reply_capture_truncated)
+                    });
                 }
                 ctx.surrounding_text = read_surrounding_text_from_element(focused.0);
             }
@@ -1176,7 +1325,8 @@ mod macos {
                         .map(|s| s.trim().to_string())
                         .filter(|s| !s.is_empty());
                 }
-                ctx.ax_text = collect_ax_window_text(win_el.0);
+                ctx.ax_text =
+                    collect_ax_window_text(win_el.0, reply, &mut ctx.reply_capture_truncated);
             }
         }
 
@@ -1214,7 +1364,7 @@ mod macos {
             return ctx;
         };
 
-        if capture_ax_context_for_pid(pid, &mut ctx) || ctx.skipped_for_privacy {
+        if capture_ax_context_for_pid(pid, &mut ctx, snapshot.is_reply) || ctx.skipped_for_privacy {
             return ctx;
         }
 
@@ -1238,14 +1388,27 @@ mod macos {
                     c_int::from(include_jpeg),
                     c_int::from(include_ocr),
                     VISUAL_MAX_DIMENSION,
-                    VISUAL_MAX_OCR_CHARS,
+                    if snapshot.is_reply {
+                        0
+                    } else {
+                        VISUAL_MAX_OCR_CHARS
+                    },
                 )
             };
             let guard = VisualResultGuard(ptr);
             if !guard.0.is_null() {
                 let res = unsafe { &*guard.0 };
                 if res.success == 1 {
-                    ctx.ocr_text = unsafe { c_ptr_to_non_empty_string(res.ocr_text) };
+                    let text = unsafe { c_ptr_to_non_empty_string(res.ocr_text) };
+                    if snapshot.is_reply {
+                        if let Some(ocr) = text.as_deref().and_then(super::reply_ocr) {
+                            ctx.sidebar_filtered = ocr.sidebar_filtered;
+                            ctx.reply_capture_truncated |= ocr.truncated;
+                            ctx.ocr_text = Some(ocr.text);
+                        }
+                    } else {
+                        ctx.ocr_text = text;
+                    }
                     if let Some(jpeg_base64) = unsafe { c_ptr_to_non_empty_string(res.jpeg_base64) }
                     {
                         ctx.screenshot = Some(WindowVisualContext {
@@ -1278,16 +1441,26 @@ mod macos {
         ctx
     }
 
-    pub(super) fn ocr_jpeg_base64(jpeg_base64: &str) -> Option<String> {
+    pub(super) fn ocr_jpeg_base64(jpeg_base64: &str, reply: bool) -> Option<String> {
         let c_str = CString::new(jpeg_base64).ok()?;
-        let ptr = unsafe { window_context_ocr_jpeg_base64(c_str.as_ptr(), VISUAL_MAX_OCR_CHARS) };
+        let ptr = unsafe {
+            window_context_ocr_jpeg_base64(
+                c_str.as_ptr(),
+                if reply { 0 } else { VISUAL_MAX_OCR_CHARS },
+            )
+        };
         let guard = VisualResultGuard(ptr);
         if guard.0.is_null() {
             return None;
         }
         let res = unsafe { &*guard.0 };
         if res.success == 1 {
-            unsafe { c_ptr_to_non_empty_string(res.ocr_text) }
+            let text = unsafe { c_ptr_to_non_empty_string(res.ocr_text) }?;
+            if reply {
+                super::reply_ocr(&text).map(|ocr| super::recent_text(&ocr.text, 4000, &mut false))
+            } else {
+                Some(text)
+            }
         } else {
             if let Some(err) = unsafe { c_ptr_to_non_empty_string(res.error_message) } {
                 warn!("Window JPEG OCR fallback failed: {}", err);
@@ -1369,6 +1542,68 @@ mod macos {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn smart_reply_retains_recent_unicode_text_and_prioritizes_selection() {
+        let window = WindowContext {
+            ax_text: Some(format!("oldest{}latest AX", "a".repeat(3000))),
+            ocr_text: Some(format!("oldest{}latest OCR", "คำถาม".repeat(1000))),
+            selected_text: Some("Could you check this?".into()),
+            ..Default::default()
+        };
+        let prompt = format_reply_context(&window).unwrap();
+        assert!(!prompt.contains("oldest"));
+        assert!(prompt.contains("latest AX"));
+        assert!(prompt.contains("latest OCR"));
+        assert!(prompt.ends_with("Could you check this?"));
+        assert!(reply_truncated(&window));
+        // Existing transform and post-processing prompts retain their prefix.
+        assert!(window.format_for_prompt().unwrap().contains("oldest"));
+    }
+
+    #[test]
+    fn smart_reply_acknowledges_capture_limits_and_never_readds_a_filtered_sidebar() {
+        let ocr =
+            reply_ocr(r#"{"text":"Active conversation","sidebar_filtered":true,"truncated":true}"#)
+                .unwrap();
+        let mut window = WindowContext {
+            ax_text: Some("Other private conversations".into()),
+            ocr_text: Some(ocr.text),
+            sidebar_filtered: ocr.sidebar_filtered,
+            reply_capture_truncated: ocr.truncated,
+            ..Default::default()
+        };
+        let prompt = format_reply_context(&window).unwrap();
+        assert!(prompt.contains("Active conversation"));
+        assert!(!prompt.contains("Other private"));
+        assert!(reply_truncated(&window));
+        window.skipped_for_privacy = true;
+        assert!(format_reply_context(&window).is_none());
+        assert!(!reply_truncated(&window));
+        assert!(reply_ocr("not a payload").is_none());
+    }
+
+    #[test]
+    fn smart_reply_selection_only_is_valid_and_duplicate_sources_are_collapsed() {
+        let mut window = WindowContext {
+            selected_text: Some("What time?".into()),
+            ..Default::default()
+        };
+        assert!(window.has_context());
+        assert!(format_reply_context(&window)
+            .unwrap()
+            .contains("What time?"));
+        window.ax_text = Some("Repeated".into());
+        window.ocr_text = window.ax_text.clone();
+        assert_eq!(
+            format_reply_context(&window)
+                .unwrap()
+                .matches("Repeated")
+                .count(),
+            1
+        );
+        assert!(!reply_truncated(&window));
+    }
 
     #[test]
     fn app_exclusion_matches_bundle_id_or_name_case_insensitively() {
@@ -1461,8 +1696,7 @@ mod tests {
             surrounding_text: Some("fn main() {<cursor/>}".to_string()),
             ax_text: Some("Explorer\ncontext.rs".to_string()),
             ocr_text: Some("fn main() {}".to_string()),
-            screenshot: None,
-            skipped_for_privacy: false,
+            ..Default::default()
         };
         assert!(full.has_context());
         let formatted = full.format_for_prompt().unwrap();

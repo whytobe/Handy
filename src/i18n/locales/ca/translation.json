@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Prem per suggerir",
+      "guided_mode": "Mantén per guiar",
+      "instant": "Insereix directament",
+      "preview": "Mostra un esborrany",
+      "choices": "Tria entre tres",
+      "style": "Preferències de redacció",
+      "tone": "To",
+      "length": "Extensió",
+      "language": "Idioma de resposta",
+      "emoji": "Emojis",
+      "greeting": "Salutació",
+      "avoid_commitments": "Assumeix compromisos només si ho demano",
+      "privacy": "El proveïdor d’IA rep aquestes preferències amb cada resposta.",
+      "identity": "Els meus noms i usuaris",
+      "instructions": "Instruccions personals de redacció",
+      "auto": "Automàtic",
+      "casual": "Informal",
+      "friendly": "Amable",
+      "professional": "Professional",
+      "natural": "Natural",
+      "very_short": "Molt breu",
+      "short": "Breu",
+      "normal": "Normal",
+      "detailed": "Detallat",
+      "thai": "Tailandès",
+      "english": "Anglès",
+      "never": "Mai",
+      "occasionally": "De vegades",
+      "always": "Sempre"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Com es resol",
     "recorderBlocked": "Ara no se'n poden enregistrar dreceres: l'entrada segura del macOS bloca els esdeveniments de tecla. Resol primer l'avís d'entrada segura.",
     "dismiss": "Descarta"
+  },
+  "replyPanel": {
+    "sent": "Text enviat a la IA",
+    "voice": "Transcripció de veu",
+    "selected": "Text seleccionat",
+    "prompt": "Instrucció del sistema",
+    "response": "Resposta del model",
+    "time": "Temps de resposta",
+    "tokens": "Tokens",
+    "filtered": "Barra lateral filtrada",
+    "copy": "Copia l’informe amb el xat",
+    "drafts": "Esborranys",
+    "inspect": "Inspecciona",
+    "truncated": "S’ha retallat part del text de la finestra.",
+    "edit": "Edita l’esborrany",
+    "refine": "Mantén premuda la drecera de resposta per revisar l’esborrany amb la veu.",
+    "confirm": "Vols enviar al proveïdor d’IA una nova captura de tota la finestra, incloses les barres laterals?",
+    "vision": "Torna-ho a provar amb Vision",
+    "regenerate": "Regenera",
+    "insert": "Insereix"
   }
 }

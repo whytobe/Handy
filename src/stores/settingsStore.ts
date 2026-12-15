@@ -7,6 +7,7 @@ import type {
   PostProcessApiFormat,
   ChineseScript,
   SidecarSettings,
+  SmartReplySettings,
   TranscribeAcceleratorSetting,
   TransformMode,
   ShortcutActivation,
@@ -183,6 +184,8 @@ const settingUpdaters: {
     commands.setTransformDefaultDictationPrompt(
       (value as string | null) ?? null,
     ),
+  smart_reply: (value) =>
+    commands.changeSmartReplySetting(value as SmartReplySettings),
   window_context_mode: (value) =>
     commands.changeWindowContextModeSetting(value as WindowContextMode),
   window_context_for_post_process: (value) =>

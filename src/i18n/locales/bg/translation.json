@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Натиснете за предложение",
+      "guided_mode": "Задръжте за указания",
+      "instant": "Вмъкване веднага",
+      "preview": "Преглед на чернова",
+      "choices": "Избор от три",
+      "style": "Стил на писане",
+      "tone": "Тон",
+      "length": "Дължина",
+      "language": "Език на отговора",
+      "emoji": "Емоджи",
+      "greeting": "Поздрав",
+      "avoid_commitments": "Поемай ангажименти само по моя молба",
+      "privacy": "Доставчикът на ИИ получава тези настройки с всеки отговор.",
+      "identity": "Моите имена и потребителски имена",
+      "instructions": "Лични указания за писане",
+      "auto": "Автоматично",
+      "casual": "Неформален",
+      "friendly": "Приятелски",
+      "professional": "Професионален",
+      "natural": "Естествен",
+      "very_short": "Много кратко",
+      "short": "Кратко",
+      "normal": "Нормално",
+      "detailed": "Подробно",
+      "thai": "Тайландски",
+      "english": "Английски",
+      "never": "Никога",
+      "occasionally": "Понякога",
+      "always": "Винаги"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Как да поправите това",
     "recorderBlocked": "В момента не могат да се записват бързи клавиши — Secure Input на macOS блокира клавишните събития. Първо отстранете предупреждението за Secure Input.",
     "dismiss": "Отхвърляне"
+  },
+  "replyPanel": {
+    "sent": "Текст за ИИ",
+    "voice": "Препис на речта",
+    "selected": "Избран текст",
+    "prompt": "Системна инструкция",
+    "response": "Отговор на модела",
+    "time": "Време за отговор",
+    "tokens": "Токени",
+    "filtered": "Страничният панел е филтриран",
+    "copy": "Копиране на отчета с чата",
+    "drafts": "Чернови",
+    "inspect": "Преглед",
+    "truncated": "Част от текста на прозореца е отрязана.",
+    "edit": "Редактиране на черновата",
+    "refine": "Задръжте клавишите за отговор за гласово редактиране.",
+    "confirm": "Да се изпрати ли на доставчика на ИИ нова снимка на целия чат прозорец със страничните панели?",
+    "vision": "Повторение с Vision",
+    "regenerate": "Генериране отново",
+    "insert": "Вмъкване"
   }
 }

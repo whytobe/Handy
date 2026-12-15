@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Tryck för förslag",
+      "guided_mode": "Håll för instruktioner",
+      "instant": "Infoga direkt",
+      "preview": "Visa ett utkast",
+      "choices": "Välj bland tre",
+      "style": "Skrivinställningar",
+      "tone": "Ton",
+      "length": "Längd",
+      "language": "Svarsspråk",
+      "emoji": "Emojier",
+      "greeting": "Hälsning",
+      "avoid_commitments": "Ge bara löften på min begäran",
+      "privacy": "Din AI-leverantör får dessa inställningar vid varje svar.",
+      "identity": "Mina namn och användarnamn",
+      "instructions": "Personliga skrivinstruktioner",
+      "auto": "Automatiskt",
+      "casual": "Avslappnad",
+      "friendly": "Vänlig",
+      "professional": "Professionell",
+      "natural": "Naturlig",
+      "very_short": "Mycket kort",
+      "short": "Kort",
+      "normal": "Normal",
+      "detailed": "Detaljerad",
+      "thai": "Thailändska",
+      "english": "Engelska",
+      "never": "Aldrig",
+      "occasionally": "Ibland",
+      "always": "Alltid"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Så här löser du det",
     "recorderBlocked": "Det går inte att spela in kortkommandon just nu — macOS Secure Input blockerar tangenthändelser. Lös varningen om Secure Input först.",
     "dismiss": "Avfärda"
+  },
+  "replyPanel": {
+    "sent": "Text till AI",
+    "voice": "Avskrift",
+    "selected": "Markerad text",
+    "prompt": "Systeminstruktion",
+    "response": "Modellens svar",
+    "time": "Svarstid",
+    "tokens": "Token",
+    "filtered": "Sidofält filtrerat",
+    "copy": "Kopiera rapport med chatttext",
+    "drafts": "Utkast",
+    "inspect": "Granska",
+    "truncated": "En del av fönstrets text kapades.",
+    "edit": "Redigera utkast",
+    "refine": "Håll ned svarsgenvägen för att ändra utkastet med rösten.",
+    "confirm": "Skicka en ny skärmbild av hela chattfönstret inklusive sidofält till AI-leverantören?",
+    "vision": "Försök med Vision",
+    "regenerate": "Skapa igen",
+    "insert": "Infoga"
   }
 }

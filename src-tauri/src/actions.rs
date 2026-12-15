@@ -173,10 +173,11 @@ enum ActionKind {
     Transform,
 }
 
-mod reply;
+pub(crate) mod reply;
 
 #[derive(Debug, Clone)]
 struct PendingWindowContext {
+    refine: Option<u32>,
     target: context::WindowContextSnapshot,
     receiver: Arc<tokio::sync::Mutex<Option<tokio::sync::oneshot::Receiver<WindowContext>>>>,
 }
@@ -251,6 +252,7 @@ fn capture_snapshot(
         let _ = tx.send(captured);
     });
     PendingWindowContext {
+        refine: None,
         target,
         receiver: Arc::new(tokio::sync::Mutex::new(Some(rx))),
     }
@@ -1408,7 +1410,7 @@ fn spawn_paste_and_finish(job: PasteJob) {
 
 pub(crate) fn suggest_reply(app: &AppHandle) {
     let settings = get_settings(app);
-    let Some(pending) = reply::capture(&settings) else {
+    let Some(pending) = reply::capture(app, &settings, false) else {
         notices::raise(
             app,
             Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
@@ -1483,54 +1485,47 @@ fn start_instant_transform(
     };
     tauri::async_runtime::spawn(async move {
         let guard = InstantTransformGuard(ah.clone());
-        let window_fut = resolve_pending_window_context(pending_window_context);
-        let Some(window_ctx) =
-            complete_unless_cancelled(window_fut, || rm.was_cancelled_since(cancel_generation))
+        let mut review = None;
+        let operation = async {
+            if let Some(id) = prompt_id {
+                context.window = resolve_pending_window_context(pending_window_context).await;
+                let Some(plan) = resolve_instant_selection_plan(&settings_snapshot, &context, &id)
+                else {
+                    return PostProcessOutcome::Failed;
+                };
+                return run_transform_llm(
+                    &settings_snapshot,
+                    plan,
+                    image_from_window(context.window.as_ref()),
+                )
+                .await;
+            }
+            let Some(session) = reply::prepare(&ah, pending_window_context, None).await else {
+                return PostProcessOutcome::Failed;
+            };
+            if session.review() {
+                review = Some(session);
+                return PostProcessOutcome::Skipped;
+            }
+            let output = session.output();
+            if output.transform_failed {
+                PostProcessOutcome::Failed
+            } else {
+                PostProcessOutcome::Done(output.final_text)
+            }
+        };
+        let Some(outcome) =
+            complete_unless_cancelled(operation, || rm.was_cancelled_since(cancel_generation))
                 .await
         else {
-            debug!("Instant selection transform cancelled while resolving window context");
             utils::hide_recording_overlay(&ah);
             set_tray_state(&ah, TrayIconState::Idle);
             return;
         };
-        context.window = window_ctx;
-
-        let plan = match prompt_id {
-            None if !reply_target
-                .as_ref()
-                .is_some_and(|target| reply::still_focused(&ah, target)) =>
-            {
-                None
-            }
-            Some(id) => resolve_instant_selection_plan(&settings_snapshot, &context, &id),
-            None => reply::plan(context.window.as_ref(), None),
-        };
-        let Some(plan) = plan else {
-            notices::raise(&ah, Notice::new(failure, NoticeSource::Dictation));
-            set_tray_state(&ah, TrayIconState::Idle);
-            emit_transcription_complete(&ah, TranscriptionOutcome::Failed, 0, start_time);
+        if let Some(session) = review {
+            reply::present(&ah, session);
             return;
-        };
-        let image = image_from_window(context.window.as_ref());
-
-        let outcome_opt =
-            complete_unless_cancelled(run_transform_llm(&settings_snapshot, plan, image), || {
-                rm.was_cancelled_since(cancel_generation)
-            })
-            .await;
-
-        let Some(outcome) = outcome_opt else {
-            debug!("Instant selection transform cancelled during LLM completion");
-            utils::hide_recording_overlay(&ah);
-            set_tray_state(&ah, TrayIconState::Idle);
-            return;
-        };
-
-        let outcome = if reply_target.is_some() {
-            reply::draft(outcome).map_or(PostProcessOutcome::Failed, PostProcessOutcome::Done)
-        } else {
-            outcome
-        };
+        }
         match outcome {
             PostProcessOutcome::Skipped => {
                 utils::hide_recording_overlay(&ah);
@@ -1606,7 +1601,7 @@ impl ShortcutAction for TranscribeAction {
         .flatten();
 
         let captured_post_process_window = if self.kind == ActionKind::Reply {
-            let Some(pending) = reply::capture(&settings) else {
+            let Some(pending) = reply::capture(app, &settings, true) else {
                 notices::raise(
                     app,
                     Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
@@ -2064,10 +2059,34 @@ impl ShortcutAction for TranscribeAction {
                                     show_processing_overlay(&ah);
                                 }
                             }
+                            let mut review = None;
                             let processed_opt = match kind {
                                 ActionKind::Reply => {
                                     complete_unless_cancelled(
-                                        reply::guided(&ah, &transcription, post_process_window),
+                                        async {
+                                            let result = reply::prepare(
+                                                &ah,
+                                                post_process_window,
+                                                Some(&transcription),
+                                            )
+                                            .await;
+                                            if let Some(session) = result {
+                                                let output = session.output();
+                                                if session.review() {
+                                                    review = Some(session);
+                                                }
+                                                output
+                                            } else {
+                                                ProcessedTranscription {
+                                                    final_text: String::new(),
+                                                    post_processed_text: None,
+                                                    post_process_prompt: None,
+                                                    post_process_failed: false,
+                                                    is_command_replace: true,
+                                                    transform_failed: true,
+                                                }
+                                            }
+                                        },
                                         || rm.was_cancelled_since(cancel_generation),
                                     )
                                     .await
@@ -2148,6 +2167,11 @@ impl ShortcutAction for TranscribeAction {
                                 ) {
                                     error!("Failed to save history entry: {}", err);
                                 }
+                            }
+
+                            if let Some(session) = review {
+                                reply::present(&ah, session);
+                                return;
                             }
 
                             // In Command replace mode, never overwrite the user's selected
@@ -2375,7 +2399,7 @@ mod tests {
     use std::time::Duration;
 
     /// Settings that run unstructured post-processing against `base_url`.
-    fn post_process_settings(base_url: &str) -> AppSettings {
+    pub(super) fn post_process_settings(base_url: &str) -> AppSettings {
         let mut settings = get_default_settings();
         let provider = settings
             .post_process_providers
@@ -2394,7 +2418,7 @@ mod tests {
     }
 
     /// Answers one chat completion request with `body`, and returns its URL.
-    fn serve_once(body: &'static str) -> String {
+    pub(super) fn serve_once(body: &'static str) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         thread::spawn(move || {
@@ -2828,10 +2852,10 @@ mod tests {
             ),
         ] {
             let settings = post_process_settings(&serve_once(body));
-            let plan = super::reply::plan(Some(&window), guidance).unwrap();
-            let result =
-                tauri::async_runtime::block_on(super::run_transform_llm(&settings, plan, None));
-            assert_eq!(super::reply::draft(result).as_deref(), expected);
+            let mut reply =
+                super::reply::Session::new(&settings, Default::default(), window.clone(), guidance);
+            tauri::async_runtime::block_on(reply.generate(&settings));
+            assert_eq!(reply.output().post_processed_text.as_deref(), expected);
         }
     }
 

@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Нажать для подсказки",
+      "guided_mode": "Удерживать для указаний",
+      "instant": "Вставить сразу",
+      "preview": "Показать черновик",
+      "choices": "Выбрать из трёх",
+      "style": "Стиль письма",
+      "tone": "Тон",
+      "length": "Длина",
+      "language": "Язык ответа",
+      "emoji": "Эмодзи",
+      "greeting": "Приветствие",
+      "avoid_commitments": "Обещать только по моей просьбе",
+      "privacy": "При каждом ответе эти настройки передаются поставщику ИИ.",
+      "identity": "Мои имена и псевдонимы",
+      "instructions": "Личные указания по стилю",
+      "auto": "Автоматически",
+      "casual": "Неформальный",
+      "friendly": "Дружелюбный",
+      "professional": "Деловой",
+      "natural": "Естественный",
+      "very_short": "Очень кратко",
+      "short": "Кратко",
+      "normal": "Обычно",
+      "detailed": "Подробно",
+      "thai": "Тайский",
+      "english": "Английский",
+      "never": "Никогда",
+      "occasionally": "Иногда",
+      "always": "Всегда"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Как это исправить",
     "recorderBlocked": "Сейчас нельзя записать сочетание клавиш — Secure Input в macOS блокирует события клавиш. Сначала устраните предупреждение о Secure Input.",
     "dismiss": "Скрыть"
+  },
+  "replyPanel": {
+    "sent": "Текст для ИИ",
+    "voice": "Расшифровка речи",
+    "selected": "Выделенный текст",
+    "prompt": "Системная инструкция",
+    "response": "Ответ модели",
+    "time": "Время ответа",
+    "tokens": "Токены",
+    "filtered": "Боковая панель исключена",
+    "copy": "Скопировать отчёт с перепиской",
+    "drafts": "Черновики",
+    "inspect": "Детали",
+    "truncated": "Часть текста окна обрезана.",
+    "edit": "Изменить черновик",
+    "refine": "Удерживайте клавиши ответа для голосовой правки черновика.",
+    "confirm": "Отправить поставщику ИИ новый снимок всего окна чата, включая боковые панели?",
+    "vision": "Повторить с Vision",
+    "regenerate": "Создать заново",
+    "insert": "Вставить"
   }
 }

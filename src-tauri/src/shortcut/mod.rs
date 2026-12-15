@@ -1753,6 +1753,18 @@ pub fn change_transform_enabled_setting(app: AppHandle, enabled: bool) -> Result
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_smart_reply_setting(
+    app: AppHandle,
+    preferences: settings::SmartReplySettings,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.smart_reply = preferences;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_transform_mode_setting(app: AppHandle, mode: TransformMode) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.transform_mode = mode;

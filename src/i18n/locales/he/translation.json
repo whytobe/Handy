@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "לחיצה להצעה",
+      "guided_mode": "לחיצה ארוכה להנחיות",
+      "instant": "הוספה מיידית",
+      "preview": "תצוגה של טיוטה אחת",
+      "choices": "בחירה מבין שלוש",
+      "style": "העדפות כתיבה",
+      "tone": "טון",
+      "length": "אורך",
+      "language": "שפת התשובה",
+      "emoji": "אימוג׳י",
+      "greeting": "ברכה",
+      "avoid_commitments": "להתחייב רק לפי בקשתי",
+      "privacy": "ספק הבינה המלאכותית מקבל את ההעדפות האלה עם כל תשובה.",
+      "identity": "השמות ושמות המשתמש שלי",
+      "instructions": "הוראות כתיבה אישיות",
+      "auto": "אוטומטי",
+      "casual": "קליל",
+      "friendly": "ידידותי",
+      "professional": "מקצועי",
+      "natural": "טבעי",
+      "very_short": "קצר מאוד",
+      "short": "קצר",
+      "normal": "רגיל",
+      "detailed": "מפורט",
+      "thai": "תאילנדית",
+      "english": "אנגלית",
+      "never": "אף פעם",
+      "occasionally": "לפעמים",
+      "always": "תמיד"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "איך לתקן את זה",
     "recorderBlocked": "לא ניתן להקליט קיצורים כרגע — Secure Input של macOS חוסם אירועי מקשים. פתור תחילה את אזהרת Secure Input.",
     "dismiss": "התעלם"
+  },
+  "replyPanel": {
+    "sent": "טקסט שנשלח לבינה המלאכותית",
+    "voice": "תמלול קולי",
+    "selected": "טקסט נבחר",
+    "prompt": "הנחיית מערכת",
+    "response": "תשובת המודל",
+    "time": "זמן תגובה",
+    "tokens": "אסימונים",
+    "filtered": "סרגל הצד סונן",
+    "copy": "העתקת דוח עם טקסט השיחה",
+    "drafts": "טיוטות",
+    "inspect": "בדיקה",
+    "truncated": "חלק מטקסט החלון נחתך.",
+    "edit": "עריכת טיוטה",
+    "refine": "לחיצה ממושכת על קיצור התשובה מאפשרת עריכה קולית.",
+    "confirm": "לשלוח לספק הבינה המלאכותית צילום חדש של כל חלון השיחה כולל סרגלי הצד?",
+    "vision": "ניסיון נוסף עם Vision",
+    "regenerate": "יצירה מחדש",
+    "insert": "הוספה"
   }
 }

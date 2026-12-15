@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Appui bref pour suggérer",
+      "guided_mode": "Appui long pour guider",
+      "instant": "Insérer directement",
+      "preview": "Aperçu du brouillon",
+      "choices": "Choisir parmi trois",
+      "style": "Préférences de rédaction",
+      "tone": "Ton",
+      "length": "Longueur",
+      "language": "Langue de réponse",
+      "emoji": "Émojis",
+      "greeting": "Salutation",
+      "avoid_commitments": "Ne prendre d’engagements qu’à ma demande",
+      "privacy": "Votre fournisseur d’IA reçoit ces préférences à chaque réponse.",
+      "identity": "Mes noms et identifiants",
+      "instructions": "Consignes de rédaction personnelles",
+      "auto": "Automatique",
+      "casual": "Décontracté",
+      "friendly": "Amical",
+      "professional": "Professionnel",
+      "natural": "Naturel",
+      "very_short": "Très court",
+      "short": "Court",
+      "normal": "Normal",
+      "detailed": "Détaillé",
+      "thai": "Thaï",
+      "english": "Anglais",
+      "never": "Jamais",
+      "occasionally": "Parfois",
+      "always": "Toujours"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Comment résoudre ce problème",
     "recorderBlocked": "Impossible d'enregistrer un raccourci pour le moment : Secure Input de macOS bloque les événements clavier. Résolvez d'abord l'avertissement Secure Input.",
     "dismiss": "Ignorer"
+  },
+  "replyPanel": {
+    "sent": "Texte envoyé à l’IA",
+    "voice": "Transcription vocale",
+    "selected": "Sélection",
+    "prompt": "Consigne système",
+    "response": "Réponse du modèle",
+    "time": "Temps de réponse",
+    "tokens": "Jetons",
+    "filtered": "Barre latérale filtrée",
+    "copy": "Copier le rapport avec la conversation",
+    "drafts": "Brouillons",
+    "inspect": "Inspecter",
+    "truncated": "Une partie du texte de la fenêtre a été coupée.",
+    "edit": "Modifier le brouillon",
+    "refine": "Maintenez le raccourci de réponse pour ajuster le brouillon à la voix.",
+    "confirm": "Envoyer une nouvelle capture de toute la fenêtre, barres latérales comprises, au fournisseur d’IA ?",
+    "vision": "Réessayer avec Vision",
+    "regenerate": "Régénérer",
+    "insert": "Insérer"
   }
 }

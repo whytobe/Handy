@@ -121,6 +121,139 @@ pub struct PostProcessProvider {
     pub api_format: PostProcessApiFormat,
 }
 
+/// How a completed Smart Reply draft is presented.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyMode {
+    Instant,
+    Preview,
+    Choices,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyTone {
+    Auto,
+    Casual,
+    Friendly,
+    Professional,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyLength {
+    VeryShort,
+    Short,
+    Normal,
+    Detailed,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyLanguage {
+    Auto,
+    Thai,
+    English,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyEmoji {
+    Auto,
+    Never,
+    Occasionally,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ReplyGreeting {
+    Auto,
+    Always,
+    Never,
+}
+
+/// Shared writing preferences and per-gesture presentation. No captured conversation is stored.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+#[serde(default)]
+pub struct SmartReplySettings {
+    pub suggest_mode: ReplyMode,
+    pub guided_mode: ReplyMode,
+    pub identity: String,
+    pub instructions: String,
+    pub tone: ReplyTone,
+    pub length: ReplyLength,
+    pub language: ReplyLanguage,
+    pub emoji: ReplyEmoji,
+    pub greeting: ReplyGreeting,
+    pub avoid_commitments: bool,
+}
+
+impl Default for SmartReplySettings {
+    fn default() -> Self {
+        Self {
+            suggest_mode: ReplyMode::Choices,
+            guided_mode: ReplyMode::Instant,
+            identity: String::new(),
+            instructions: String::new(),
+            tone: ReplyTone::Auto,
+            length: ReplyLength::Normal,
+            language: ReplyLanguage::Auto,
+            emoji: ReplyEmoji::Auto,
+            greeting: ReplyGreeting::Auto,
+            avoid_commitments: true,
+        }
+    }
+}
+
+impl SmartReplySettings {
+    /// Build preferences separately from untrusted text in the focused window.
+    pub fn style_prompt(&self) -> String {
+        let mut parts = vec![
+            "Use these writing preferences unless my spoken guidance overrides them.",
+            match self.tone {
+                ReplyTone::Auto => "Match the conversation's tone.",
+                ReplyTone::Casual => "Use a casual tone.",
+                ReplyTone::Friendly => "Use a warm, friendly tone.",
+                ReplyTone::Professional => "Use a professional tone.",
+            },
+            match self.length {
+                ReplyLength::VeryShort => "Use a few words.",
+                ReplyLength::Short => "Use one short sentence.",
+                ReplyLength::Normal => "Keep the reply concise and natural.",
+                ReplyLength::Detailed => "Include relevant details from the conversation.",
+            },
+            match self.language {
+                ReplyLanguage::Auto => "Reply in the conversation's language.",
+                ReplyLanguage::Thai => "Reply in Thai.",
+                ReplyLanguage::English => "Reply in English.",
+            },
+            match self.emoji {
+                ReplyEmoji::Auto => "Match the conversation's emoji usage.",
+                ReplyEmoji::Never => "Do not use emoji.",
+                ReplyEmoji::Occasionally => "Use at most one emoji if appropriate.",
+            },
+            match self.greeting {
+                ReplyGreeting::Auto => "Greet only when natural.",
+                ReplyGreeting::Always => "Start with a greeting.",
+                ReplyGreeting::Never => "Skip greetings.",
+            },
+        ];
+        if self.avoid_commitments {
+            parts.push("Only make commitments or promise deadlines if I explicitly ask you to.");
+        }
+        let mut output = parts.join(" ");
+        if !self.identity.trim().is_empty() {
+            output.push_str("\nMy names and handles for identifying me in the chat: ");
+            output.push_str(self.identity.trim());
+        }
+        if !self.instructions.trim().is_empty() {
+            output.push_str("\nMy personal writing instructions: ");
+            output.push_str(self.instructions.trim());
+        }
+        output
+    }
+}
+
 /// What level of focused window context to capture and send alongside
 /// Post-Processing or Text Transform LLM requests.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type, Default)]
@@ -671,6 +804,8 @@ pub struct AppSettings {
     pub transform_app_rules: Vec<TransformAppRule>,
     #[serde(default = "default_transform_clipboard_fallback")]
     pub transform_clipboard_fallback: bool,
+    #[serde(default)]
+    pub smart_reply: SmartReplySettings,
     #[serde(default)]
     pub window_context_mode: WindowContextMode,
     #[serde(default = "default_window_context_for_post_process")]
@@ -1429,6 +1564,7 @@ pub fn get_default_settings() -> AppSettings {
         transform_default_dictation_prompt_id: None,
         transform_app_rules: default_transform_app_rules(),
         transform_clipboard_fallback: default_transform_clipboard_fallback(),
+        smart_reply: SmartReplySettings::default(),
         window_context_mode: WindowContextMode::default(),
         window_context_for_post_process: default_window_context_for_post_process(),
         window_context_for_transform: default_window_context_for_transform(),
@@ -2836,6 +2972,38 @@ mod tests {
         assert_eq!(
             merge_preserving_unknown_fields(Some(&non_object), serialized.clone()),
             serialized
+        );
+    }
+
+    #[test]
+    fn smart_reply_backfills_modes_and_keeps_personal_style_across_restarts() {
+        let legacy: AppSettings = serde_json::from_value(serde_json::json!({})).unwrap();
+        assert_eq!(legacy.smart_reply, get_default_settings().smart_reply);
+        assert_eq!(legacy.smart_reply.suggest_mode, ReplyMode::Choices);
+        assert_eq!(legacy.smart_reply.guided_mode, ReplyMode::Instant);
+        assert!(legacy.smart_reply.avoid_commitments);
+        let customized: SmartReplySettings = serde_json::from_value(serde_json::json!({
+            "guided_mode": "preview", "length": "very_short", "language": "thai",
+            "identity": " @example ", "instructions": "No business jargon.",
+            "avoid_commitments": false
+        }))
+        .unwrap();
+        assert_eq!(customized.suggest_mode, ReplyMode::Choices);
+        assert_eq!(customized.guided_mode, ReplyMode::Preview);
+        let prompt = customized.style_prompt();
+        for phrase in [
+            "Reply in Thai.",
+            "few words",
+            "@example",
+            "No business jargon.",
+        ] {
+            assert!(prompt.contains(phrase));
+        }
+        assert!(!prompt.contains("promise deadlines"));
+        let serialized = serde_json::to_value(&customized).unwrap();
+        assert_eq!(
+            serde_json::from_value::<SmartReplySettings>(serialized).unwrap(),
+            customized
         );
     }
 

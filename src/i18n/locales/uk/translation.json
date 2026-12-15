@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "Натиснути для підказки",
+      "guided_mode": "Утримувати для вказівок",
+      "instant": "Вставити одразу",
+      "preview": "Показати чернетку",
+      "choices": "Вибрати з трьох",
+      "style": "Стиль письма",
+      "tone": "Тон",
+      "length": "Довжина",
+      "language": "Мова відповіді",
+      "emoji": "Емодзі",
+      "greeting": "Привітання",
+      "avoid_commitments": "Обіцяти лише на моє прохання",
+      "privacy": "Ці налаштування передаються постачальнику ШІ під час кожної відповіді.",
+      "identity": "Мої імена та псевдоніми",
+      "instructions": "Особисті вказівки щодо стилю",
+      "auto": "Автоматично",
+      "casual": "Невимушений",
+      "friendly": "Дружній",
+      "professional": "Діловий",
+      "natural": "Природний",
+      "very_short": "Дуже стисло",
+      "short": "Стисло",
+      "normal": "Звичайно",
+      "detailed": "Докладно",
+      "thai": "Тайська",
+      "english": "Англійська",
+      "never": "Ніколи",
+      "occasionally": "Іноді",
+      "always": "Завжди"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "Як це виправити",
     "recorderBlocked": "Зараз неможливо записати комбінацію — Secure Input у macOS блокує події клавіш. Спершу усуньте попередження про Secure Input.",
     "dismiss": "Приховати"
+  },
+  "replyPanel": {
+    "sent": "Текст для ШІ",
+    "voice": "Розшифровка мовлення",
+    "selected": "Виділений текст",
+    "prompt": "Системна інструкція",
+    "response": "Відповідь моделі",
+    "time": "Час відповіді",
+    "tokens": "Токени",
+    "filtered": "Бічну панель виключено",
+    "copy": "Копіювати звіт із текстом чату",
+    "drafts": "Чернетки",
+    "inspect": "Деталі",
+    "truncated": "Частину тексту вікна обрізано.",
+    "edit": "Змінити чернетку",
+    "refine": "Утримуйте клавіші відповіді для голосового редагування чернетки.",
+    "confirm": "Надіслати постачальнику ШІ новий знімок усього вікна чату з бічними панелями?",
+    "vision": "Повторити з Vision",
+    "regenerate": "Згенерувати ще раз",
+    "insert": "Вставити"
   }
 }

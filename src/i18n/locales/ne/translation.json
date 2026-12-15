@@ -1046,6 +1046,37 @@
         "sharedNote": "Text Transform shares your AI provider, API key, and model with Post Processing."
       }
     },
+    "replyPreferences": {
+      "suggest_mode": "सुझावका लागि थिच्नुहोस्",
+      "guided_mode": "निर्देशन दिन थिचिराख्नुहोस्",
+      "instant": "तुरुन्त राख्नुहोस्",
+      "preview": "एउटा मस्यौदा हेर्नुहोस्",
+      "choices": "तीनमध्ये छान्नुहोस्",
+      "style": "लेखन प्राथमिकताहरू",
+      "tone": "शैली",
+      "length": "लम्बाइ",
+      "language": "जवाफको भाषा",
+      "emoji": "इमोजी",
+      "greeting": "अभिवादन",
+      "avoid_commitments": "मैले भनेमा मात्र वाचा गर्नुहोस्",
+      "privacy": "हरेक जवाफका लागि यी प्राथमिकताहरू AI प्रदायकलाई पठाइन्छ।",
+      "identity": "मेरा नाम र प्रयोगकर्ता नामहरू",
+      "instructions": "व्यक्तिगत लेखन निर्देशन",
+      "auto": "स्वचालित",
+      "casual": "अनौपचारिक",
+      "friendly": "मैत्रीपूर्ण",
+      "professional": "व्यावसायिक",
+      "natural": "स्वाभाविक",
+      "very_short": "धेरै छोटो",
+      "short": "छोटो",
+      "normal": "सामान्य",
+      "detailed": "विस्तृत",
+      "thai": "थाई",
+      "english": "अङ्ग्रेजी",
+      "never": "कहिल्यै होइन",
+      "occasionally": "कहिलेकाहीँ",
+      "always": "सधैँ"
+    },
     "windowContext": {
       "title": "Focused Window Context",
       "sharedNote": "Focused Window Context settings are shared between Post Processing and Text Transform.",
@@ -1208,5 +1239,25 @@
     "learnMore": "यसलाई कसरी ठिक गर्ने",
     "recorderBlocked": "अहिले सर्टकट रेकर्ड गर्न सकिँदैन — macOS Secure Input ले कुञ्जी इभेन्टहरू रोकिरहेको छ। पहिले Secure Input चेतावनी समाधान गर्नुहोस्।",
     "dismiss": "हटाउनुहोस्"
+  },
+  "replyPanel": {
+    "sent": "AI लाई पठाइएको पाठ",
+    "voice": "आवाजको प्रतिलिपि",
+    "selected": "छानिएको पाठ",
+    "prompt": "प्रणाली निर्देशन",
+    "response": "मोडेलको जवाफ",
+    "time": "प्रतिक्रिया समय",
+    "tokens": "टोकन",
+    "filtered": "साइडबार हटाइयो",
+    "copy": "च्याटसहित रिपोर्ट प्रतिलिपि गर्नुहोस्",
+    "drafts": "मस्यौदा",
+    "inspect": "जाँच",
+    "truncated": "झ्यालको केही पाठ काटियो।",
+    "edit": "मस्यौदा सम्पादन",
+    "refine": "बोलेर सम्पादन गर्न जवाफको सर्टकट थिचिराख्नुहोस्।",
+    "confirm": "साइडबारसहित पूरै च्याट झ्यालको नयाँ स्क्रिनसट AI प्रदायकलाई पठाउने हो?",
+    "vision": "Vision बाट फेरि प्रयास",
+    "regenerate": "फेरि बनाउनुहोस्",
+    "insert": "घुसाउनुहोस्"
   }
 }

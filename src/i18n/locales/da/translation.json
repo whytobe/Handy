@@ -1075,7 +1075,17 @@
       "english": "Engelsk",
       "never": "Aldrig",
       "occasionally": "Nogle gange",
-      "always": "Altid"
+      "always": "Altid",
+      "role": "Min rolle",
+      "background": "Baggrund",
+      "profiles": "Kontekstprofiler",
+      "name": "Unikt profilnavn",
+      "bundle_id": "Appens bundle-id",
+      "window_title": "Vinduestitel indeholder",
+      "contacts": "Personer og relationer",
+      "manual": "Manuel",
+      "removeProfile": "Slet “{{name}}”?",
+      "profileHint": "Vælg en app for automatisk valg, eller lad feltet være tomt for manuelt valg. Tomme skrivefelter bruger de globale indstillinger."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Afvis"
   },
   "replyPanel": {
+    "profile": "Kontekst",
+    "global": "Global",
+    "as": "Svar som",
+    "to": "Svar til",
+    "everyone": "Alle",
+    "customTarget": "Indtast et navn…",
+    "uncertain": "Det er uklart, hvem der taler. Tjek modtageren.",
+    "attribution": "Oplysninger om taler og modtager",
     "sent": "Tekst sendt til AI",
     "voice": "Transskription",
     "selected": "Markeret tekst",

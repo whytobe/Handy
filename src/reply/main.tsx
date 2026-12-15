@@ -27,6 +27,7 @@ import {
   syncThemeFromSettings,
 } from "@/lib/utils/theme";
 import { commands, type ReplyState, type Theme } from "@/bindings";
+import { ReplyAttribution, type AttributionAction } from "./ReplyAttribution";
 import "@/App.css";
 import "@/i18n";
 
@@ -34,14 +35,21 @@ applyTheme(getStoredTheme());
 void syncThemeFromSettings();
 void listen<Theme>("theme-changed", ({ payload }) => applyTheme(payload));
 
-type Action = "select" | "insert" | "retry" | "vision" | "close";
+type Action =
+  | AttributionAction
+  | "select"
+  | "insert"
+  | "retry"
+  | "vision"
+  | "close";
 const nameKey = "settings.general.shortcut.bindings.smart_reply.name";
 
 function Inspector({ state }: { state: ReplyState }) {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState<boolean | null>(null);
-  const { image, drafts: _drafts, ...report } = state;
+  const { image, drafts: _drafts, profile_names: _profiles, ...report } = state;
   const sections = [
+    [t("replyPanel.attribution"), state.attribution],
     [t("replyPanel.sent"), state.sent],
     [t("replyPanel.voice"), state.transcript],
     [t("replyPanel.selected"), state.selected],
@@ -135,7 +143,7 @@ function ReplyPanel({
   refresh,
 }: {
   state: ReplyState;
-  refresh: () => void;
+  refresh: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [drafts, setDrafts] = useState(state.drafts);
@@ -161,6 +169,10 @@ function ReplyPanel({
   }
   useEffect(() => {
     if (
+      state.profile_index !== previous.current.profile_index ||
+      state.reply_as !== previous.current.reply_as ||
+      state.reply_to !== previous.current.reply_to ||
+      state.manual_target !== previous.current.manual_target ||
       (!state.error && state.response !== previous.current.response) ||
       state.drafts.some((text, i) => text !== previous.current.drafts[i]) ||
       state.drafts.length !== previous.current.drafts.length ||
@@ -189,7 +201,7 @@ function ReplyPanel({
         setFailed(true);
         return;
       }
-      if (action !== "select") refresh();
+      if (action !== "select") await refresh();
     } catch {
       setFailed(true);
     } finally {
@@ -212,6 +224,11 @@ function ReplyPanel({
   useEffect(() => {
     function key(event: KeyboardEvent) {
       if (event.isComposing || event.defaultPrevented) return;
+      if (
+        event.target instanceof HTMLSelectElement ||
+        event.target instanceof HTMLInputElement
+      )
+        return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (confirm) setConfirm(false);
@@ -293,6 +310,7 @@ function ReplyPanel({
         key={String(inspect)}
         className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3"
       >
+        <ReplyAttribution state={state} busy={busy || confirm} change={run} />
         {state.truncated && (
           <p className="flex items-center gap-2 rounded-control bg-warning-wash px-3 py-2 text-label">
             <TriangleAlert size={15} className="shrink-0 text-warning" />

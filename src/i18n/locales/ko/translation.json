@@ -1075,7 +1075,17 @@
       "english": "영어",
       "never": "사용 안 함",
       "occasionally": "가끔",
-      "always": "항상"
+      "always": "항상",
+      "role": "내 역할",
+      "background": "배경 정보",
+      "profiles": "맥락 프로필",
+      "name": "고유한 프로필 이름",
+      "bundle_id": "앱 번들 ID",
+      "window_title": "창 제목에 포함된 문구",
+      "contacts": "인물과 관계",
+      "manual": "수동",
+      "removeProfile": "‘{{name}}’을 삭제할까요?",
+      "profileHint": "자동 선택하려면 앱을 지정하고 수동 선택하려면 비워 두세요. 비어 있는 작성 항목에는 공통 설정이 적용됩니다."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "닫기"
   },
   "replyPanel": {
+    "profile": "맥락",
+    "global": "공통",
+    "as": "답장할 이름",
+    "to": "답장 대상",
+    "everyone": "모두",
+    "customTarget": "이름 입력…",
+    "uncertain": "화자가 불분명합니다. 수신자를 확인하세요.",
+    "attribution": "화자 및 수신자 정보",
     "sent": "AI에 보낸 텍스트",
     "voice": "음성 기록",
     "selected": "선택한 텍스트",

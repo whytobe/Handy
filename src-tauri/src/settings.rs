@@ -172,10 +172,33 @@ pub enum ReplyGreeting {
     Never,
 }
 
+/// A user-authored context. Empty app IDs are manual-only.
+#[derive(Serialize, Deserialize, Default, Clone, PartialEq, Eq, Type)]
+#[serde(default)]
+pub struct ReplyProfile {
+    pub name: String,
+    pub bundle_id: String,
+    pub window_title: String,
+    pub identity: String,
+    pub role: String,
+    pub background: String,
+    pub contacts: String,
+    pub instructions: String,
+}
+
+impl fmt::Debug for ReplyProfile {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ReplyProfile([redacted])")
+    }
+}
+
 /// Shared writing preferences and per-gesture presentation. No captured conversation is stored.
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Type)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Type)]
 #[serde(default)]
 pub struct SmartReplySettings {
+    pub role: String,
+    pub background: String,
+    pub profiles: Vec<ReplyProfile>,
     pub suggest_mode: ReplyMode,
     pub guided_mode: ReplyMode,
     pub identity: String,
@@ -191,6 +214,9 @@ pub struct SmartReplySettings {
 impl Default for SmartReplySettings {
     fn default() -> Self {
         Self {
+            role: String::new(),
+            background: String::new(),
+            profiles: Vec::new(),
             suggest_mode: ReplyMode::Choices,
             guided_mode: ReplyMode::Instant,
             identity: String::new(),
@@ -205,7 +231,77 @@ impl Default for SmartReplySettings {
     }
 }
 
+impl fmt::Debug for SmartReplySettings {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SmartReplySettings")
+            .field("suggest_mode", &self.suggest_mode)
+            .field("guided_mode", &self.guided_mode)
+            .field("profile_count", &self.profiles.len())
+            .finish_non_exhaustive()
+    }
+}
+
 impl SmartReplySettings {
+    /// Resolve rules locally. A title-specific match beats an app-wide rule.
+    /// Ties fall back to global preferences rather than sharing the wrong context.
+    pub fn matching_profile(&self, bundle_id: &str, window_title: &str) -> Option<usize> {
+        if bundle_id.trim().is_empty() {
+            return None;
+        }
+        let title = window_title.to_lowercase();
+        let mut best = None;
+        let mut has_specific = false;
+        let mut ambiguous = false;
+        for (index, profile) in self.profiles.iter().enumerate() {
+            if !profile
+                .bundle_id
+                .trim()
+                .eq_ignore_ascii_case(bundle_id.trim())
+            {
+                continue;
+            }
+            let pattern = profile.window_title.trim().to_lowercase();
+            let specific = !pattern.is_empty();
+            if (specific && !title.contains(&pattern)) || (!specific && has_specific) {
+                continue;
+            }
+            if best.is_some() && has_specific == specific {
+                ambiguous = true;
+            } else {
+                best = Some(index);
+                has_specific = specific;
+                ambiguous = false;
+            }
+        }
+        best.filter(|_| !ambiguous)
+    }
+
+    /// Build only the effective writing preferences. Never include matching rules,
+    /// profile names, or other profiles in a model request.
+    pub fn for_profile(&self, index: Option<usize>) -> Self {
+        let mut effective = self.clone();
+        effective.profiles = Vec::new();
+        if let Some(profile) = index.and_then(|i| self.profiles.get(i)) {
+            for (value, global) in [
+                (&profile.identity, &mut effective.identity),
+                (&profile.role, &mut effective.role),
+                (&profile.background, &mut effective.background),
+                (&profile.instructions, &mut effective.instructions),
+            ] {
+                if !value.trim().is_empty() {
+                    global.clone_from(value);
+                }
+            }
+            if !profile.contacts.trim().is_empty() {
+                effective
+                    .background
+                    .push_str("\nPeople and relationships: ");
+                effective.background.push_str(profile.contacts.trim());
+            }
+        }
+        effective
+    }
+
     /// Build preferences separately from untrusted text in the focused window.
     pub fn style_prompt(&self) -> String {
         let mut parts = vec![
@@ -245,6 +341,14 @@ impl SmartReplySettings {
         if !self.identity.trim().is_empty() {
             output.push_str("\nMy names and handles for identifying me in the chat: ");
             output.push_str(self.identity.trim());
+        }
+        if !self.role.trim().is_empty() {
+            output.push_str("\nMy role (private context): ");
+            output.push_str(self.role.trim());
+        }
+        if !self.background.trim().is_empty() {
+            output.push_str("\nPrivate background for interpreting the conversation. Do not repeat it in the reply: ");
+            output.push_str(self.background.trim());
         }
         if !self.instructions.trim().is_empty() {
             output.push_str("\nMy personal writing instructions: ");
@@ -2973,6 +3077,47 @@ mod tests {
             merge_preserving_unknown_fields(Some(&non_object), serialized.clone()),
             serialized
         );
+    }
+
+    #[test]
+    fn smart_reply_only_selects_unambiguous_local_profiles() {
+        let mut prefs: SmartReplySettings = serde_json::from_value(serde_json::json!({
+            "identity": "Global Name", "role": "Analyst", "instructions": "Use short sentences",
+            "profiles": [
+                {"name":"Manual","identity":"private"},
+                {"name":"Team","bundle_id":"org.chat","identity":"team-only"},
+                {"name":"Work","bundle_id":"org.chat","window_title":"Project","identity":"work-only","contacts":"Sky is a client","background":"Team A"}
+            ]
+        })).unwrap();
+        assert_eq!(prefs.matching_profile("", "Project"), None);
+        assert_eq!(prefs.matching_profile("org.chat.other", "Project"), None);
+        assert_eq!(prefs.matching_profile("org.chat", "General"), Some(1));
+        assert_eq!(
+            prefs.matching_profile("ORG.CHAT", "My project room"),
+            Some(2)
+        );
+        let work = prefs.for_profile(Some(2));
+        assert!(work.profiles.is_empty());
+        let prompt = work.style_prompt();
+        for expected in [
+            "work-only",
+            "Team A",
+            "Sky is a client",
+            "Analyst",
+            "Use short sentences",
+        ] {
+            assert!(prompt.contains(expected));
+        }
+        for hidden in ["Global Name", "team-only", "org.chat", "Project"] {
+            assert!(!prompt.contains(hidden));
+        }
+        assert_eq!(prefs.for_profile(Some(0)).identity, "private");
+        assert!(!prefs.for_profile(None).style_prompt().contains("team-only"));
+        assert!(!format!("{prefs:?}").contains("Global Name"));
+        assert!(!format!("{:?}", prefs.profiles).contains("work-only"));
+        prefs.profiles.push(prefs.profiles[2].clone());
+        assert_eq!(prefs.matching_profile("org.chat", "Project"), None);
+        assert_eq!(prefs.matching_profile("org.chat", "General"), Some(1));
     }
 
     #[test]

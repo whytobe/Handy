@@ -1075,7 +1075,17 @@
       "english": "Angielski",
       "never": "Nigdy",
       "occasionally": "Czasami",
-      "always": "Zawsze"
+      "always": "Zawsze",
+      "role": "Moja rola",
+      "background": "Kontekst",
+      "profiles": "Profile kontekstu",
+      "name": "Unikalna nazwa profilu",
+      "bundle_id": "Identyfikator pakietu aplikacji",
+      "window_title": "Tytuł okna zawiera",
+      "contacts": "Osoby i relacje",
+      "manual": "Ręcznie",
+      "removeProfile": "Usunąć „{{name}}”?",
+      "profileHint": "Wybierz aplikację dla automatycznego dopasowania lub pozostaw puste, aby wybierać ręcznie. Puste pola pisania używają ustawień globalnych."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Odrzuć"
   },
   "replyPanel": {
+    "profile": "Kontekst",
+    "global": "Ogólny",
+    "as": "Odpowiedz jako",
+    "to": "Odbiorca",
+    "everyone": "Wszyscy",
+    "customTarget": "Wpisz imię…",
+    "uncertain": "Nie wiadomo, kto mówi. Sprawdź odbiorcę.",
+    "attribution": "Dane rozmówcy i odbiorcy",
     "sent": "Tekst wysłany do AI",
     "voice": "Transkrypcja",
     "selected": "Zaznaczony tekst",

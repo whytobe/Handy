@@ -1075,7 +1075,17 @@
       "english": "Angol",
       "never": "Soha",
       "occasionally": "Néha",
-      "always": "Mindig"
+      "always": "Mindig",
+      "role": "Szerepem",
+      "background": "Háttér",
+      "profiles": "Környezeti profilok",
+      "name": "Egyedi profilnév",
+      "bundle_id": "App csomagazonosítója",
+      "window_title": "Ablakcím tartalmazza",
+      "contacts": "Személyek és kapcsolatok",
+      "manual": "Kézi",
+      "removeProfile": "Törli a(z) „{{name}}” profilt?",
+      "profileHint": "Az automatikus kiválasztáshoz válasszon alkalmazást, kézihez hagyja üresen. Az üres írási mezők a globális beállításokat használják."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Elrejtés"
   },
   "replyPanel": {
+    "profile": "Környezet",
+    "global": "Globális",
+    "as": "Válasz mint",
+    "to": "Címzett",
+    "everyone": "Mindenki",
+    "customTarget": "Név megadása…",
+    "uncertain": "Nem egyértelmű, ki beszél. Ellenőrizd a címzettet.",
+    "attribution": "A beszélő és a címzett adatai",
     "sent": "MI-nek küldött szöveg",
     "voice": "Beszédátirat",
     "selected": "Kijelölt szöveg",

@@ -1075,7 +1075,17 @@
       "english": "Engelska",
       "never": "Aldrig",
       "occasionally": "Ibland",
-      "always": "Alltid"
+      "always": "Alltid",
+      "role": "Min roll",
+      "background": "Bakgrund",
+      "profiles": "Kontextprofiler",
+      "name": "Unikt profilnamn",
+      "bundle_id": "Appens paket-ID",
+      "window_title": "Fönstertiteln innehåller",
+      "contacts": "Personer och relationer",
+      "manual": "Manuellt",
+      "removeProfile": "Ta bort ”{{name}}”?",
+      "profileHint": "Välj en app för automatiskt val eller lämna tomt för manuellt val. Tomma skrivfält använder de globala inställningarna."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Avfärda"
   },
   "replyPanel": {
+    "profile": "Sammanhang",
+    "global": "Globalt",
+    "as": "Svara som",
+    "to": "Svara till",
+    "everyone": "Alla",
+    "customTarget": "Ange ett namn…",
+    "uncertain": "Det är oklart vem som talar. Kontrollera mottagaren.",
+    "attribution": "Uppgifter om talare och mottagare",
     "sent": "Text till AI",
     "voice": "Avskrift",
     "selected": "Markerad text",

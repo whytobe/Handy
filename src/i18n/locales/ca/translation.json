@@ -1075,7 +1075,17 @@
       "english": "Anglès",
       "never": "Mai",
       "occasionally": "De vegades",
-      "always": "Sempre"
+      "always": "Sempre",
+      "role": "El meu rol",
+      "background": "Context",
+      "profiles": "Perfils de context",
+      "name": "Nom únic del perfil",
+      "bundle_id": "ID del paquet de l’app",
+      "window_title": "El títol conté",
+      "contacts": "Persones i relacions",
+      "manual": "Manual",
+      "removeProfile": "Vols suprimir «{{name}}»?",
+      "profileHint": "Tria una app per a la selecció automàtica o deixa el camp buit per triar manualment. Els camps de redacció buits fan servir les preferències globals."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Descarta"
   },
   "replyPanel": {
+    "profile": "Context",
+    "global": "Global",
+    "as": "Respon com a",
+    "to": "Respon a",
+    "everyone": "Tothom",
+    "customTarget": "Introdueix un nom…",
+    "uncertain": "No és clar qui parla. Comprova el destinatari.",
+    "attribution": "Detalls de qui parla i del destinatari",
     "sent": "Text enviat a la IA",
     "voice": "Transcripció de veu",
     "selected": "Text seleccionat",

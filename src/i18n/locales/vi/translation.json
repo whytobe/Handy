@@ -1075,7 +1075,17 @@
       "english": "Tiếng Anh",
       "never": "Không bao giờ",
       "occasionally": "Thỉnh thoảng",
-      "always": "Luôn luôn"
+      "always": "Luôn luôn",
+      "role": "Vai trò của tôi",
+      "background": "Thông tin nền",
+      "profiles": "Hồ sơ ngữ cảnh",
+      "name": "Tên hồ sơ duy nhất",
+      "bundle_id": "ID gói ứng dụng",
+      "window_title": "Tiêu đề cửa sổ chứa",
+      "contacts": "Người và mối quan hệ",
+      "manual": "Thủ công",
+      "removeProfile": "Xóa “{{name}}”?",
+      "profileHint": "Chọn ứng dụng để tự động khớp hoặc để trống để chọn thủ công. Các trường viết để trống dùng thiết lập chung."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Bỏ qua"
   },
   "replyPanel": {
+    "profile": "Ngữ cảnh",
+    "global": "Chung",
+    "as": "Trả lời với tên",
+    "to": "Trả lời cho",
+    "everyone": "Mọi người",
+    "customTarget": "Nhập tên…",
+    "uncertain": "Chưa rõ người nói. Hãy kiểm tra người nhận.",
+    "attribution": "Chi tiết người nói và người nhận",
     "sent": "Văn bản gửi cho AI",
     "voice": "Bản chép lời",
     "selected": "Văn bản đã chọn",

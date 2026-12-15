@@ -1075,7 +1075,17 @@
       "english": "英語",
       "never": "使わない",
       "occasionally": "時々",
-      "always": "常に"
+      "always": "常に",
+      "role": "自分の役割",
+      "background": "背景情報",
+      "profiles": "コンテキストプロファイル",
+      "name": "重複しないプロファイル名",
+      "bundle_id": "アプリのバンドルID",
+      "window_title": "ウィンドウのタイトルに含む文字列",
+      "contacts": "人物と関係",
+      "manual": "手動",
+      "removeProfile": "「{{name}}」を削除しますか？",
+      "profileHint": "自動選択するにはアプリを指定し、手動で選ぶ場合は空欄にします。空欄の文章設定には共通設定が適用されます。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "閉じる"
   },
   "replyPanel": {
+    "profile": "コンテキスト",
+    "global": "共通",
+    "as": "返信者",
+    "to": "返信先",
+    "everyone": "全員",
+    "customTarget": "名前を入力…",
+    "uncertain": "発言者が不明です。返信先を確認してください。",
+    "attribution": "発言者と返信先の詳細",
     "sent": "AI に送ったテキスト",
     "voice": "音声の文字起こし",
     "selected": "選択したテキスト",

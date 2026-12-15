@@ -1075,7 +1075,17 @@
       "english": "Angličtina",
       "never": "Nikdy",
       "occasionally": "Občas",
-      "always": "Vždy"
+      "always": "Vždy",
+      "role": "Moje role",
+      "background": "Kontext",
+      "profiles": "Kontextové profily",
+      "name": "Jedinečný název profilu",
+      "bundle_id": "ID balíčku aplikace",
+      "window_title": "Název okna obsahuje",
+      "contacts": "Osoby a vztahy",
+      "manual": "Ručně",
+      "removeProfile": "Smazat „{{name}}“?",
+      "profileHint": "Pro automatický výběr zvolte aplikaci. Pro ruční výběr ponechte prázdné. Prázdná pole pro psaní použijí globální nastavení."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Zavřít"
   },
   "replyPanel": {
+    "profile": "Kontext",
+    "global": "Globální",
+    "as": "Odpovědět jako",
+    "to": "Komu",
+    "everyone": "Všichni",
+    "customTarget": "Zadejte jméno…",
+    "uncertain": "Mluvčí není jasný. Zkontrolujte příjemce.",
+    "attribution": "Údaje o mluvčím a příjemci",
     "sent": "Text odeslaný AI",
     "voice": "Přepis hlasu",
     "selected": "Vybraný text",

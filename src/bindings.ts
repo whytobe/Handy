@@ -1645,7 +1645,11 @@ export type ReplyLength = "very_short" | "short" | "normal" | "detailed"
  * How a completed Smart Reply draft is presented.
  */
 export type ReplyMode = "instant" | "preview" | "choices"
-export type ReplyState = { id: number; drafts: string[]; busy: boolean; error: boolean; app: string; mode: WindowContextMode; model: string; provider: string; ax: string; ocr: string; selected: string; sent: string; transcript: string; prompt: string; response: string; elapsed_ms: number; truncated: boolean; sidebar_filtered: boolean; screenshot: boolean; can_retry_vision: boolean; image: string | null; tokens: number | null }
+/**
+ * A user-authored context. Empty app IDs are manual-only.
+ */
+export type ReplyProfile = { name: string; bundle_id: string; window_title: string; identity: string; role: string; background: string; contacts: string; instructions: string }
+export type ReplyState = { profile_names: string[]; profile_index: number | null; aliases: string[]; reply_as: string; reply_to: string; candidates: string[]; target_message: string; uncertain: boolean; attribution: string; manual_target: boolean; id: number; drafts: string[]; busy: boolean; error: boolean; app: string; mode: WindowContextMode; model: string; provider: string; ax: string; ocr: string; selected: string; sent: string; transcript: string; prompt: string; response: string; elapsed_ms: number; truncated: boolean; sidebar_filtered: boolean; screenshot: boolean; can_retry_vision: boolean; image: string | null; tokens: number | null }
 export type ReplyTone = "auto" | "casual" | "friendly" | "professional"
 /**
  * A retired ONNX model found on disk.
@@ -1721,7 +1725,7 @@ hf_token: string }
 /**
  * Shared writing preferences and per-gesture presentation. No captured conversation is stored.
  */
-export type SmartReplySettings = { suggest_mode: ReplyMode; guided_mode: ReplyMode; identity: string; instructions: string; tone: ReplyTone; length: ReplyLength; language: ReplyLanguage; emoji: ReplyEmoji; greeting: ReplyGreeting; avoid_commitments: boolean }
+export type SmartReplySettings = { role: string; background: string; profiles: ReplyProfile[]; suggest_mode: ReplyMode; guided_mode: ReplyMode; identity: string; instructions: string; tone: ReplyTone; length: ReplyLength; language: ReplyLanguage; emoji: ReplyEmoji; greeting: ReplyGreeting; avoid_commitments: boolean }
 export type SoundTheme = "marimba" | "pop" | "custom"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.

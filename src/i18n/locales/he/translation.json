@@ -1075,7 +1075,17 @@
       "english": "אנגלית",
       "never": "אף פעם",
       "occasionally": "לפעמים",
-      "always": "תמיד"
+      "always": "תמיד",
+      "role": "התפקיד שלי",
+      "background": "רקע",
+      "profiles": "פרופילי הקשר",
+      "name": "שם פרופיל ייחודי",
+      "bundle_id": "מזהה חבילת היישום",
+      "window_title": "כותרת החלון מכילה",
+      "contacts": "אנשים וקשרים",
+      "manual": "ידני",
+      "removeProfile": "למחוק את ״{{name}}״?",
+      "profileHint": "בחרו יישום להתאמה אוטומטית או השאירו ריק לבחירה ידנית. שדות כתיבה ריקים משתמשים בהעדפות הכלליות."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "התעלם"
   },
   "replyPanel": {
+    "profile": "הקשר",
+    "global": "כללי",
+    "as": "מענה בשם",
+    "to": "מענה אל",
+    "everyone": "כולם",
+    "customTarget": "הזנת שם…",
+    "uncertain": "לא ברור מי מדבר. יש לבדוק את הנמען.",
+    "attribution": "פרטי הדובר והנמען",
     "sent": "טקסט שנשלח לבינה המלאכותית",
     "voice": "תמלול קולי",
     "selected": "טקסט נבחר",

@@ -1075,7 +1075,17 @@
       "english": "英語",
       "never": "從不",
       "occasionally": "偶爾",
-      "always": "一律"
+      "always": "一律",
+      "role": "我的角色",
+      "background": "背景資訊",
+      "profiles": "情境設定檔",
+      "name": "不重複的設定檔名稱",
+      "bundle_id": "應用程式套件 ID",
+      "window_title": "視窗標題包含",
+      "contacts": "人物與關係",
+      "manual": "手動",
+      "removeProfile": "刪除「{{name}}」？",
+      "profileHint": "選擇應用程式以自動比對，留空則手動選擇。空白的寫作欄位沿用全域偏好設定。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "關閉"
   },
   "replyPanel": {
+    "profile": "情境",
+    "global": "全域",
+    "as": "回覆身分",
+    "to": "回覆給",
+    "everyone": "所有人",
+    "customTarget": "輸入姓名…",
+    "uncertain": "發言者不明確，請確認收件者。",
+    "attribution": "發言者與收件者詳細資料",
     "sent": "傳送給 AI 的文字",
     "voice": "語音轉錄",
     "selected": "已選文字",

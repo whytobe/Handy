@@ -1075,7 +1075,17 @@
       "english": "İngilizce",
       "never": "Asla",
       "occasionally": "Bazen",
-      "always": "Her zaman"
+      "always": "Her zaman",
+      "role": "Rolüm",
+      "background": "Arka plan",
+      "profiles": "Bağlam profilleri",
+      "name": "Benzersiz profil adı",
+      "bundle_id": "Uygulama paket kimliği",
+      "window_title": "Pencere başlığı şunu içerir",
+      "contacts": "Kişiler ve ilişkiler",
+      "manual": "Elle",
+      "removeProfile": "“{{name}}” silinsin mi?",
+      "profileHint": "Otomatik seçim için uygulama seçin, elle seçim için boş bırakın. Boş yazım alanları genel tercihleri kullanır."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Kapat"
   },
   "replyPanel": {
+    "profile": "Bağlam",
+    "global": "Genel",
+    "as": "Yanıtlayan",
+    "to": "Alıcı",
+    "everyone": "Herkes",
+    "customTarget": "Ad girin…",
+    "uncertain": "Kimin konuştuğu belirsiz. Alıcıyı kontrol edin.",
+    "attribution": "Konuşan ve alıcı bilgileri",
     "sent": "AI'ya gönderilen metin",
     "voice": "Ses dökümü",
     "selected": "Seçili metin",

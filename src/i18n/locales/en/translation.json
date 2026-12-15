@@ -1075,7 +1075,17 @@
       "english": "English",
       "never": "Never",
       "occasionally": "Occasionally",
-      "always": "Always"
+      "always": "Always",
+      "role": "My role",
+      "background": "Background",
+      "profiles": "Context profiles",
+      "name": "Unique profile name",
+      "bundle_id": "App bundle ID",
+      "window_title": "Window title contains",
+      "contacts": "People and relationships",
+      "manual": "Manual",
+      "removeProfile": "Delete “{{name}}”?",
+      "profileHint": "Choose an app for automatic matching. Leave it blank for manual selection. Empty writing fields use global preferences."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Dismiss"
   },
   "replyPanel": {
+    "profile": "Context",
+    "global": "Global",
+    "as": "Reply as",
+    "to": "Reply to",
+    "everyone": "Everyone",
+    "customTarget": "Enter a name…",
+    "uncertain": "Check the recipient. The speaker is unclear.",
+    "attribution": "Speaker and recipient details",
     "sent": "Text sent to AI",
     "voice": "Voice transcript",
     "selected": "Selected text",

@@ -1075,7 +1075,17 @@
       "english": "Engels",
       "never": "Nooit",
       "occasionally": "Soms",
-      "always": "Altijd"
+      "always": "Altijd",
+      "role": "Mijn rol",
+      "background": "Achtergrond",
+      "profiles": "Contextprofielen",
+      "name": "Unieke profielnaam",
+      "bundle_id": "Bundel-ID van app",
+      "window_title": "Venstertitel bevat",
+      "contacts": "Personen en relaties",
+      "manual": "Handmatig",
+      "removeProfile": "‘{{name}}’ verwijderen?",
+      "profileHint": "Kies een app voor automatische selectie of laat dit leeg om zelf te kiezen. Lege schrijfvelden gebruiken de algemene voorkeuren."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Sluiten"
   },
   "replyPanel": {
+    "profile": "Context",
+    "global": "Algemeen",
+    "as": "Antwoorden als",
+    "to": "Antwoorden aan",
+    "everyone": "Iedereen",
+    "customTarget": "Voer een naam in…",
+    "uncertain": "Het is onduidelijk wie spreekt. Controleer de ontvanger.",
+    "attribution": "Gegevens van spreker en ontvanger",
     "sent": "Tekst naar AI",
     "voice": "Spraaktranscript",
     "selected": "Geselecteerde tekst",

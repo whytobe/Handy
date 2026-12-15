@@ -1075,7 +1075,17 @@
       "english": "英语",
       "never": "从不",
       "occasionally": "偶尔",
-      "always": "始终"
+      "always": "始终",
+      "role": "我的角色",
+      "background": "背景信息",
+      "profiles": "上下文配置",
+      "name": "唯一的配置名称",
+      "bundle_id": "应用包 ID",
+      "window_title": "窗口标题包含",
+      "contacts": "人物及关系",
+      "manual": "手动",
+      "removeProfile": "删除“{{name}}”？",
+      "profileHint": "选择应用以自动匹配，留空则手动选择。空白的写作字段沿用全局偏好。"
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "关闭"
   },
   "replyPanel": {
+    "profile": "上下文",
+    "global": "全局",
+    "as": "回复身份",
+    "to": "回复给",
+    "everyone": "所有人",
+    "customTarget": "输入姓名…",
+    "uncertain": "发言人不明确，请检查收件人。",
+    "attribution": "发言人和收件人详情",
     "sent": "发送给 AI 的文本",
     "voice": "语音转写",
     "selected": "所选文本",

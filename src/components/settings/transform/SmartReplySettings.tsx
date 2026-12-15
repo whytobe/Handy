@@ -1,9 +1,15 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown } from "lucide-react";
-import type { SmartReplySettings as Preferences } from "@/bindings";
+import { ChevronDown, Pencil, Plus } from "lucide-react";
+import {
+  commands,
+  type AppInfo,
+  type ReplyProfile,
+  type SmartReplySettings as Preferences,
+} from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { Dropdown, SettingsGroup, Textarea } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Alert } from "@/components/ui/Alert";
 import { Switch } from "@/components/ui/Switch";
@@ -21,7 +27,12 @@ const choices = {
 } as const satisfies {
   [K in Exclude<
     keyof Preferences,
-    "identity" | "instructions" | "avoid_commitments"
+    | "identity"
+    | "instructions"
+    | "avoid_commitments"
+    | "profiles"
+    | "background"
+    | "role"
   >]: readonly Preferences[K][];
 };
 
@@ -86,37 +97,238 @@ export const SmartReplySettings: React.FC = () => {
           </div>
           <div className="px-4 py-3 space-y-3">
             <p className="text-xs text-ink-3">{label("privacy")}</p>
-            <label className="block space-y-1.5 text-sm font-medium">
-              <span>{label("identity")}</span>
-              <Input
-                key={prefs.identity}
-                className="w-full"
-                defaultValue={prefs.identity}
-                onBlur={(event) => {
-                  const identity = event.target.value.trim();
-                  if (identity !== prefs.identity) save({ identity });
-                }}
-              />
-            </label>
-            <label className="block space-y-1.5 text-sm font-medium">
-              <span>{label("instructions")}</span>
-              <Textarea
-                key={prefs.instructions}
-                className="w-full"
-                defaultValue={prefs.instructions}
-                onBlur={(event) => {
-                  const instructions = event.target.value.trim();
-                  if (instructions !== prefs.instructions)
-                    save({ instructions });
-                }}
-              />
-            </label>
+            {(["identity", "role", "background", "instructions"] as const).map(
+              (field) => {
+                const Control =
+                  field === "role" || field === "identity" ? Input : Textarea;
+                return (
+                  <label
+                    className="block space-y-1.5 text-sm font-medium"
+                    key={field}
+                  >
+                    <span>{label(field)}</span>
+                    <Control
+                      key={prefs[field]}
+                      className="w-full"
+                      defaultValue={prefs[field]}
+                      onBlur={(event) => {
+                        const value = event.target.value.trim();
+                        if (value !== prefs[field]) save({ [field]: value });
+                      }}
+                    />
+                  </label>
+                );
+              },
+            )}
           </div>
         </div>
       </details>
+      <ContextProfiles
+        profiles={prefs.profiles}
+        busy={busy}
+        onSave={(profiles) => save({ profiles })}
+      />
       <Alert variant="info" contained>
         {t("settings.general.shortcut.bindings.smart_reply.context")}
       </Alert>
     </SettingsGroup>
   );
 };
+
+const blankProfile: ReplyProfile = {
+  name: "",
+  bundle_id: "",
+  window_title: "",
+  identity: "",
+  role: "",
+  background: "",
+  contacts: "",
+  instructions: "",
+};
+
+function ContextProfiles({
+  profiles,
+  onSave,
+  busy,
+}: {
+  profiles: ReplyProfile[];
+  onSave: (profiles: ReplyProfile[]) => void;
+  busy: boolean;
+}) {
+  const { t } = useTranslation();
+  const label = (key: string) => t(`settings.replyPreferences.${key}`);
+  const [editing, setEditing] = React.useState<number | null>(null);
+  const [draft, setDraft] = React.useState<ReplyProfile>(blankProfile);
+  const [apps, setApps] = React.useState<AppInfo[]>([]);
+  const [deleting, setDeleting] = React.useState(false);
+  function edit(index: number) {
+    setDraft(profiles[index] ?? blankProfile);
+    setEditing(index);
+    setDeleting(false);
+    void commands
+      .getRunningApplications()
+      .then((list) => setApps(list.filter((app) => app.bundle_id)))
+      .catch(() => setApps([]));
+  }
+  function save() {
+    if (editing === null) return;
+    const updated = [...profiles];
+    if (deleting) updated.splice(editing, 1);
+    else
+      updated[editing] = {
+        ...draft,
+        name: draft.name.trim(),
+        bundle_id: draft.bundle_id.trim(),
+        window_title: draft.window_title.trim(),
+      };
+    onSave(updated);
+    setEditing(null);
+  }
+  function field(key: keyof ReplyProfile, multiline = false) {
+    return (
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span>{label(key)}</span>
+        {multiline ? (
+          <Textarea
+            variant="compact"
+            className="w-full"
+            value={draft[key]}
+            onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+          />
+        ) : (
+          <Input
+            className="w-full"
+            value={draft[key]}
+            onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+          />
+        )}
+      </label>
+    );
+  }
+  const valid =
+    !!draft.name.trim() &&
+    (!!draft.bundle_id.trim() || !draft.window_title.trim()) &&
+    !profiles.some(
+      (profile, index) =>
+        index !== editing &&
+        profile.name.trim().toLowerCase() === draft.name.trim().toLowerCase(),
+    );
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium hover:bg-wash">
+        {label("profiles")}
+        <ChevronDown className="size-4 group-open:rotate-180" />
+      </summary>
+      <div className="px-4 py-3 space-y-3 border-t border-line">
+        <p className="text-xs text-ink-3">{label("profileHint")}</p>
+        {editing === null ? (
+          <>
+            {profiles.map((profile, index) => (
+              <Button
+                key={index}
+                variant="outline"
+                className="flex w-full items-center justify-between gap-3 text-start"
+                onClick={() => edit(index)}
+                disabled={busy}
+              >
+                <span className="truncate">{profile.name}</span>
+                <span className="ms-auto truncate text-xs text-ink-3">
+                  {[profile.bundle_id, profile.window_title]
+                    .filter(Boolean)
+                    .join(" · ") || label("manual")}
+                </span>
+                <Pencil className="size-4 shrink-0" />
+              </Button>
+            ))}
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex items-center gap-1.5"
+              disabled={busy}
+              onClick={() => edit(profiles.length)}
+            >
+              <Plus className="size-4" />
+              {label("profiles")}
+            </Button>
+          </>
+        ) : (
+          <>
+            {deleting ? (
+              <p className="text-sm font-medium">
+                {t("settings.replyPreferences.removeProfile", {
+                  name: profiles[editing].name,
+                })}
+              </p>
+            ) : (
+              <>
+                {field("name")}
+                {apps.length > 0 && (
+                  <Dropdown
+                    options={apps.map((app) => ({
+                      value: app.bundle_id,
+                      label: app.name,
+                      description: app.bundle_id,
+                    }))}
+                    selectedValue={draft.bundle_id || null}
+                    onSelect={(value) =>
+                      setDraft({ ...draft, bundle_id: value })
+                    }
+                    placeholder={t(
+                      "settings.transform.appRules.pickRunningAppPlaceholder",
+                    )}
+                    className="w-full"
+                    menuClassName="w-full"
+                  />
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {field("bundle_id")}
+                  {field("window_title")}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {field("identity")}
+                  {field("role")}
+                </div>
+                {field("background", true)}
+                {field("contacts", true)}
+                {field("instructions", true)}
+                <p className="text-xs text-ink-3">{label("privacy")}</p>
+              </>
+            )}
+            <div className="flex items-center gap-2">
+              {!deleting && profiles[editing] && (
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => setDeleting(true)}
+                >
+                  {t("common.delete")}
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ms-auto"
+                onClick={() =>
+                  deleting ? setDeleting(false) : setEditing(null)
+                }
+              >
+                {t("tray.cancel")}
+              </Button>
+              <Button
+                variant={deleting ? "danger" : "primary"}
+                size="sm"
+                disabled={busy || (!deleting && !valid)}
+                onClick={save}
+              >
+                {deleting
+                  ? t("common.delete")
+                  : t("settings.models.sidecars.save")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}

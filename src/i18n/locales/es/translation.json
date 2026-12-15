@@ -1075,7 +1075,17 @@
       "english": "Inglés",
       "never": "Nunca",
       "occasionally": "A veces",
-      "always": "Siempre"
+      "always": "Siempre",
+      "role": "Mi función",
+      "background": "Contexto",
+      "profiles": "Perfiles de contexto",
+      "name": "Nombre de perfil único",
+      "bundle_id": "ID de paquete de la app",
+      "window_title": "El título contiene",
+      "contacts": "Personas y relaciones",
+      "manual": "Manual",
+      "removeProfile": "¿Eliminar «{{name}}»?",
+      "profileHint": "Elige una app para la selección automática o deja el campo vacío para elegir manualmente. Los campos de redacción vacíos usan las preferencias globales."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Descartar"
   },
   "replyPanel": {
+    "profile": "Contexto",
+    "global": "Global",
+    "as": "Responder como",
+    "to": "Responder a",
+    "everyone": "Todos",
+    "customTarget": "Escribe un nombre…",
+    "uncertain": "No está claro quién habla. Comprueba el destinatario.",
+    "attribution": "Detalles del hablante y del destinatario",
     "sent": "Texto enviado a la IA",
     "voice": "Transcripción de voz",
     "selected": "Texto seleccionado",

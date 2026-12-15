@@ -1075,7 +1075,17 @@
       "english": "Inggris",
       "never": "Tidak pernah",
       "occasionally": "Sesekali",
-      "always": "Selalu"
+      "always": "Selalu",
+      "role": "Peran saya",
+      "background": "Latar belakang",
+      "profiles": "Profil konteks",
+      "name": "Nama profil unik",
+      "bundle_id": "ID bundel aplikasi",
+      "window_title": "Judul jendela mengandung",
+      "contacts": "Orang dan hubungan",
+      "manual": "Manual",
+      "removeProfile": "Hapus “{{name}}”?",
+      "profileHint": "Pilih aplikasi untuk mencocokkan secara otomatis atau kosongkan untuk memilih manual. Kolom penulisan yang kosong mengikuti preferensi global."
     },
     "windowContext": {
       "title": "Focused Window Context",
@@ -1241,6 +1251,14 @@
     "dismiss": "Tutup"
   },
   "replyPanel": {
+    "profile": "Konteks",
+    "global": "Global",
+    "as": "Balas sebagai",
+    "to": "Balas ke",
+    "everyone": "Semua orang",
+    "customTarget": "Masukkan nama…",
+    "uncertain": "Pembicara tidak jelas. Periksa penerima.",
+    "attribution": "Detail pembicara dan penerima",
     "sent": "Teks yang dikirim ke AI",
     "voice": "Transkrip suara",
     "selected": "Teks terpilih",

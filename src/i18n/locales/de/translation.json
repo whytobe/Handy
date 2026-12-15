@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID des Ersatzmodells",
+      "fallbackHint": "Modell desselben Anbieters eingeben oder zum Deaktivieren leer lassen. Wechsel nach 8 Sekunden oder bei einem vorübergehenden Fehler. Die Antworterstellung dauert insgesamt höchstens 15 Sekunden.",
       "suggest_mode": "Tippen für Vorschlag",
       "guided_mode": "Halten für Anweisungen",
       "instant": "Sofort einfügen",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Chat wird gelesen",
+      "primary": "Warte auf Modell",
+      "fallback": "Ersatzmodell"
+    },
     "transcribing": "Transkribiere...",
     "processing": "Verarbeite...",
     "loadingModel": "Modell wird geladen..."

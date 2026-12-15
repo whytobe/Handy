@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./RecordingOverlay.css";
+import { ReplyElapsed, useReplyProgress } from "@/reply/useReplyProgress";
 import { commands, events } from "@/bindings";
 import type {
   Notice,
@@ -45,6 +46,7 @@ const NOTICE_PILL_CHROME = 49;
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
+  const { progress, resetProgress } = useReplyProgress();
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // `Stream::play()` returning does not mean hardware callbacks are flowing.
@@ -93,6 +95,8 @@ const RecordingOverlay: React.FC = () => {
   const direction = getLanguageDirection(i18n.language);
 
   useEffect(() => {
+    // A quick cancel or newer show can overtake an earlier settings read.
+    let revision = 0;
     const setupEventListeners = async () => {
       const unlistenNotice = await listen<Notice>("overlay-notice", (event) => {
         clearTimeout(fadeTimerRef.current);
@@ -100,7 +104,9 @@ const RecordingOverlay: React.FC = () => {
       });
 
       const unlistenShow = await listen("show-overlay", async (event) => {
+        const current = ++revision;
         const overlayState = event.payload as OverlayState;
+        resetProgress();
         clearTimeout(fadeTimerRef.current);
         if (!isNoticeState(overlayState)) setNotice(null);
         // Reset synchronously before settings I/O. A fast microphone can emit
@@ -118,7 +124,7 @@ const RecordingOverlay: React.FC = () => {
         // bottom one; read the placement so the layout can flip to match.
         try {
           const settings = await commands.getAppSettings();
-          if (settings.status === "ok") {
+          if (current === revision && settings.status === "ok") {
             setPosition(
               settings.data.overlay_position === "top" ? "top" : "bottom",
             );
@@ -126,6 +132,7 @@ const RecordingOverlay: React.FC = () => {
         } catch {
           // Keep the previous/default placement if settings can't be read.
         }
+        if (current !== revision) return;
         setState(overlayState);
         if (overlayState === "streaming") {
           setPhase("listening");
@@ -138,6 +145,8 @@ const RecordingOverlay: React.FC = () => {
       });
 
       const unlistenHide = await listen("hide-overlay", () => {
+        revision++;
+        resetProgress();
         setIsVisible(false);
         setCaptureReady(false);
         // A notice keeps rendering while it fades. Dropping the transcript here
@@ -217,8 +226,12 @@ const RecordingOverlay: React.FC = () => {
       };
     };
 
-    setupEventListeners();
-  }, []);
+    const cleanup = setupEventListeners();
+    return () => {
+      revision++;
+      void cleanup.then((unlisten) => unlisten());
+    };
+  }, [resetProgress]);
 
   // Elapsed capture timer starts only once microphone samples are flowing.
   useEffect(() => {
@@ -327,13 +340,28 @@ const RecordingOverlay: React.FC = () => {
 
   // spinner (left) | label (center) | cancel (right) — same 3-zone grid as the
   // listening row, so the label is centered.
+  const reply =
+    (state === "processing" ||
+      (state === "streaming" &&
+        phase === "working" &&
+        workKind === "polishing")) &&
+    progress;
   const workingRow = (label: string, showCancel: boolean) => (
-    <div className="sbase">
+    <div className={reply ? "sbase reply-work" : "sbase"}>
       <div className="sbase-l">
         <span className="sspinner" />
       </div>
-      <span className="swork-label">{label}</span>
-      <div className="sbase-r">{showCancel && cancelBtn}</div>
+      <span className="swork-label" role="status">
+        {reply ? reply.label : label}
+      </span>
+      <div className="sbase-r">
+        {reply && (
+          <span className="stimer">
+            <ReplyElapsed started={reply.started} />
+          </span>
+        )}
+        {showCancel && cancelBtn}
+      </div>
     </div>
   );
 
@@ -381,7 +409,7 @@ const RecordingOverlay: React.FC = () => {
         {noticeProbe}
         <div
           key={session}
-          className={`scard ${open ? "open" : ""} ${collapsed ? "working" : ""} ${
+          className={`scard ${reply ? "reply" : ""} ${open ? "open" : ""} ${collapsed ? "working" : ""} ${
             isVisible ? "" : "leaving"
           } ${noticeClass}`}
           style={liveNotice && !open ? { width: noticeWidth } : undefined}
@@ -443,7 +471,7 @@ const RecordingOverlay: React.FC = () => {
     >
       {noticeProbe}
       <div
-        className={`scard compact ${working && isVisible ? "cworking" : ""} ${noticeClass}`}
+        className={`scard compact ${reply ? "reply" : ""} ${working && isVisible ? "cworking" : ""} ${noticeClass}`}
         style={shownNotice ? { width: noticeWidth } : undefined}
         onClick={dismissNotice}
       >

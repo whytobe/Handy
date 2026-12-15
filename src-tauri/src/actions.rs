@@ -2854,7 +2854,7 @@ mod tests {
             let settings = post_process_settings(&serve_once(body));
             let mut reply =
                 super::reply::Session::new(&settings, Default::default(), window.clone(), guidance);
-            tauri::async_runtime::block_on(reply.generate(&settings));
+            tauri::async_runtime::block_on(reply.generate(&settings, None));
             assert_eq!(reply.output().post_processed_text.as_deref(), expected);
         }
     }

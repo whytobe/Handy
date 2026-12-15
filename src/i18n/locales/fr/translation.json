@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Identifiant du modèle de secours",
+      "fallbackHint": "Indiquez un modèle du même fournisseur ou laissez ce champ vide pour désactiver le secours. Handy change de modèle après 8 secondes ou en cas d’erreur temporaire. La génération est limitée à 15 secondes au total.",
       "suggest_mode": "Appui bref pour suggérer",
       "guided_mode": "Appui long pour guider",
       "instant": "Insérer directement",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Lecture du chat",
+      "primary": "Attente du modèle",
+      "fallback": "Modèle de secours"
+    },
     "transcribing": "Transcription...",
     "processing": "Traitement...",
     "loadingModel": "Chargement du modèle..."

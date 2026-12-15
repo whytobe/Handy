@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID del model de reserva",
+      "fallbackHint": "Indica un model del mateix proveïdor o deixa el camp buit per desactivar-lo. Es canvia de model al cap de 8 segons o si hi ha un error temporal. Límit total de generació de 15 segons.",
       "suggest_mode": "Prem per suggerir",
       "guided_mode": "Mantén per guiar",
       "instant": "Insereix directament",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Llegint el xat",
+      "primary": "Esperant el model",
+      "fallback": "Model alternatiu"
+    },
     "transcribing": "S'està transcrivint...",
     "processing": "S'està processant...",
     "loadingModel": "S'està carregant el model..."

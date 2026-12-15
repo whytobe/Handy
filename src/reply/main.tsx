@@ -27,6 +27,7 @@ import {
   syncThemeFromSettings,
 } from "@/lib/utils/theme";
 import { commands, type ReplyState, type Theme } from "@/bindings";
+import { ReplyElapsed, useReplyProgress } from "./useReplyProgress";
 import { ReplyAttribution, type AttributionAction } from "./ReplyAttribution";
 import "@/App.css";
 import "@/i18n";
@@ -182,6 +183,10 @@ function ReplyPanel({
   const lock = useRef(false);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const busy = state.busy || waiting;
+  const { progress, resetProgress } = useReplyProgress();
+  useEffect(() => {
+    if (!busy) resetProgress();
+  }, [busy, resetProgress]);
   const selected = drafts[index] ?? "";
   const previous = useRef(state);
   const labels = [
@@ -217,6 +222,7 @@ function ReplyPanel({
     if (exclusive && (lock.current || busy)) return;
     if (action === "insert" && !text.trim()) return;
     if (exclusive) {
+      resetProgress();
       lock.current = true;
       setWaiting(true);
     }
@@ -332,6 +338,13 @@ function ReplyPanel({
           <X size={17} />
         </Button>
       </header>
+      {busy && (
+        <div className="flex shrink-0 items-center justify-center gap-2 py-2 text-small text-ink-2 tabular-nums">
+          <LoaderCircle className="animate-spin" size={16} />
+          <span role="status">{progress?.label ?? t("common.loading")}</span>
+          {progress && <ReplyElapsed started={progress.started} />}
+        </div>
+      )}
       <section
         key={String(inspect)}
         className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3"
@@ -350,15 +363,6 @@ function ReplyPanel({
           >
             {t("errors.replyFailed")}
           </p>
-        )}
-        {busy && (
-          <div
-            role="status"
-            className="flex items-center justify-center gap-2 py-3 text-small text-ink-2"
-          >
-            <LoaderCircle className="animate-spin" size={16} />
-            {t("common.loading")}
-          </div>
         )}
         {inspect ? (
           <Inspector state={state} />

@@ -1729,7 +1729,7 @@ hf_token: string }
 /**
  * Shared writing preferences and per-gesture presentation. No captured conversation is stored.
  */
-export type SmartReplySettings = { role: string; background: string; profiles: ReplyProfile[]; suggest_mode: ReplyMode; guided_mode: ReplyMode; identity: string; instructions: string; tone: ReplyTone; length: ReplyLength; language: ReplyLanguage; emoji: ReplyEmoji; greeting: ReplyGreeting; avoid_commitments: boolean }
+export type SmartReplySettings = { fallback_model: string; fallback_provider_id: string; role: string; background: string; profiles: ReplyProfile[]; suggest_mode: ReplyMode; guided_mode: ReplyMode; identity: string; instructions: string; tone: ReplyTone; length: ReplyLength; language: ReplyLanguage; emoji: ReplyEmoji; greeting: ReplyGreeting; avoid_commitments: boolean }
 export type SoundTheme = "marimba" | "pop" | "custom"
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.

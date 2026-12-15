@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID mô hình dự phòng",
+      "fallbackHint": "Nhập mô hình của cùng nhà cung cấp hoặc để trống để tắt. Handy chuyển mô hình sau 8 giây hoặc khi có lỗi tạm thời. Tổng thời gian tạo câu trả lời tối đa là 15 giây.",
       "suggest_mode": "Nhấn để gợi ý",
       "guided_mode": "Giữ để hướng dẫn",
       "instant": "Chèn ngay",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Đang đọc trò chuyện",
+      "primary": "Đang đợi mô hình",
+      "fallback": "Mô hình dự phòng"
+    },
     "transcribing": "Đang chuyển đổi...",
     "processing": "Đang xử lý...",
     "loadingModel": "Đang tải mô hình..."

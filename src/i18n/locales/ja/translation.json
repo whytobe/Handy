@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "予備モデルの ID",
+      "fallbackHint": "同じプロバイダーのモデルを指定します。空欄で無効になります。8 秒後または一時的なエラー時に切り替わります。返信の生成時間は合計 15 秒までです。",
       "suggest_mode": "タップで返信を提案",
       "guided_mode": "長押しで音声指示",
       "instant": "すぐに挿入",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "チャットを読み取り中",
+      "primary": "モデルの応答待ち",
+      "fallback": "予備モデルを使用中"
+    },
     "transcribing": "文字起こし中…",
     "processing": "処理中…",
     "loadingModel": "モデルを読み込み中…"

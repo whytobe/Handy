@@ -361,6 +361,15 @@
   opacity: 0;
   transition: opacity 240ms ease 80ms;
 }
+.scard.working.reply,
+.scard.compact.cworking.reply {
+  width: 250px;
+}
+.sbase.reply-work {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  text-align: center;
+}
+.reply-work .stimer,
 .scard.open .stimer {
   opacity: 1;
 }

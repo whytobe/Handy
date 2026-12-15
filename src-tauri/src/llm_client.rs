@@ -18,13 +18,14 @@ pub struct ImageAttachment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LlmRequestError {
     VisionUnsupported(String),
+    Transient(String),
     Other(String),
 }
 
 impl fmt::Display for LlmRequestError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LlmRequestError::VisionUnsupported(msg) | LlmRequestError::Other(msg) => {
+            Self::VisionUnsupported(msg) | Self::Transient(msg) | Self::Other(msg) => {
                 f.write_str(msg)
             }
         }
@@ -32,9 +33,18 @@ impl fmt::Display for LlmRequestError {
 }
 
 impl LlmRequestError {
+    fn transport(label: &str, error: &reqwest::Error) -> Self {
+        let msg = report_reqwest_error(label, error);
+        if error.is_timeout() || error.is_connect() {
+            Self::Transient(msg)
+        } else {
+            Self::Other(msg)
+        }
+    }
+
     pub fn into_message(self) -> String {
         match self {
-            LlmRequestError::VisionUnsupported(msg) | LlmRequestError::Other(msg) => msg,
+            Self::VisionUnsupported(msg) | Self::Transient(msg) | Self::Other(msg) => msg,
         }
     }
 }
@@ -675,7 +685,7 @@ pub(crate) async fn completion_with_usage(
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP request failed", &e)))?;
+        .map_err(|e| LlmRequestError::transport("HTTP request failed", &e))?;
     let mut status = response.status();
     debug!(
         "Chat completion response received with status {} over {:?} from {}",
@@ -704,7 +714,7 @@ pub(crate) async fn completion_with_usage(
             .json(&request_body)
             .send()
             .await
-            .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP retry failed", &e)))?;
+            .map_err(|e| LlmRequestError::transport("HTTP retry failed", &e))?;
         status = response.status();
         debug!(
             "Chat completion retry response received with status {} over {:?} from {}",
@@ -730,6 +740,9 @@ pub(crate) async fn completion_with_usage(
         let msg = format!("API request failed with status {}: {}", status, error_text);
         if image.is_some() && matches!(status.as_u16(), 400 | 422) {
             return Err(LlmRequestError::VisionUnsupported(msg));
+        }
+        if status.is_server_error() || matches!(status.as_u16(), 408 | 429) {
+            return Err(LlmRequestError::Transient(msg));
         }
         return Err(LlmRequestError::Other(msg));
     }
@@ -790,7 +803,7 @@ async fn send_anthropic_message(
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| LlmRequestError::Other(report_reqwest_error("HTTP request failed", &e)))?;
+        .map_err(|e| LlmRequestError::transport("HTTP request failed", &e))?;
     let status = response.status();
     debug!(
         "Anthropic Messages response received with status {} over {:?} from {}",
@@ -807,6 +820,9 @@ async fn send_anthropic_message(
         let msg = format!("API request failed with status {}: {}", status, error_text);
         if image.is_some() && matches!(status.as_u16(), 400 | 422) {
             return Err(LlmRequestError::VisionUnsupported(msg));
+        }
+        if status.is_server_error() || matches!(status.as_u16(), 408 | 429) {
+            return Err(LlmRequestError::Transient(msg));
         }
         return Err(LlmRequestError::Other(msg));
     }

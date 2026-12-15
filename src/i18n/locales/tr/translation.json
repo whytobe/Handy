@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Yedek model kimliği",
+      "fallbackHint": "Aynı sağlayıcıdan bir model girin veya devre dışı bırakmak için boş bırakın. Handy 8 saniye sonra veya geçici bir hata oluştuğunda model değiştirir. Yanıt oluşturma süresi toplam 15 saniyeyle sınırlıdır.",
       "suggest_mode": "Öneri için dokun",
       "guided_mode": "Yönlendirmek için basılı tut",
       "instant": "Hemen ekle",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Sohbet okunuyor",
+      "primary": "Model bekleniyor",
+      "fallback": "Yedek model"
+    },
     "transcribing": "Transkribe ediliyor...",
     "processing": "İşleniyor...",
     "loadingModel": "Model yükleniyor..."

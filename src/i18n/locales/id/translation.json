@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID model cadangan",
+      "fallbackHint": "Masukkan model dari penyedia yang sama atau kosongkan untuk menonaktifkan. Handy beralih setelah 8 detik atau jika terjadi kesalahan sementara. Batas waktu total pembuatan balasan adalah 15 detik.",
       "suggest_mode": "Ketuk untuk saran",
       "guided_mode": "Tahan untuk arahan",
       "instant": "Sisipkan langsung",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Membaca obrolan",
+      "primary": "Menunggu model",
+      "fallback": "Model cadangan"
+    },
     "transcribing": "Mentranskripsikan...",
     "processing": "Memproses...",
     "loadingModel": "Memuat model..."

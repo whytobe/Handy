@@ -30,6 +30,8 @@ const choices = {
     | "identity"
     | "instructions"
     | "avoid_commitments"
+    | "fallback_model"
+    | "fallback_provider_id"
     | "profiles"
     | "background"
     | "role"
@@ -40,10 +42,13 @@ export const SmartReplySettings: React.FC = () => {
   const { t } = useTranslation();
   const { getSetting, updateSetting, isUpdating } = useSettings();
   const prefs = getSetting("smart_reply");
+  const providerId = getSetting("post_process_provider_id");
   const busy = isUpdating("smart_reply");
 
   if (!prefs) return null;
 
+  const fallback =
+    prefs.fallback_provider_id === providerId ? prefs.fallback_model : "";
   const save = (patch: Partial<Preferences>) =>
     void updateSetting("smart_reply", { ...prefs, ...patch });
   const label = (key: string) => t(`settings.replyPreferences.${key}`);
@@ -73,6 +78,35 @@ export const SmartReplySettings: React.FC = () => {
       />
       {dropdown("suggest_mode")}
       {dropdown("guided_mode")}
+      {providerId && providerId !== "apple_intelligence" && (
+        <div className="space-y-1.5 px-4 py-3">
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>{label("fallback_model")}</span>
+            <Input
+              key={JSON.stringify([providerId, fallback])}
+              className="w-full"
+              defaultValue={fallback}
+              disabled={busy}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-describedby="reply-fallback-hint"
+              onBlur={(event) => {
+                const model = event.currentTarget.value.trim();
+                if (model !== fallback) {
+                  save({
+                    fallback_model: model,
+                    fallback_provider_id: model ? providerId : "",
+                  });
+                }
+              }}
+            />
+          </label>
+          <p id="reply-fallback-hint" className="text-xs text-ink-3">
+            {label("fallbackHint")}
+          </p>
+        </div>
+      )}
       <details className="group">
         <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium hover:bg-wash">
           {label("style")}

@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Identyfikator modelu zapasowego",
+      "fallbackHint": "Wpisz model tego samego dostawcy lub pozostaw puste pole, aby wyłączyć. Handy zmieni model po 8 sekundach lub w razie błędu tymczasowego. Generowanie trwa łącznie do 15 sekund.",
       "suggest_mode": "Naciśnij, aby uzyskać sugestię",
       "guided_mode": "Przytrzymaj, aby podać wskazówki",
       "instant": "Wstaw od razu",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Odczyt czatu",
+      "primary": "Czekam na model",
+      "fallback": "Model zapasowy"
+    },
     "transcribing": "Transkrypcja...",
     "processing": "Przetwarzanie...",
     "loadingModel": "Wczytywanie modelu..."

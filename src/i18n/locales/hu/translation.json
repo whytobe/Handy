@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Tartalékmodell azonosítója",
+      "fallbackHint": "Adja meg ugyanazon szolgáltató másik modelljét, vagy a kikapcsoláshoz hagyja üresen. A Handy 8 másodperc után vagy átmeneti hiba esetén vált. A válaszkészítés teljes időkorlátja 15 másodperc.",
       "suggest_mode": "Koppintás javaslatért",
       "guided_mode": "Nyomva tartás utasításhoz",
       "instant": "Azonnali beillesztés",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Csevegés olvasása",
+      "primary": "Várakozás a modellre",
+      "fallback": "Tartalék modell"
+    },
     "transcribing": "Átírás...",
     "processing": "Feldolgozás...",
     "loadingModel": "Modell betöltése..."

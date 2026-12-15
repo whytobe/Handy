@@ -214,6 +214,8 @@ impl fmt::Debug for ReplyProfile {
 #[derive(Serialize, Deserialize, Clone, PartialEq, Eq, Type)]
 #[serde(default)]
 pub struct SmartReplySettings {
+    pub fallback_model: String,
+    pub fallback_provider_id: String,
     pub role: String,
     pub background: String,
     pub profiles: Vec<ReplyProfile>,
@@ -235,6 +237,8 @@ impl Default for SmartReplySettings {
             role: String::new(),
             background: String::new(),
             profiles: Vec::new(),
+            fallback_model: String::new(),
+            fallback_provider_id: String::new(),
             suggest_mode: ReplyMode::Choices,
             guided_mode: ReplyMode::Instant,
             identity: String::new(),

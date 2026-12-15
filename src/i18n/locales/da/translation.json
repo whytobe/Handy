@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID for reservemodel",
+      "fallbackHint": "Angiv en model fra samme udbyder, eller lad feltet stå tomt for at slå funktionen fra. Der skiftes efter 8 sekunder eller ved en midlertidig fejl. Samlet tidsgrænse for generering er 15 sekunder.",
       "suggest_mode": "Tryk for forslag",
       "guided_mode": "Hold nede for vejledning",
       "instant": "Indsæt straks",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Læser chat",
+      "primary": "Venter på model",
+      "fallback": "Reservemodel"
+    },
     "transcribing": "Transskriberer...",
     "processing": "Behandler...",
     "loadingModel": "Indlæser model..."

@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID do modelo de reserva",
+      "fallbackHint": "Indique um modelo do mesmo fornecedor ou deixe em branco para desativar. O Handy muda de modelo após 8 segundos ou em caso de erro temporário. A geração dura no máximo 15 segundos no total.",
       "suggest_mode": "Toque para sugerir",
       "guided_mode": "Segure para orientar",
       "instant": "Inserir imediatamente",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Lendo a conversa",
+      "primary": "Aguardando o modelo",
+      "fallback": "Modelo alternativo"
+    },
     "transcribing": "Transcrevendo...",
     "processing": "Processando...",
     "loadingModel": "Carregando modelo..."

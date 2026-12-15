@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "备用模型 ID",
+      "fallbackHint": "输入同一提供商的模型，留空即可停用。等待 8 秒或遇到临时错误时，Handy 会切换模型。生成回复的总时限为 15 秒。",
       "suggest_mode": "轻按建议回复",
       "guided_mode": "长按语音指导",
       "instant": "立即插入",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "正在读取聊天",
+      "primary": "等待模型回复",
+      "fallback": "正在使用备用模型"
+    },
     "transcribing": "正在转录...",
     "processing": "处理中...",
     "loadingModel": "正在加载模型..."

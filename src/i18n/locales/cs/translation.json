@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID záložního modelu",
+      "fallbackHint": "Zadejte model stejného poskytovatele nebo ponechte prázdné pro vypnutí. K přepnutí dojde po 8 sekundách nebo při dočasné chybě. Generování trvá celkem nejvýše 15 sekund.",
       "suggest_mode": "Stisknout pro návrh",
       "guided_mode": "Podržet pro pokyny",
       "instant": "Vložit ihned",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Načítám chat",
+      "primary": "Čekám na model",
+      "fallback": "Záložní model"
+    },
     "transcribing": "Přepisuji...",
     "processing": "Zpracovávám...",
     "loadingModel": "Načítání modelu..."

@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Reservmodellens ID",
+      "fallbackHint": "Ange en modell från samma leverantör eller lämna tomt för att inaktivera. Handy byter efter 8 sekunder eller vid ett tillfälligt fel. Genereringen tar totalt högst 15 sekunder.",
       "suggest_mode": "Tryck för förslag",
       "guided_mode": "Håll för instruktioner",
       "instant": "Infoga direkt",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Läser chatt",
+      "primary": "Väntar på modell",
+      "fallback": "Reservmodell"
+    },
     "transcribing": "Transkriberar...",
     "processing": "Bearbetar...",
     "loadingModel": "Laddar modell..."

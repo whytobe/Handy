@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "Fallback model ID",
+      "fallbackHint": "Enter a model from the same provider or leave blank to disable. Handy switches after 8 seconds or on a temporary error. Generation stops after 15 seconds total.",
       "suggest_mode": "Tap to suggest",
       "guided_mode": "Hold to guide",
       "instant": "Insert immediately",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Reading chat",
+      "primary": "Waiting for model",
+      "fallback": "Using backup model"
+    },
     "transcribing": "Transcribing...",
     "processing": "Processing...",
     "loadingModel": "Loading model..."

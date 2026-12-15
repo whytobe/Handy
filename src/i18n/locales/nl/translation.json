@@ -1047,6 +1047,8 @@
       }
     },
     "replyPreferences": {
+      "fallback_model": "ID van het reservemodel",
+      "fallbackHint": "Vul een model van dezelfde aanbieder in of laat leeg om uit te schakelen. Handy schakelt na 8 seconden of bij een tijdelijke fout over. Het genereren duurt in totaal maximaal 15 seconden.",
       "suggest_mode": "Tik voor een suggestie",
       "guided_mode": "Houd vast voor instructies",
       "instant": "Direct invoegen",
@@ -1240,6 +1242,11 @@
     }
   },
   "overlay": {
+    "replyProgress": {
+      "capture": "Chat lezen",
+      "primary": "Wachten op model",
+      "fallback": "Reservemodel"
+    },
     "transcribing": "Transcriberen...",
     "processing": "Verwerken...",
     "loadingModel": "Model laden..."

@@ -352,6 +352,11 @@
             "name": "Pintasan Pascaproses",
             "description": "Opsional: pintasan khusus yang selalu menerapkan pascaproses AI pada transkripsi Anda."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klik kolom obrolan. Tekan sebentar untuk saran balasan atau tahan dan bicara untuk memberi arahan. Handy menyisipkan draf tanpa mengirimnya.",
+            "context": "Pilih mode pengambilan di bawah. Smart Reply membagikan konteks jendela kepada penyedia AI meskipun Text Transform nonaktif."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transkripsi Gagal",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Gagal membuat balasan",
+    "replyFailed": "Periksa mode pengambilan dan penyedia AI di Text Transform. Tetap di obrolan yang sama hingga draf muncul.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

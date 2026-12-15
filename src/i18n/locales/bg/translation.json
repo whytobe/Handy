@@ -352,6 +352,11 @@
             "name": "Бърз клавиш за постобработка",
             "description": "По избор: отделна комбинация, която винаги прилага ИИ постобработка върху транскрипцията."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Щракнете в полето за чат. Натиснете за предложение за отговор или задръжте и говорете за допълнителни указания. Handy вмъква черновата, без да я изпраща.",
+            "context": "Изберете режим на заснемане по-долу. Smart Reply споделя контекста на прозореца с доставчика на ИИ дори когато Text Transform е изключен."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Неуспешна транскрипция",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Неуспешен отговор",
+    "replyFailed": "Проверете режима на заснемане и доставчика на ИИ в Text Transform. Останете в същия чат до появата на черновата.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

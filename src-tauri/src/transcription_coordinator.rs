@@ -1,6 +1,6 @@
 use crate::actions::get_action;
 use crate::managers::audio::AudioRecordingManager;
-use crate::settings::ShortcutActivation;
+use crate::settings::{ShortcutActivation, SMART_REPLY_BINDING};
 use log::{debug, error, warn};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -206,6 +206,7 @@ impl InputEvent {
 /// production transitions without a Tauri `AppHandle` or real timers.
 #[derive(Debug, PartialEq, Eq)]
 enum Effect {
+    SuggestReply,
     Start {
         binding_id: String,
         hotkey_string: String,
@@ -271,6 +272,9 @@ struct CoordinatorState {
     last_press: Option<Instant>,
     pending_release: Option<PendingRelease>,
     pending_press: Option<PendingPress>,
+    // A Smart Reply tap must never open the mic. Arm on key-down and
+    // start recording only after the existing hold threshold elapses.
+    reply_press: Option<InputEvent>,
 }
 
 impl CoordinatorState {
@@ -281,12 +285,20 @@ impl CoordinatorState {
             last_press: None,
             pending_release: None,
             pending_press: None,
+            reply_press: None,
         }
     }
 
-    /// Deadline of the deferred release, if any — drives `recv_timeout`.
+    /// Only one timer can be armed. A reply press requires an idle pipeline.
     fn grace_deadline(&self) -> Option<Instant> {
-        self.pending_release.as_ref().map(|p| p.deadline)
+        self.pending_release
+            .as_ref()
+            .map(|p| p.deadline)
+            .or_else(|| {
+                self.reply_press
+                    .as_ref()
+                    .map(|p| p.received_at + p.hold_threshold)
+            })
     }
 
     /// Whether the current session (recording, or remembered for the drain)
@@ -301,7 +313,39 @@ impl CoordinatorState {
         matches!(self.stage, Stage::Recording(_)) && self.hold.as_ref().is_some_and(|h| h.locked)
     }
 
+    fn on_reply_input(&mut self, input: InputEvent, now: Instant) -> Option<Effect> {
+        match &self.stage {
+            Stage::Idle if input.is_pressed => {
+                // Key repeat must not delay the hold or open a second session.
+                self.reply_press.get_or_insert(input);
+                None
+            }
+            Stage::Idle => {
+                let press = self.reply_press.take()?;
+                if now.saturating_duration_since(press.received_at) >= press.hold_threshold {
+                    // A delayed coordinator missed the entire hold. Neither
+                    // record after key-up nor send a request without guidance.
+                    return None;
+                }
+                self.stage = Stage::Processing;
+                Some(Effect::SuggestReply)
+            }
+            Stage::Recording(id) if id == SMART_REPLY_BINDING && !input.is_pressed => {
+                Some(self.begin_processing(input.binding_id, input.hotkey_string))
+            }
+            // Never queue a reply for a potentially different focused window.
+            _ => None,
+        }
+    }
+
     fn on_input(&mut self, input: InputEvent, now: Instant) -> Option<Effect> {
+        if input.binding_id == SMART_REPLY_BINDING {
+            return self.on_reply_input(input, now);
+        }
+        if self.reply_press.is_some() {
+            return None;
+        }
+
         let pending_release_binding = self
             .pending_release
             .as_ref()
@@ -439,6 +483,14 @@ impl CoordinatorState {
     /// resolve the deferred release against whatever that binding's key was
     /// holding — the live recording, or a press remembered while busy.
     fn on_grace_expired(&mut self) -> Option<Effect> {
+        if let Some(press) = self.reply_press.take() {
+            return Some(self.begin_recording(
+                press.binding_id,
+                press.hotkey_string,
+                press.received_at,
+                false,
+            ));
+        }
         let pending = self.pending_release.take()?;
         match &self.stage {
             Stage::Recording(id) if *id == pending.binding_id => self.finish_hold(
@@ -513,6 +565,7 @@ impl CoordinatorState {
     }
 
     fn on_cancel(&mut self, recording_was_active: bool) {
+        self.reply_press = None;
         self.pending_release = None;
         // An explicit cancel abandons any remembered start too — the user
         // asked for silence, not a deferred recording.
@@ -602,6 +655,7 @@ pub struct TranscriptionCoordinator {
 
 pub fn is_transcribe_binding(id: &str) -> bool {
     id == "transcribe"
+        || id == SMART_REPLY_BINDING
         || id == "transcribe_with_post_process"
         || crate::settings::is_transform_binding(id)
 }
@@ -681,7 +735,7 @@ impl TranscriptionCoordinator {
     }
 
     /// Send a keyboard input event for a transcribe binding. `hold_threshold`
-    /// only matters for [`ShortcutActivation::HoldOrToggle`].
+    /// matters for [`ShortcutActivation::HoldOrToggle`] and Smart Reply.
     pub fn send_input(
         &self,
         binding_id: &str,
@@ -760,6 +814,17 @@ impl TranscriptionCoordinator {
 
 fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
     match effect {
+        Effect::SuggestReply => {
+            let before_seq = crate::actions::instant_transform_seq();
+            crate::actions::suggest_reply(app);
+            // Preflight can fail synchronously. A fast job may already have
+            // finished and queued its drain before returning.
+            if crate::actions::instant_transform_seq() == before_seq
+                && !crate::actions::is_instant_transform_active()
+            {
+                state.stage = Stage::Idle;
+            }
+        }
         Effect::Start {
             binding_id,
             hotkey_string,
@@ -1025,6 +1090,7 @@ mod tests {
             match effect {
                 Some(Effect::Start { .. }) => starts += 1,
                 Some(Effect::Stop { .. }) => stops += 1,
+                Some(Effect::SuggestReply) => panic!("unexpected reply during push-to-talk"),
                 None => {}
             }
         }
@@ -1353,6 +1419,69 @@ mod tests {
 
     fn ms(n: u64) -> Duration {
         Duration::from_millis(n)
+    }
+
+    fn reply_input(pressed: bool, at: Instant) -> InputEvent {
+        InputEvent {
+            binding_id: SMART_REPLY_BINDING.to_string(),
+            received_at: at,
+            ..input(ShortcutActivation::Toggle, pressed)
+        }
+    }
+
+    #[test]
+    fn reply_tap_suggests_once_without_opening_mic_or_queuing_while_busy() {
+        assert!(is_transcribe_binding(SMART_REPLY_BINDING));
+        let mut state = CoordinatorState::new();
+        let t = Instant::now();
+        assert!(state.on_input(reply_input(true, t), t).is_none());
+        assert_eq!(state.grace_deadline(), Some(t + HOLD_THRESHOLD));
+        let up = t + ms(90);
+        assert_eq!(
+            state.on_input(reply_input(false, up), up),
+            Some(Effect::SuggestReply)
+        );
+        assert_eq!(state.stage, Stage::Processing);
+        assert!(state.grace_deadline().is_none());
+        assert!(state.on_input(reply_input(true, up), up).is_none());
+        assert!(state.on_processing_finished().is_none());
+        assert!(state.on_input(reply_input(false, up), up).is_none());
+        assert_eq!(state.stage, Stage::Idle);
+    }
+
+    #[test]
+    fn reply_hold_records_until_release_even_in_toggle_mode() {
+        let mut state = CoordinatorState::new();
+        let t = Instant::now();
+        assert!(state.on_input(reply_input(true, t), t).is_none());
+        let repeat = t + ms(120);
+        assert!(state.on_input(reply_input(true, repeat), repeat).is_none());
+        assert_eq!(state.grace_deadline(), Some(t + HOLD_THRESHOLD));
+        assert!(
+            matches!(state.on_grace_expired(), Some(Effect::Start { binding_id, .. }) if binding_id == SMART_REPLY_BINDING)
+        );
+        assert!(!state.is_locked());
+        let up = t + ms(900);
+        assert!(state.on_input(reply_input(true, up), up).is_none());
+        assert!(
+            matches!(state.on_input(reply_input(false, up), up), Some(Effect::Stop { binding_id, .. }) if binding_id == SMART_REPLY_BINDING)
+        );
+        assert_eq!(state.stage, Stage::Processing);
+    }
+
+    #[test]
+    fn cancelled_or_missed_reply_hold_never_falls_back_to_a_suggestion() {
+        let mut state = CoordinatorState::new();
+        let t = Instant::now();
+        state.on_input(reply_input(true, t), t);
+        state.on_cancel(false);
+        assert!(state.grace_deadline().is_none());
+        assert!(state.on_input(reply_input(false, t), t).is_none());
+        state.on_input(reply_input(true, t), t);
+        let up = t + HOLD_THRESHOLD;
+        assert!(state.on_input(reply_input(false, up), up).is_none());
+        assert!(state.grace_deadline().is_none());
+        assert_eq!(state.stage, Stage::Idle);
     }
 
     /// Hold-or-toggle: a key held past the threshold is push-to-talk — the

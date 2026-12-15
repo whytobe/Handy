@@ -82,6 +82,18 @@ Control Handy from [Raycast](https://www.raycast.com) — start/stop recording, 
 
 [Source](https://github.com/mattiacolombomc/raycast-handy) · by [@mattiacolombomc](https://github.com/mattiacolombomc)
 
+### Smart Reply (macOS)
+
+In **Text Transform**, set a Smart Reply shortcut, choose a **Focused Window Context** capture mode, and configure the shared AI provider and model. The shortcut starts unassigned and works independently of the Text Transform toggle.
+
+Click the chat input and keep it focused until the draft appears.
+
+- **Suggest Reply** — tap the shortcut to draft from the visible conversation without starting a recording.
+- **Guided Reply** — hold until recording starts (300 ms by default), speak instructions in your preferred language, then release. For example, say "Ask if we can test this tomorrow." Handy uses the conversation's language unless you specify another.
+- Use the cancel shortcut (Escape by default) to cancel. Review the draft and send it yourself. Smart Reply disables Auto Submit for both gestures.
+
+The provider receives window text and, in Vision mode, potentially the entire focused window image including sidebars. Local OCR extracts text on the Mac before sending it. Guided Reply uses the usual dictation history settings. Handy checks window identity and available title and document information before pasting. It cannot detect every chat switch within the same window.
+
 ### Debug Mode
 
 Handy includes an advanced debug mode for development and troubleshooting. Access it by pressing:

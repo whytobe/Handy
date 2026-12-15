@@ -352,6 +352,11 @@
             "name": "Tecla de post procesamiento",
             "description": "Opcional: Una tecla de acceso rápido dedicada que siempre aplica post procesamiento con IA a tu transcripción."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Haz clic en el campo del chat. Pulsa para sugerir una respuesta o mantén pulsado y habla para dar instrucciones. Handy inserta el borrador sin enviarlo.",
+            "context": "Elige un modo de captura abajo. Smart Reply comparte el contexto de la ventana con tu proveedor de IA aunque Text Transform esté desactivado."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Error de transcripción",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Error al redactar la respuesta",
+    "replyFailed": "Revisa el modo de captura y el proveedor de IA en Text Transform. Mantén activo el mismo chat hasta que aparezca el borrador.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

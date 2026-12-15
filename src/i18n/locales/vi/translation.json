@@ -352,6 +352,11 @@
             "name": "Phím tắt xử lý sau",
             "description": "Tùy chọn: Phím tắt chuyên dụng luôn áp dụng xử lý sau bằng AI cho bản chuyển đổi của bạn."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Nhấp vào ô nhập tin nhắn. Nhấn nhanh để nhận gợi ý trả lời hoặc nhấn giữ và nói để thêm chỉ dẫn. Handy chèn bản nháp mà không gửi.",
+            "context": "Chọn chế độ chụp bên dưới. Smart Reply chia sẻ ngữ cảnh cửa sổ với nhà cung cấp AI ngay cả khi Text Transform đang tắt."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Phiên âm thất bại",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Không thể tạo câu trả lời",
+    "replyFailed": "Kiểm tra chế độ chụp và nhà cung cấp AI trong Text Transform. Giữ nguyên cuộc trò chuyện cho đến khi bản nháp xuất hiện.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

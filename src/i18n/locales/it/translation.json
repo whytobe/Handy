@@ -352,6 +352,11 @@
             "name": "Tasto di post-elaborazione",
             "description": "Facoltativo: Un tasto di scelta rapida dedicato che applica sempre la post-elaborazione IA alla trascrizione."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Fai clic nel campo della chat. Premi per suggerire una risposta o tieni premuto e parla per dare indicazioni. Handy inserisce la bozza senza inviarla.",
+            "context": "Scegli una modalità di acquisizione qui sotto. Smart Reply condivide il contesto della finestra con il fornitore di IA anche se Text Transform è disattivato."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Trascrizione non riuscita",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Creazione risposta non riuscita",
+    "replyFailed": "Controlla la modalità di acquisizione e il fornitore di IA in Text Transform. Mantieni attiva la stessa chat finché non appare la bozza.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

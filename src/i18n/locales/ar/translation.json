@@ -352,6 +352,11 @@
             "name": "مفتاح المعالجة اللاحقة",
             "description": "اختياري: مفتاح اختصار مخصص يطبق دائماً المعالجة اللاحقة بالذكاء الاصطناعي على التفريغ الصوتي."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "انقر في حقل المحادثة. اضغط سريعًا لاقتراح رد أو اضغط مطولًا وتحدث لإضافة توجيهات. يدرج Handy المسودة دون إرسالها.",
+            "context": "اختر وضع الالتقاط أدناه. يشارك Smart Reply سياق النافذة مع مزوّد الذكاء الاصطناعي حتى عند إيقاف Text Transform."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "فشل التفريغ النصي",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "تعذّر إنشاء الرد",
+    "replyFailed": "تحقق من وضع الالتقاط ومزوّد الذكاء الاصطناعي في Text Transform. أبقِ المحادثة نفسها نشطة حتى تظهر المسودة.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

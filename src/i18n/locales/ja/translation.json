@@ -352,6 +352,11 @@
             "name": "後処理のショートカット",
             "description": "文字起こしに常に AI 後処理を適用するキーボードショートカット。 (任意)"
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "チャットの入力欄をクリックします。短く押すと返信を提案し、長押しすると音声で指示できます。下書きは挿入されますが、送信されません。",
+            "context": "下でキャプチャモードを選択してください。Text Transform がオフでも、Smart Reply はウィンドウの情報を AI プロバイダーに送信します。"
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "文字起こしに失敗しました",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "返信の作成に失敗しました",
+    "replyFailed": "Text Transform でキャプチャモードと AI プロバイダーを確認し、下書きが表示されるまで同じチャットを選択したままにしてください。",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

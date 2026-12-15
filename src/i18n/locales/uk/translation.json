@@ -352,6 +352,11 @@
             "name": "Гаряча клавіша постобробки",
             "description": "Необов'язково: Спеціальна гаряча клавіша, яка завжди застосовує AI-постобробку до вашої транскрипції."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Клацніть у полі чату. Натисніть для підказки або утримуйте й говоріть, щоб уточнити відповідь. Handy вставить чернетку без надсилання.",
+            "context": "Виберіть режим захоплення нижче. Smart Reply передає контекст вікна постачальнику ШІ, навіть якщо Text Transform вимкнено."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Помилка транскрипції",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Не вдалося створити відповідь",
+    "replyFailed": "Перевірте режим захоплення й постачальника ШІ в Text Transform. Не перемикайтеся з чату, доки не з’явиться чернетка.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

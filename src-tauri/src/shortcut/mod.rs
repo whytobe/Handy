@@ -140,6 +140,7 @@ pub(crate) fn is_binding_enabled(settings: &settings::AppSettings, id: &str) -> 
     }
     match id {
         "transcribe_with_post_process" => settings.post_process_enabled,
+        settings::SMART_REPLY_BINDING => cfg!(target_os = "macos"),
         _ => true,
     }
 }
@@ -265,8 +266,9 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
-    if binding.trim().is_empty() {
+    // Smart Reply is opt-in. Resetting it clears the shortcut.
+    let clear_reply = id == settings::SMART_REPLY_BINDING && binding.is_empty();
+    if binding.trim().is_empty() && !clear_reply {
         return Err("Binding cannot be empty".to_string());
     }
 
@@ -359,22 +361,24 @@ pub fn change_binding(
         }
     }
 
-    // Validate the new shortcut for the current keyboard implementation
-    if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    {
-        warn!("change_binding validation error: {}", e);
-        if binding_active && had_existing_binding {
-            restore_registration(&app, &binding_to_modify);
+    if !clear_reply {
+        // Validate the new shortcut for the current keyboard implementation
+        if let Err(e) =
+            validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
+        {
+            warn!("change_binding validation error: {}", e);
+            if binding_active && had_existing_binding {
+                restore_registration(&app, &binding_to_modify);
+            }
+            return Err(e);
         }
-        return Err(e);
     }
-
     // Create an updated binding
     let mut updated_binding = binding_to_modify.clone();
     updated_binding.current_binding = binding;
 
     // Register the new binding only when this shortcut feature is enabled
-    if binding_active {
+    if binding_active && !clear_reply {
         if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
             let error_msg = format!("Failed to register shortcut: {}", e);
             error!("change_binding error: {}", error_msg);
@@ -720,6 +724,10 @@ fn register_all_shortcuts_for_implementation(
             .cloned()
             .unwrap_or_else(|| default_binding.clone());
 
+        if binding.current_binding.trim().is_empty() {
+            continue;
+        }
+
         // Validate the shortcut for the target implementation
         if let Err(e) =
             validate_shortcut_for_implementation(&binding.current_binding, implementation)
@@ -737,7 +745,9 @@ fn register_all_shortcuts_for_implementation(
             reset_bindings.push(id.clone());
         }
 
-        register_with_implementation(app, binding, implementation);
+        if !binding.current_binding.trim().is_empty() {
+            register_with_implementation(app, binding, implementation);
+        }
     }
 
     let custom_prompt_bindings: Vec<(String, ShortcutBinding)> = current_settings
@@ -2353,6 +2363,27 @@ mod tests {
         assert!(find_conflicting_binding(&settings, &prompt_a_id, "ctrl+shift+1").is_none());
         // Disabled non-transform shortcut (post-process) is skipped.
         assert!(find_conflicting_binding(&settings, &prompt_b_id, &disabled_pp_shortcut).is_none());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn smart_reply_is_opt_in_and_independent_of_transform() {
+        let mut settings = get_default_settings();
+        settings.transform_enabled = false;
+        settings.post_process_enabled = false;
+        let id = crate::settings::SMART_REPLY_BINDING;
+        assert!(settings.bindings[id].default_binding.is_empty());
+        assert!(!enabled_startup_bindings(&settings)
+            .iter()
+            .any(|b| b.id == id));
+        settings.bindings.get_mut(id).unwrap().current_binding = "option+r".to_string();
+        assert!(enabled_startup_bindings(&settings)
+            .iter()
+            .any(|b| b.id == id));
+        assert_eq!(
+            find_conflicting_binding(&settings, "transcribe", "option+r").map(|b| b.id.as_str()),
+            Some(id)
+        );
     }
 
     #[test]

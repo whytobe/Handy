@@ -352,6 +352,11 @@
             "name": "Skrót postprocessingu",
             "description": "Opcjonalnie: Dedykowany skrót klawiszowy, który zawsze stosuje postprocessing AI do transkrypcji."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Kliknij pole czatu. Naciśnij, aby uzyskać propozycję odpowiedzi, lub przytrzymaj i podaj instrukcje głosowe. Handy wstawi szkic bez wysyłania.",
+            "context": "Wybierz poniżej tryb przechwytywania. Smart Reply udostępnia kontekst okna dostawcy AI nawet przy wyłączonej funkcji Text Transform."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Nie udało się utworzyć odpowiedzi",
+    "replyFailed": "Sprawdź tryb przechwytywania i dostawcę AI w Text Transform. Nie przełączaj się z czatu, dopóki nie pojawi się szkic.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

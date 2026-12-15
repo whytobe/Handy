@@ -352,6 +352,11 @@
             "name": "Klávesa pro následné zpracování",
             "description": "Volitelné: Vyhrazená klávesová zkratka, která vždy použije AI následné zpracování na váš přepis."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klikněte do pole chatu. Krátkým stiskem získáte návrh odpovědi, podržením můžete přidat hlasové pokyny. Handy vloží návrh bez odeslání.",
+            "context": "Níže vyberte režim snímání. Smart Reply sdílí kontext okna s poskytovatelem AI, i když je Text Transform vypnutý."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Přepis selhal",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Odpověď se nepodařilo vytvořit",
+    "replyFailed": "Zkontrolujte režim snímání a poskytovatele AI v Text Transform. Dokud se nezobrazí návrh, zůstaňte ve stejném chatu.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

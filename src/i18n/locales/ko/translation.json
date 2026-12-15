@@ -352,6 +352,11 @@
             "name": "후처리 단축키",
             "description": "선택 사항: 항상 AI 후처리를 적용하는 전용 단축키입니다."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "채팅 입력란을 클릭하세요. 짧게 누르면 답장을 제안하고 길게 누르면 음성으로 지시할 수 있습니다. Handy는 초안만 삽입하며 전송하지 않습니다.",
+            "context": "아래에서 캡처 모드를 선택하세요. Text Transform이 꺼져 있어도 Smart Reply는 창의 맥락을 AI 제공업체에 전달합니다."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "음성 인식 실패",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "답장 작성 실패",
+    "replyFailed": "Text Transform에서 캡처 모드와 AI 제공업체를 확인하세요. 초안이 나타날 때까지 같은 채팅에 포커스를 유지하세요.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

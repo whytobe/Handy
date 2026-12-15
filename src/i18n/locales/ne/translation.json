@@ -352,6 +352,11 @@
             "name": "पोस्ट-प्रोसेसिङ हटकी",
             "description": "वैकल्पिक: तपाईंको ट्रान्सक्रिप्सनमा सधैँ AI पोस्ट-प्रोसेसिङ लागू गर्ने छुट्टै हटकी।"
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "च्याटको इनपुट बाकसमा क्लिक गर्नुहोस्। जवाफको सुझावका लागि थिच्नुहोस् वा थिचिराखेर निर्देशन बोल्नुहोस्। Handy ले मस्यौदा राख्छ तर पठाउँदैन।",
+            "context": "तल क्याप्चर मोड छान्नुहोस्। Text Transform बन्द हुँदा पनि Smart Reply ले झ्यालको सन्दर्भ तपाईंको AI प्रदायकसँग साझा गर्छ।"
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "ट्रान्सक्रिप्सन गर्न सकिएन",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "जवाफ बनाउन सकिएन",
+    "replyFailed": "Text Transform मा क्याप्चर मोड र AI प्रदायक जाँच्नुहोस्। मस्यौदा नदेखिएसम्म उही च्याटमा रहनुहोस्।",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

@@ -352,6 +352,11 @@
             "name": "Snabbkommando för efterbearbetning",
             "description": "Valfritt: En dedikerad snabbknapp som alltid tillämpar AI-efterbearbetning på din transkription."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klicka i chattfältet. Tryck kort för ett svarsförslag eller håll ned och tala för att ge instruktioner. Handy infogar utkastet utan att skicka det.",
+            "context": "Välj ett insamlingsläge nedan. Smart Reply delar fönstrets sammanhang med din AI-leverantör även när Text Transform är avstängt."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Kunde inte skapa svar",
+    "replyFailed": "Kontrollera insamlingsläget och AI-leverantören i Text Transform. Behåll fokus på samma chatt tills utkastet visas.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

@@ -352,6 +352,11 @@
             "name": "Հետմշակման արագ ստեղն",
             "description": "Ընտրովի՝ առանձին արագ ստեղն, որը միշտ կատարում է ձեր տառադարձման ԱԲ հետմշակումը։"
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Սեղմեք զրույցի մուտքագրման դաշտում։ Կարճ սեղմեք՝ պատասխան առաջարկելու համար, կամ պահեք և խոսեք՝ ցուցումներ տալու համար։ Handy-ն տեղադրում է սևագիրը՝ առանց ուղարկելու։",
+            "context": "Ստորև ընտրեք նկարահանման ռեժիմ։ Smart Reply-ն պատուհանի համատեքստը փոխանցում է ԱԲ մատակարարին, նույնիսկ երբ Text Transform-ն անջատված է։"
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Տառադարձումը ձախողվեց",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Չհաջողվեց կազմել պատասխան",
+    "replyFailed": "Ստուգեք նկարահանման ռեժիմը և ԱԲ մատակարարին Text Transform-ում։ Մնացեք նույն զրույցում մինչև սևագրի հայտնվելը։",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

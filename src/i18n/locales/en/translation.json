@@ -352,6 +352,11 @@
             "name": "Post-Processing Hotkey",
             "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Click the chat input. Tap for a suggested reply or hold and speak to guide it. Handy inserts a draft without sending it.",
+            "context": "Choose a capture mode below. Smart Reply shares window context with your AI provider even when Text Transform is off."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transcription Failed",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Reply Failed",
+    "replyFailed": "Check your capture mode and AI provider in Text Transform. Keep the same chat in focus until the draft appears.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

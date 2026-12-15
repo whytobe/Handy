@@ -352,6 +352,11 @@
             "name": "Nachbearbeitungs-Tastenkürzel",
             "description": "Optional: Ein dediziertes Tastenkürzel, das immer die KI-Nachbearbeitung auf deine Transkription anwendet."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klicke ins Chatfeld. Kurz drücken für einen Antwortvorschlag oder gedrückt halten und Anweisungen sprechen. Handy fügt den Entwurf ein, ohne ihn zu senden.",
+            "context": "Wähle unten einen Erfassungsmodus. Smart Reply gibt den Fensterkontext auch bei deaktiviertem Text Transform an deinen KI-Anbieter weiter."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transkription fehlgeschlagen",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Antwort fehlgeschlagen",
+    "replyFailed": "Prüfe Erfassungsmodus und KI-Anbieter unter Text Transform. Lass den Chat im Fokus, bis der Entwurf erscheint.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

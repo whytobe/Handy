@@ -39,6 +39,8 @@ pub struct WindowContextSnapshot {
     pub app: Option<AppInfo>,
     pub pid: Option<i32>,
     pub window_id: Option<u32>,
+    pub title: Option<String>,
+    pub document: Option<String>,
     pub skipped_for_privacy: bool,
 }
 
@@ -344,12 +346,25 @@ pub fn open_screen_recording_privacy_settings() -> Result<(), String> {
 pub fn snapshot_focused_window(excluded_apps: &[String]) -> WindowContextSnapshot {
     #[cfg(target_os = "macos")]
     {
-        macos::snapshot_focused_window(excluded_apps)
+        macos::snapshot_focused_window(excluded_apps, false)
     }
     #[cfg(not(target_os = "macos"))]
     {
         let _ = excluded_apps;
         WindowContextSnapshot::default()
+    }
+}
+
+/// Include navigation metadata for replies so a tab or conversation switch
+/// can invalidate a pending paste even when the native window ID stays fixed.
+pub(crate) fn snapshot_reply_target(excluded_apps: &[String]) -> WindowContextSnapshot {
+    #[cfg(target_os = "macos")]
+    {
+        macos::snapshot_focused_window(excluded_apps, true)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        snapshot_focused_window(excluded_apps)
     }
 }
 
@@ -1048,7 +1063,10 @@ mod macos {
         Some((pid, window_id))
     }
 
-    pub(super) fn snapshot_focused_window(excluded_apps: &[String]) -> WindowContextSnapshot {
+    pub(super) fn snapshot_focused_window(
+        excluded_apps: &[String],
+        include_navigation: bool,
+    ) -> WindowContextSnapshot {
         if crate::secure_input::is_enabled_now() {
             debug!("Secure input active; skipping focused window snapshot");
             return WindowContextSnapshot {
@@ -1069,12 +1087,14 @@ mod macos {
             return WindowContextSnapshot {
                 app: Some(app_info),
                 pid: Some(pid),
-                window_id: None,
                 skipped_for_privacy: true,
+                ..Default::default()
             };
         }
 
         let mut window_id = None;
+        let mut title = None;
+        let mut document = None;
         if unsafe { AXIsProcessTrusted() } != 0 {
             if let Some(focused) = focused_element_for_pid(Some(pid)) {
                 if is_secure_ax_element(focused.0) {
@@ -1082,13 +1102,17 @@ mod macos {
                     return WindowContextSnapshot {
                         app: Some(app_info),
                         pid: Some(pid),
-                        window_id: None,
                         skipped_for_privacy: true,
+                        ..Default::default()
                     };
                 }
             }
             if let Some(win_el) = focused_window_for_pid(pid) {
                 window_id = ax_window_id(win_el.0);
+                if include_navigation {
+                    title = copy_ax_string(win_el.0, "AXTitle");
+                    document = copy_ax_string(win_el.0, "AXDocument");
+                }
             }
         }
 
@@ -1096,6 +1120,8 @@ mod macos {
             app: Some(app_info),
             pid: Some(pid),
             window_id,
+            title,
+            document,
             skipped_for_privacy: false,
         }
     }

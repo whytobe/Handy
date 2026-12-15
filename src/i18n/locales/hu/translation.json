@@ -352,6 +352,11 @@
             "name": "Utófeldolgozás billentyűparancsa",
             "description": "Opcionális: külön billentyűparancs, amely az átiratra mindig AI-alapú utófeldolgozást alkalmaz."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Kattints a csevegés beviteli mezőjébe. Rövid nyomásra választ kapsz, nyomva tartva szóban adhatsz utasítást. A Handy elküldés nélkül illeszti be a piszkozatot.",
+            "context": "Válassz lent rögzítési módot. A Smart Reply kikapcsolt Text Transform mellett is megosztja az ablak tartalmát az AI-szolgáltatóval."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Az átírás sikertelen",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Nem sikerült válaszolni",
+    "replyFailed": "Ellenőrizd a rögzítési módot és az AI-szolgáltatót a Text Transform beállításaiban. A piszkozat megjelenéséig maradj ugyanabban a csevegésben.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

@@ -352,6 +352,11 @@
             "name": "後處理快捷鍵",
             "description": "可選：專用快捷鍵，使用時一律對轉錄結果套用 AI 後處理"
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "點選聊天輸入框。短按可取得回覆建議，長按並說話可補充指示。Handy 只會插入草稿，不會送出。",
+            "context": "請在下方選擷取模式。即使關閉 Text Transform，Smart Reply 仍會將視窗內容傳送給你的 AI 供應商。"
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "轉錄失敗",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "產生回覆失敗",
+    "replyFailed": "請檢查 Text Transform 中的擷取模式和 AI 供應商。草稿出現前請勿切換聊天室。",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

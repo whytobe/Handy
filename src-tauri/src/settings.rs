@@ -1291,6 +1291,8 @@ fn ensure_transform_defaults(settings: &mut AppSettings) -> bool {
     changed
 }
 
+pub(crate) const SMART_REPLY_BINDING: &str = "smart_reply";
+
 pub const SETTINGS_STORE_PATH: &str = "settings_store.json";
 
 pub fn get_default_settings() -> AppSettings {
@@ -1353,6 +1355,17 @@ pub fn get_default_settings() -> AppSettings {
                     .to_string(),
             default_binding: default_transform_shortcut.to_string(),
             current_binding: default_transform_shortcut.to_string(),
+        },
+    );
+    #[cfg(target_os = "macos")]
+    bindings.insert(
+        SMART_REPLY_BINDING.to_string(),
+        ShortcutBinding {
+            id: SMART_REPLY_BINDING.to_string(),
+            name: "Smart Reply".to_string(),
+            description: "Tap to suggest a reply or hold to add spoken instructions.".to_string(),
+            default_binding: String::new(),
+            current_binding: String::new(),
         },
     );
     bindings.insert(

@@ -352,6 +352,11 @@
             "name": "Raccourci de post-traitement",
             "description": "Facultatif : Un raccourci dédié qui applique toujours le post-traitement IA à votre transcription."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Cliquez dans le champ du chat. Appuyez brièvement pour obtenir une suggestion ou maintenez le raccourci et dictez vos consignes. Handy insère le brouillon sans l’envoyer.",
+            "context": "Choisissez un mode de capture ci-dessous. Smart Reply transmet le contexte de la fenêtre à votre fournisseur d’IA même si Text Transform est désactivé."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Échec de la transcription",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Échec de la réponse",
+    "replyFailed": "Vérifiez le mode de capture et le fournisseur d’IA dans Text Transform. Gardez la même conversation active jusqu’à l’apparition du brouillon.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

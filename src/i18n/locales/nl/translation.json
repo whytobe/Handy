@@ -352,6 +352,11 @@
             "name": "Sneltoets voor naverwerking",
             "description": "Optioneel: Een specifieke sneltoets die altijd AI-naverwerking toepast op je transcriptie."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klik in het chatveld. Druk kort voor een antwoordvoorstel of houd ingedrukt en spreek instructies in. Handy voegt het concept in zonder het te versturen.",
+            "context": "Kies hieronder een opnamemodus. Smart Reply deelt de venstercontext met je AI-provider, ook als Text Transform uitstaat."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transcriptie mislukt",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Antwoord maken mislukt",
+    "replyFailed": "Controleer de opnamemodus en AI-provider in Text Transform. Houd dezelfde chat actief tot het concept verschijnt.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

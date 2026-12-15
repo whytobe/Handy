@@ -116,17 +116,25 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
               : t("settings.general.shortcut.pressKeys")}
           </div>
         ) : (
-          <div
-            className="px-2 py-1 text-sm font-semibold bg-wash border border-line-strong hover:bg-logo-primary/10 rounded-md cursor-pointer hover:border-logo-primary"
+          <button
+            type="button"
+            aria-label={translatedName}
+            disabled={disabled || isUpdating(`binding_${shortcutId}`)}
+            className="px-2 py-1 text-sm font-semibold bg-wash border border-line-strong hover:bg-logo-primary/10 rounded-md cursor-pointer hover:border-logo-primary disabled:opacity-50"
             onClick={start}
           >
-            {formatKeyCombination(binding.current_binding, osType)}
-          </div>
+            {binding.current_binding
+              ? formatKeyCombination(binding.current_binding, osType)
+              : t("settings.transform.prompts.shortcuts.setShortcut")}
+          </button>
         )}
         <ResetButton
           ariaLabel={t("common.resetSetting", { setting: translatedName })}
           onClick={() => resetBinding(shortcutId)}
-          disabled={isUpdating(`binding_${shortcutId}`)}
+          disabled={
+            (!binding.current_binding && !binding.default_binding) ||
+            isUpdating(`binding_${shortcutId}`)
+          }
         />
       </div>
     </SettingContainer>

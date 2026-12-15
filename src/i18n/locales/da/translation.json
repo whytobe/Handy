@@ -352,6 +352,11 @@
             "name": "Genvej til efterbehandling",
             "description": "Valgfrit: En dedikeret genvej, der altid anvender AI-efterbehandling på din transskription."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Klik i chatfeltet. Tryk kort for et svarforslag, eller hold nede og tal for at give instruktioner. Handy indsætter kladden uden at sende den.",
+            "context": "Vælg en optagelsestilstand nedenfor. Smart Reply deler vinduets kontekst med din AI-udbyder, selv når Text Transform er slået fra."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transskription mislykkedes",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Kunne ikke oprette svar",
+    "replyFailed": "Tjek optagelsestilstand og AI-udbyder i Text Transform. Hold fokus på samme chat, indtil kladden vises.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

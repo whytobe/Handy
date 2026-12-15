@@ -352,6 +352,11 @@
             "name": "Son İşlem Kısayolu",
             "description": "İsteğe bağlı: Transkripsiyonunuza her zaman yapay zekâ ile son işlem uygulayan özel bir kısayol tuşu."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Sohbet alanına tıklayın. Yanıt önerisi için kısaca basın veya basılı tutarak sesli talimat verin. Handy taslağı göndermeden ekler.",
+            "context": "Aşağıdan bir yakalama modu seçin. Text Transform kapalı olsa bile Smart Reply pencere bağlamını yapay zekâ sağlayıcınızla paylaşır."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Yanıt oluşturulamadı",
+    "replyFailed": "Text Transform'da yakalama modunu ve yapay zekâ sağlayıcısını kontrol edin. Taslak görünene kadar aynı sohbette kalın.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

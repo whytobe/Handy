@@ -962,10 +962,23 @@ const TransformAppRulesSettings: React.FC = () => {
 
 export const TransformSettings: React.FC = () => {
   const { t } = useTranslation();
+  const osType = useOsType();
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
       <TransformCoreSettings />
+      {osType === "macos" && (
+        <SettingsGroup>
+          <ShortcutInput
+            shortcutId="smart_reply"
+            descriptionMode="inline"
+            grouped
+          />
+          <Alert variant="info" contained>
+            {t("settings.general.shortcut.bindings.smart_reply.context")}
+          </Alert>
+        </SettingsGroup>
+      )}
       <WindowContextSettings />
       <TransformPromptsSettings />
       <TransformAppRulesSettings />

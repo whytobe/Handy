@@ -115,7 +115,7 @@ const POST_PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
 /// doesn't reset the tray or hide the overlay of a newer one.
 static RECORDING_SESSION: AtomicU64 = AtomicU64::new(0);
 
-/// Tracks whether an instant selection transform (no microphone recording) is currently running.
+/// Keeps cancellation available through instant transforms and guided reply processing.
 static INSTANT_TRANSFORM_ACTIVE: AtomicBool = AtomicBool::new(false);
 /// Monotonically incremented whenever an instant selection transform starts so the coordinator
 /// can distinguish a fast instant-transform start from a failed start even if it completes quickly.
@@ -142,12 +142,15 @@ impl Drop for InstantTransformGuard {
 
 /// Drop guard that finishes the transcription pipeline, including immediate
 /// model unloading on early exits.
-struct FinishGuard(AppHandle, Arc<TranscriptionManager>);
+struct FinishGuard(AppHandle, Arc<TranscriptionManager>, ActionKind);
 impl Drop for FinishGuard {
     fn drop(&mut self) {
         self.1.maybe_unload_immediately("transcription session");
-        if let Some(c) = self.0.try_state::<TranscriptionCoordinator>() {
-            c.notify_processing_finished();
+        // Guided replies keep the coordinator busy until the paste guard drops.
+        if self.2 != ActionKind::Reply {
+            if let Some(c) = self.0.try_state::<TranscriptionCoordinator>() {
+                c.notify_processing_finished();
+            }
         }
         // The pipeline just freed its large transient buffers (captured PCM,
         // WAV copy, engine scratch); hand the cached pages back to the OS so
@@ -164,13 +167,19 @@ pub trait ShortcutAction: Send + Sync {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ActionKind {
+    Reply,
     Transcribe,
     PostProcess,
     Transform,
 }
 
-type PendingWindowContext =
-    Arc<tokio::sync::Mutex<Option<tokio::sync::oneshot::Receiver<WindowContext>>>>;
+mod reply;
+
+#[derive(Debug, Clone)]
+struct PendingWindowContext {
+    target: context::WindowContextSnapshot,
+    receiver: Arc<tokio::sync::Mutex<Option<tokio::sync::oneshot::Receiver<WindowContext>>>>,
+}
 
 #[derive(Clone, Debug)]
 struct CapturedTransformSession {
@@ -190,6 +199,16 @@ static ACTIVE_TRANSFORM_SESSION: Lazy<Mutex<Option<CapturedTransformSession>>> =
     Lazy::new(|| Mutex::new(None));
 static ACTIVE_POST_PROCESS_WINDOW_CONTEXT: Lazy<Mutex<Option<CapturedPostProcessWindowContext>>> =
     Lazy::new(|| Mutex::new(None));
+
+/// Release in-memory capture data when a recording is cancelled before stop.
+pub(crate) fn discard_recording_context() {
+    if let Ok(mut slot) = ACTIVE_POST_PROCESS_WINDOW_CONTEXT.lock() {
+        *slot = None;
+    }
+    if let Ok(mut slot) = ACTIVE_TRANSFORM_SESSION.lock() {
+        *slot = None;
+    }
+}
 
 const WINDOW_CONTEXT_RESOLVE_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -213,6 +232,14 @@ fn should_prefer_ocr_over_vision(settings: &AppSettings) -> bool {
 
 fn spawn_window_context_capture(settings: &AppSettings) -> PendingWindowContext {
     let snapshot = context::snapshot_focused_window(&settings.window_context_excluded_apps);
+    capture_snapshot(settings, snapshot)
+}
+
+fn capture_snapshot(
+    settings: &AppSettings,
+    snapshot: context::WindowContextSnapshot,
+) -> PendingWindowContext {
+    let target = snapshot.clone();
     let options = WindowContextCaptureOptions {
         mode: settings.window_context_mode,
         excluded_apps: settings.window_context_excluded_apps.clone(),
@@ -223,7 +250,10 @@ fn spawn_window_context_capture(settings: &AppSettings) -> PendingWindowContext 
         let captured = context::capture_window_context_from_snapshot(snapshot, &options);
         let _ = tx.send(captured);
     });
-    Arc::new(tokio::sync::Mutex::new(Some(rx)))
+    PendingWindowContext {
+        target,
+        receiver: Arc::new(tokio::sync::Mutex::new(Some(rx))),
+    }
 }
 
 async fn resolve_pending_window_context(
@@ -231,7 +261,7 @@ async fn resolve_pending_window_context(
 ) -> Option<WindowContext> {
     let pending = pending?;
     let rx = {
-        let mut guard = pending.lock().await;
+        let mut guard = pending.receiver.lock().await;
         guard.take()
     }?;
 
@@ -1252,6 +1282,7 @@ async fn process_transform_output(
 }
 
 struct PasteJob {
+    reply_target: Option<context::WindowContextSnapshot>,
     ah: AppHandle,
     final_text: String,
     post_process_failed: bool,
@@ -1266,6 +1297,7 @@ struct PasteJob {
 
 fn spawn_paste_and_finish(job: PasteJob) {
     let PasteJob {
+        reply_target,
         ah,
         final_text,
         post_process_failed,
@@ -1294,6 +1326,24 @@ fn spawn_paste_and_finish(job: PasteJob) {
 
             // A new session may have taken over the UI while this paste ran.
             let owns_ui = || RECORDING_SESSION.load(Ordering::SeqCst) == session;
+            if let Some(target) = reply_target {
+                if !owns_ui() || !reply::still_focused(&ah_clone, &target) {
+                    if owns_ui() {
+                        notices::raise(
+                            &ah_clone,
+                            Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+                        );
+                        set_tray_state(&ah_clone, TrayIconState::Idle);
+                    }
+                    emit_transcription_complete(
+                        &ah_clone,
+                        TranscriptionOutcome::Failed,
+                        sample_count,
+                        stop_time,
+                    );
+                    return;
+                }
+            }
             let paste_res = if is_command_replace {
                 utils::paste_with_options(
                     final_text,
@@ -1356,18 +1406,45 @@ fn spawn_paste_and_finish(job: PasteJob) {
         });
 }
 
+pub(crate) fn suggest_reply(app: &AppHandle) {
+    let settings = get_settings(app);
+    let Some(pending) = reply::capture(&settings) else {
+        notices::raise(
+            app,
+            Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+        );
+        return;
+    };
+    let glow = crate::window_glow::should_show_window_glow(settings.window_glow_mode, true)
+        .then_some(pending.target.pid)
+        .flatten()
+        .map(|pid| (pid, pending.target.window_id));
+    start_instant_transform(
+        app,
+        &settings,
+        &app.state::<Arc<AudioRecordingManager>>(),
+        TransformContext::default(),
+        None,
+        Some(pending),
+        glow,
+        Instant::now(),
+    );
+}
+
 #[allow(clippy::too_many_arguments)]
-fn start_instant_selection_transform(
+fn start_instant_transform(
     app: &AppHandle,
     settings: &AppSettings,
     rm: &Arc<AudioRecordingManager>,
     mut context: TransformContext,
-    prompt_id: &str,
+    prompt_id: Option<&str>,
     pending_window_context: Option<PendingWindowContext>,
     glow_target: Option<(i32, Option<u32>)>,
     start_time: Instant,
 ) {
-    if resolve_instant_selection_plan(settings, &context, prompt_id).is_none() {
+    if let Some(prompt_id) =
+        prompt_id.filter(|id| resolve_instant_selection_plan(settings, &context, id).is_none())
+    {
         warn!(
             "Could not resolve instant selection transform plan for '{}'",
             prompt_id
@@ -1394,7 +1471,16 @@ fn start_instant_selection_transform(
     let ah = app.clone();
     let rm = Arc::clone(rm);
     let settings_snapshot = settings.clone();
-    let prompt_id = prompt_id.to_string();
+    let prompt_id = prompt_id.map(str::to_owned);
+    let reply_target = pending_window_context
+        .as_ref()
+        .filter(|_| prompt_id.is_none())
+        .map(|p| p.target.clone());
+    let failure = if prompt_id.is_none() {
+        NoticeCode::ReplyFailed
+    } else {
+        NoticeCode::TransformFailed
+    };
     tauri::async_runtime::spawn(async move {
         let guard = InstantTransformGuard(ah.clone());
         let window_fut = resolve_pending_window_context(pending_window_context);
@@ -1409,12 +1495,18 @@ fn start_instant_selection_transform(
         };
         context.window = window_ctx;
 
-        let Some(plan) = resolve_instant_selection_plan(&settings_snapshot, &context, &prompt_id)
-        else {
-            notices::raise(
-                &ah,
-                Notice::new(NoticeCode::TransformFailed, NoticeSource::Dictation),
-            );
+        let plan = match prompt_id {
+            None if !reply_target
+                .as_ref()
+                .is_some_and(|target| reply::still_focused(&ah, target)) =>
+            {
+                None
+            }
+            Some(id) => resolve_instant_selection_plan(&settings_snapshot, &context, &id),
+            None => reply::plan(context.window.as_ref(), None),
+        };
+        let Some(plan) = plan else {
+            notices::raise(&ah, Notice::new(failure, NoticeSource::Dictation));
             set_tray_state(&ah, TrayIconState::Idle);
             emit_transcription_complete(&ah, TranscriptionOutcome::Failed, 0, start_time);
             return;
@@ -1434,16 +1526,18 @@ fn start_instant_selection_transform(
             return;
         };
 
+        let outcome = if reply_target.is_some() {
+            reply::draft(outcome).map_or(PostProcessOutcome::Failed, PostProcessOutcome::Done)
+        } else {
+            outcome
+        };
         match outcome {
             PostProcessOutcome::Skipped => {
                 utils::hide_recording_overlay(&ah);
                 set_tray_state(&ah, TrayIconState::Idle);
             }
             PostProcessOutcome::Failed => {
-                notices::raise(
-                    &ah,
-                    Notice::new(NoticeCode::TransformFailed, NoticeSource::Dictation),
-                );
+                notices::raise(&ah, Notice::new(failure, NoticeSource::Dictation));
                 set_tray_state(&ah, TrayIconState::Idle);
                 emit_transcription_complete(&ah, TranscriptionOutcome::Failed, 0, start_time);
             }
@@ -1466,6 +1560,7 @@ fn start_instant_selection_transform(
                 }
 
                 spawn_paste_and_finish(PasteJob {
+                    reply_target,
                     ah,
                     final_text,
                     post_process_failed: false,
@@ -1492,6 +1587,7 @@ impl ShortcutAction for TranscribeAction {
         let rm = app.state::<Arc<AudioRecordingManager>>();
 
         let uses_window_context = match self.kind {
+            ActionKind::Reply => true,
             ActionKind::Transcribe => false,
             ActionKind::PostProcess => {
                 settings.window_context_mode != WindowContextMode::Off
@@ -1509,7 +1605,16 @@ impl ShortcutAction for TranscribeAction {
         .then(context::snapshot_focused_window_target)
         .flatten();
 
-        let captured_post_process_window = if self.kind == ActionKind::PostProcess
+        let captured_post_process_window = if self.kind == ActionKind::Reply {
+            let Some(pending) = reply::capture(&settings) else {
+                notices::raise(
+                    app,
+                    Notice::new(NoticeCode::ReplyFailed, NoticeSource::Dictation),
+                );
+                return;
+            };
+            Some(pending)
+        } else if self.kind == ActionKind::PostProcess
             && settings.window_context_mode != WindowContextMode::Off
             && settings.window_context_for_post_process
         {
@@ -1545,12 +1650,12 @@ impl ShortcutAction for TranscribeAction {
                         "Starting instant selection transform for prompt '{}' (binding '{}')",
                         prompt_id, binding_id
                     );
-                    start_instant_selection_transform(
+                    start_instant_transform(
                         app,
                         &settings,
                         &rm,
                         context,
-                        prompt_id,
+                        Some(prompt_id),
                         pending_window_context,
                         glow_target,
                         start_time,
@@ -1758,7 +1863,7 @@ impl ShortcutAction for TranscribeAction {
         } else {
             // Starting failed (for example due to blocked microphone permissions).
             // Revert UI state so we don't stay stuck in the recording overlay.
-            if self.kind == ActionKind::PostProcess {
+            if matches!(self.kind, ActionKind::PostProcess | ActionKind::Reply) {
                 if let Ok(mut slot) = ACTIVE_POST_PROCESS_WINDOW_CONTEXT.lock() {
                     if slot.as_ref().is_some_and(|s| s.session_id == session_id) {
                         *slot = None;
@@ -1796,8 +1901,13 @@ impl ShortcutAction for TranscribeAction {
         app.state::<Arc<AudioRecordingManager>>()
             .invalidate_recording_readiness();
 
-        // Unregister the cancel shortcut when transcription stops
-        shortcut::unregister_cancel_shortcut(app);
+        let reply_guard = if self.kind == ActionKind::Reply {
+            INSTANT_TRANSFORM_ACTIVE.store(true, Ordering::SeqCst);
+            Some(InstantTransformGuard(app.clone()))
+        } else {
+            shortcut::unregister_cancel_shortcut(app);
+            None
+        };
 
         let stop_time = Instant::now();
         debug!("TranscribeAction::stop called for binding: {}", binding_id);
@@ -1839,7 +1949,7 @@ impl ShortcutAction for TranscribeAction {
         } else {
             None
         };
-        let post_process_window = if kind == ActionKind::PostProcess {
+        let post_process_window = if matches!(kind, ActionKind::PostProcess | ActionKind::Reply) {
             ACTIVE_POST_PROCESS_WINDOW_CONTEXT
                 .lock()
                 .ok()
@@ -1848,10 +1958,14 @@ impl ShortcutAction for TranscribeAction {
         } else {
             None
         };
+        let reply_target = post_process_window
+            .as_ref()
+            .filter(|_| kind == ActionKind::Reply)
+            .map(|p| p.target.clone());
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
-            let _guard = FinishGuard(ah.clone(), Arc::clone(&tm));
+            let _guard = FinishGuard(ah.clone(), Arc::clone(&tm), kind);
             debug!(
                 "Starting async transcription task for binding: {}",
                 binding_id
@@ -1951,6 +2065,13 @@ impl ShortcutAction for TranscribeAction {
                                 }
                             }
                             let processed_opt = match kind {
+                                ActionKind::Reply => {
+                                    complete_unless_cancelled(
+                                        reply::guided(&ah, &transcription, post_process_window),
+                                        || rm.was_cancelled_since(cancel_generation),
+                                    )
+                                    .await
+                                }
                                 ActionKind::Transcribe => {
                                     complete_unless_cancelled(
                                         process_transcription_output(
@@ -2035,7 +2156,11 @@ impl ShortcutAction for TranscribeAction {
                                 notices::raise(
                                     &ah,
                                     Notice::new(
-                                        NoticeCode::TransformFailed,
+                                        if kind == ActionKind::Reply {
+                                            NoticeCode::ReplyFailed
+                                        } else {
+                                            NoticeCode::TransformFailed
+                                        },
                                         NoticeSource::Dictation,
                                     ),
                                 );
@@ -2070,6 +2195,7 @@ impl ShortcutAction for TranscribeAction {
                                 // before the next session can start.
                                 let session = RECORDING_SESSION.load(Ordering::SeqCst);
                                 spawn_paste_and_finish(PasteJob {
+                                    reply_target,
                                     ah,
                                     final_text,
                                     post_process_failed: processed.post_process_failed,
@@ -2079,7 +2205,7 @@ impl ShortcutAction for TranscribeAction {
                                     session,
                                     sample_count,
                                     stop_time,
-                                    instant_guard: None,
+                                    instant_guard: reply_guard,
                                 });
                             }
                         }
@@ -2193,6 +2319,12 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         "transcribe_with_post_process".to_string(),
         Arc::new(TranscribeAction {
             kind: ActionKind::PostProcess,
+        }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        crate::settings::SMART_REPLY_BINDING.to_string(),
+        Arc::new(TranscribeAction {
+            kind: ActionKind::Reply,
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
@@ -2670,6 +2802,37 @@ mod tests {
         assert!(unknown_override
             .prompt_template
             .contains("professional message or email"));
+    }
+
+    #[test]
+    fn smart_reply_uses_the_shared_model_and_rejects_missing_context_responses() {
+        let window = WindowContext {
+            ax_text: Some("Can we test this tomorrow?".into()),
+            ..Default::default()
+        };
+        for (guidance, body, expected) in [
+            (
+                None,
+                r#"{"choices":[{"message":{"content":"What time?"}}]}"#,
+                Some("What time?"),
+            ),
+            (
+                Some("Ask about timing"),
+                r#"{"choices":[{"message":{"content":"What time works?"}}]}"#,
+                Some("What time works?"),
+            ),
+            (
+                Some("Ask about timing"),
+                r#"{"choices":[{"message":{"content":"[NO_REPLY]"}}]}"#,
+                None,
+            ),
+        ] {
+            let settings = post_process_settings(&serve_once(body));
+            let plan = super::reply::plan(Some(&window), guidance).unwrap();
+            let result =
+                tauri::async_runtime::block_on(super::run_transform_llm(&settings, plan, None));
+            assert_eq!(super::reply::draft(result).as_deref(), expected);
+        }
     }
 
     #[test]

@@ -352,6 +352,11 @@
             "name": "Горячая клавиша постобработки",
             "description": "Специальное сочетание клавиш для ИИ-постобработки вашей транскрипции."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Щёлкните в поле ввода чата. Нажмите для подсказки или удерживайте и говорите, чтобы уточнить ответ. Handy вставит черновик без отправки.",
+            "context": "Выберите режим захвата ниже. Smart Reply передаёт контекст окна поставщику ИИ, даже если Text Transform выключен."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "Ошибка транскрипции",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Не удалось составить ответ",
+    "replyFailed": "Проверьте режим захвата и поставщика ИИ в Text Transform. Не переключайтесь из чата до появления черновика.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

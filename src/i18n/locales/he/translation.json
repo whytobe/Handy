@@ -352,6 +352,11 @@
             "name": "קיצור לעיבוד משלים",
             "description": "אופציונלי: קיצור מקשים ייעודי שתמיד מפעיל עיבוד AI על התמלול."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "לחצו בשדה ההקלדה בצ׳אט. לחצו לחיצה קצרה להצעת תשובה או לחצו ממושכות ודברו כדי להוסיף הנחיות. Handy יוסיף טיוטה בלי לשלוח אותה.",
+            "context": "בחרו מצב לכידה למטה. Smart Reply משתף את הקשר החלון עם ספק הבינה המלאכותית גם כאשר Text Transform כבוי."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "התמלול נכשל",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "יצירת התשובה נכשלה",
+    "replyFailed": "בדקו את מצב הלכידה ואת ספק הבינה המלאכותית ב־Text Transform. הישארו באותו צ׳אט עד להופעת הטיוטה.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

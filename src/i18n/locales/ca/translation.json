@@ -352,6 +352,11 @@
             "name": "Drecera de postprocessament",
             "description": "Opcional: una drecera específica que sempre aplica postprocessament amb IA a la transcripció."
           },
+          "smart_reply": {
+            "name": "Smart Reply",
+            "description": "Fes clic al camp del xat. Prem per suggerir una resposta o mantén premut i parla per donar instruccions. Handy insereix l’esborrany sense enviar-lo.",
+            "context": "Tria un mode de captura a sota. Smart Reply comparteix el context de la finestra amb el proveïdor d’IA fins i tot amb Text Transform desactivat."
+          },
           "transform_text": {
             "name": "Transform Text Shortcut",
             "description": "Transform selected text using your voice, or format dictation to match the active app."
@@ -1163,6 +1168,8 @@
     "transcriptionFailedTitle": "La transcripció ha fallat",
     "noSelectedTextTitle": "No Text Selected",
     "noSelectedText": "Highlight some text before using Command mode, or switch to Smart mode.",
+    "replyFailedTitle": "Error en redactar la resposta",
+    "replyFailed": "Comprova el mode de captura i el proveïdor d’IA a Text Transform. Mantén el mateix xat actiu fins que aparegui l’esborrany.",
     "transformFailedTitle": "Transform Failed",
     "transformFailed": "Text transform didn't finish, so your selected text was left unchanged."
   },

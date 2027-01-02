@@ -3145,4 +3145,85 @@ mod tests {
             height: 100,
         };
     }
+
+    #[test]
+    fn actionable_task_prompt_resolves_cleanly_for_t3_code_dictation_and_instant_selection() {
+        let settings = get_default_settings();
+        let t3_app = AppInfo {
+            name: "T3 Code (Beta)".to_string(),
+            bundle_id: crate::settings::T3_CODE_BUNDLE_ID.to_string(),
+        };
+        let win = WindowContext {
+            app: Some(t3_app.clone()),
+            window_title: Some("Handy — T3 Code".to_string()),
+            surrounding_text: Some("src-tauri/src/settings.rs".to_string()),
+            ..Default::default()
+        };
+
+        // Dictation / Auto-Style in T3 Code routes via rule_t3_code to Actionable Task Prompt.
+        let dictation_ctx = TransformContext {
+            app: Some(t3_app.clone()),
+            selected_text: None,
+            pid: Some(123),
+            window: Some(win.clone()),
+        };
+        let dictation_plan = resolve_transform_plan(
+            &settings,
+            "เช็คว่ายอดวิวอัพเดทล่าสุดยัง",
+            TransformMode::Smart,
+            &dictation_ctx,
+            None,
+        )
+        .expect("T3 Code dictation should resolve a transform plan");
+        assert!(!dictation_plan.is_command_replace);
+        assert!(dictation_plan
+            .system_prompt
+            .contains("Adaptive Compact Spec"));
+        assert!(dictation_plan
+            .system_prompt
+            .contains(super::WINDOW_CONTEXT_SYSTEM_GUARDRAIL));
+        assert!(!dictation_plan.system_prompt.contains("<transcript>"));
+        assert!(!dictation_plan.system_prompt.contains("${"));
+        assert_eq!(
+            dictation_plan
+                .user_content
+                .matches("<window_context>")
+                .count(),
+            1
+        );
+        assert!(dictation_plan
+            .user_content
+            .contains("เช็คว่ายอดวิวอัพเดทล่าสุดยัง"));
+        assert!(dictation_plan
+            .legacy_prompt
+            .contains("<transcript>\nเช็คว่ายอดวิวอัพเดทล่าสุดยัง\n</transcript>"));
+
+        // Instant selection transform using Actionable Task Prompt also stays clean.
+        let instant_ctx = TransformContext {
+            app: Some(t3_app),
+            selected_text: Some("ดูให้หน่อยว่ามี security อะไรต้องแก้บ้าง".to_string()),
+            pid: Some(123),
+            window: Some(win),
+        };
+        let instant_plan = super::resolve_instant_selection_plan(
+            &settings,
+            &instant_ctx,
+            crate::settings::ACTIONABLE_TASK_PROMPT_ID,
+        )
+        .expect("Instant selection transform should resolve Actionable Task Prompt");
+        assert!(instant_plan.is_command_replace);
+        assert!(instant_plan.system_prompt.contains("Adaptive Compact Spec"));
+        assert!(!instant_plan.system_prompt.contains("<transcript>"));
+        assert!(!instant_plan.system_prompt.contains("${"));
+        assert!(instant_plan
+            .user_content
+            .contains("<selected_text>\nดูให้หน่อยว่ามี security อะไรต้องแก้บ้าง\n</selected_text>"));
+        assert_eq!(
+            instant_plan
+                .user_content
+                .matches("<window_context>")
+                .count(),
+            1
+        );
+    }
 }

@@ -150,6 +150,9 @@ pub(crate) fn enabled_startup_bindings(
 ) -> Vec<ShortcutBinding> {
     let mut bindings = user_settings.bindings.clone();
     for (id, default_binding) in settings::get_default_settings().bindings {
+        if settings::transform_prompt_id_from_binding(&id).is_some() {
+            continue;
+        }
         bindings.entry(id).or_insert(default_binding);
     }
 
@@ -283,23 +286,22 @@ pub fn change_binding(
         Some(binding) => binding.clone(),
         None => {
             let default_settings = settings::get_default_settings();
-            if let Some(default_binding) = default_settings.bindings.get(&id) {
-                warn!(
-                    "Binding '{}' not found in settings, creating from defaults",
-                    id
-                );
-                default_binding.clone()
-            } else if let Some(prompt_id) = settings::transform_prompt_id_from_binding(&id) {
+            if let Some(prompt_id) = settings::transform_prompt_id_from_binding(&id) {
                 if let Some(prompt) = settings
                     .transform_prompts
                     .iter()
                     .find(|p| p.id == prompt_id)
                 {
+                    let default_binding = default_settings
+                        .bindings
+                        .get(&id)
+                        .map(|b| b.default_binding.clone())
+                        .unwrap_or_default();
                     ShortcutBinding {
                         id: id.clone(),
                         name: prompt.name.clone(),
                         description: prompt_binding_description(&prompt.name),
-                        default_binding: String::new(),
+                        default_binding,
                         current_binding: String::new(),
                     }
                 } else {
@@ -312,6 +314,12 @@ pub fn change_binding(
                         )),
                     });
                 }
+            } else if let Some(default_binding) = default_settings.bindings.get(&id) {
+                warn!(
+                    "Binding '{}' not found in settings, creating from defaults",
+                    id
+                );
+                default_binding.clone()
             } else {
                 let error_msg = format!("Binding with id '{}' not found in defaults", id);
                 warn!("change_binding error: {}", error_msg);
@@ -708,8 +716,8 @@ fn register_all_shortcuts_for_implementation(
     let mut current_settings = settings::get_settings(app);
 
     for (id, default_binding) in &default_bindings {
-        // Skip cancel shortcut as it's dynamically registered
-        if id == "cancel" {
+        // Skip cancel (dynamically registered) and per-prompt shortcuts (handled below).
+        if id == "cancel" || settings::transform_prompt_id_from_binding(id).is_some() {
             continue;
         }
 
@@ -2429,5 +2437,32 @@ mod tests {
             .collect();
         assert!(enabled_ids.contains(&prompt_binding_id));
         assert!(enabled_ids.contains(&"transform_text".to_string()));
+    }
+
+    #[test]
+    fn default_actionable_task_prompt_shortcut_parses_and_does_not_resurrect_when_cleared() {
+        assert!(crate::settings::DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT
+            .parse::<::handy_keys::Hotkey>()
+            .is_ok());
+
+        let binding_id = transform_prompt_binding_id(crate::settings::ACTIONABLE_TASK_PROMPT_ID);
+        let mut settings = get_default_settings();
+
+        settings.transform_enabled = false;
+        assert!(!enabled_startup_bindings(&settings)
+            .iter()
+            .any(|b| b.id == binding_id));
+
+        settings.transform_enabled = true;
+        assert!(enabled_startup_bindings(&settings)
+            .iter()
+            .any(|b| b.id == binding_id
+                && b.current_binding == crate::settings::DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT));
+
+        // Simulating clear_transform_prompt_binding must not resurrect the default shortcut.
+        settings.bindings.remove(&binding_id);
+        assert!(!enabled_startup_bindings(&settings)
+            .iter()
+            .any(|b| b.id == binding_id));
     }
 }

@@ -1050,10 +1050,14 @@ fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
 }
 
-const CURRENT_TRANSFORM_DEFAULTS_VERSION: u32 = 1;
+const CURRENT_TRANSFORM_DEFAULTS_VERSION: u32 = 2;
 pub(crate) const ACTIONABLE_TASK_PROMPT_ID: &str = "default_style_actionable_prompt";
 pub(crate) const T3_CODE_APP_RULE_ID: &str = "rule_t3_code";
 pub(crate) const T3_CODE_BUNDLE_ID: &str = "com.t3tools.t3code";
+#[cfg(target_os = "macos")]
+pub(crate) const DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT: &str = "option+5";
+#[cfg(not(target_os = "macos"))]
+pub(crate) const DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT: &str = "alt+5";
 
 fn default_transform_defaults_version() -> u32 {
     CURRENT_TRANSFORM_DEFAULTS_VERSION
@@ -1386,6 +1390,38 @@ fn default_t3_code_app_rule() -> TransformAppRule {
     }
 }
 
+fn default_actionable_task_prompt_binding(prompt_name: &str) -> ShortcutBinding {
+    ShortcutBinding {
+        id: transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID),
+        name: prompt_name.to_string(),
+        description: format!("Run text transform with '{prompt_name}'."),
+        default_binding: DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT.to_string(),
+        current_binding: DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT.to_string(),
+    }
+}
+
+fn normalized_shortcut_tokens(shortcut: &str) -> Vec<String> {
+    let mut tokens: Vec<String> = shortcut
+        .split('+')
+        .map(|part| part.trim().to_ascii_lowercase())
+        .filter(|part| !part.is_empty())
+        .map(|part| match part.as_str() {
+            "option" | "option_left" | "option_right" | "alt" | "alt_left" | "alt_right" => {
+                "alt".to_string()
+            }
+            "cmd" | "command" | "command_left" | "command_right" | "super" | "super_left"
+            | "super_right" | "meta" => "super".to_string(),
+            "ctrl" | "control" | "ctrl_left" | "ctrl_right" | "control_left" | "control_right" => {
+                "ctrl".to_string()
+            }
+            "shift" | "shift_left" | "shift_right" => "shift".to_string(),
+            _ => part,
+        })
+        .collect();
+    tokens.sort();
+    tokens
+}
+
 fn default_transform_selected_prompt_id() -> Option<String> {
     Some("default_command_transform".to_string())
 }
@@ -1665,6 +1701,10 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_transform_shortcut.to_string(),
         },
     );
+    bindings.insert(
+        transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID),
+        default_actionable_task_prompt_binding("Actionable Task Prompt"),
+    );
     #[cfg(target_os = "macos")]
     bindings.insert(
         SMART_REPLY_BINDING.to_string(),
@@ -1917,7 +1957,12 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         }
 
         // Merge in any bindings added since this store was written.
+        // Skip per-prompt transform shortcuts so cleared or deleted prompt
+        // shortcuts are never resurrected on subsequent reads.
         for (key, value) in get_default_settings().bindings {
+            if transform_prompt_id_from_binding(&key).is_some() {
+                continue;
+            }
             if let std::collections::hash_map::Entry::Vacant(entry) = settings.bindings.entry(key) {
                 debug!("Adding missing binding: {}", entry.key());
                 entry.insert(value);
@@ -2136,6 +2181,29 @@ fn apply_settings_migrations(
                 .transform_app_rules
                 .push(default_t3_code_app_rule());
         }
+    }
+    if stored_transform_defaults_version < 2 {
+        if let Some(prompt_name) = settings
+            .transform_prompts
+            .iter()
+            .find(|p| p.id == ACTIONABLE_TASK_PROMPT_ID)
+            .map(|p| p.name.clone())
+        {
+            let binding_id = transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID);
+            let target_tokens = normalized_shortcut_tokens(DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT);
+            let has_conflict = settings.bindings.values().any(|b| {
+                !b.current_binding.trim().is_empty()
+                    && normalized_shortcut_tokens(&b.current_binding) == target_tokens
+            });
+            if !settings.bindings.contains_key(&binding_id) && !has_conflict {
+                settings.bindings.insert(
+                    binding_id,
+                    default_actionable_task_prompt_binding(&prompt_name),
+                );
+            }
+        }
+    }
+    if stored_transform_defaults_version < CURRENT_TRANSFORM_DEFAULTS_VERSION as u64 {
         settings.transform_defaults_version = CURRENT_TRANSFORM_DEFAULTS_VERSION;
         updated = true;
     }
@@ -3153,6 +3221,20 @@ mod tests {
         assert_eq!(t3_rule.app_identifier, T3_CODE_BUNDLE_ID);
         assert_eq!(t3_rule.prompt_id, ACTIONABLE_TASK_PROMPT_ID);
         assert!(t3_rule.enabled);
+
+        let binding_id = transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID);
+        let binding = defaults
+            .bindings
+            .get(&binding_id)
+            .expect("default Actionable Task Prompt shortcut should exist");
+        assert_eq!(
+            binding.current_binding,
+            DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT
+        );
+        assert_eq!(
+            binding.default_binding,
+            DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT
+        );
     }
 
     #[test]
@@ -3167,6 +3249,7 @@ mod tests {
             .collect();
         assert_eq!(legacy_prompts.len(), 5);
 
+        let binding_id = transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID);
         let raw_legacy = serde_json::json!({
             "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
             "onboarding_completed": false,
@@ -3193,14 +3276,22 @@ mod tests {
                 && r.app_identifier == T3_CODE_BUNDLE_ID
                 && r.prompt_id == ACTIONABLE_TASK_PROMPT_ID
                 && r.enabled));
+        assert_eq!(
+            settings
+                .bindings
+                .get(&binding_id)
+                .map(|b| b.current_binding.as_str()),
+            Some(DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT)
+        );
 
-        // Simulate user deleting both the prompt and the rule after migration ran.
+        // Simulate user deleting the prompt, rule, and shortcut after migration ran.
         settings
             .transform_prompts
             .retain(|p| p.id != ACTIONABLE_TASK_PROMPT_ID);
         settings
             .transform_app_rules
             .retain(|r| r.id != T3_CODE_APP_RULE_ID);
+        settings.bindings.remove(&binding_id);
         let raw_migrated = serde_json::json!({
             "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
             "transform_defaults_version": CURRENT_TRANSFORM_DEFAULTS_VERSION,
@@ -3209,7 +3300,8 @@ mod tests {
             "overlay_style": "live",
             "chinese_script": "as_transcribed",
             "transform_prompts": settings.transform_prompts,
-            "transform_app_rules": settings.transform_app_rules
+            "transform_app_rules": settings.transform_app_rules,
+            "bindings": settings.bindings
         });
         assert!(!apply_settings_migrations(&mut settings, &raw_migrated));
         assert!(!settings
@@ -3220,6 +3312,116 @@ mod tests {
             .transform_app_rules
             .iter()
             .any(|r| r.id == T3_CODE_APP_RULE_ID));
+        assert!(!settings.bindings.contains_key(&binding_id));
+    }
+
+    #[test]
+    fn transform_defaults_migration_v1_to_v2_seeds_shortcut_and_respects_conflicts() {
+        let binding_id = transform_prompt_binding_id(ACTIONABLE_TASK_PROMPT_ID);
+
+        // Case 1: v1 store with Actionable Task Prompt present and no conflicting shortcut.
+        let raw_v1 = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "transform_defaults_version": 1,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+            "chinese_script": "as_transcribed",
+            "transform_prompts": default_transform_prompts(),
+            "transform_app_rules": default_transform_app_rules(),
+            "bindings": {}
+        });
+        let mut settings: AppSettings = serde_json::from_value(raw_v1.clone()).unwrap();
+        assert!(apply_settings_migrations(&mut settings, &raw_v1));
+        assert_eq!(settings.transform_defaults_version, 2);
+        assert_eq!(
+            settings
+                .bindings
+                .get(&binding_id)
+                .map(|b| b.current_binding.as_str()),
+            Some(DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT)
+        );
+        assert_eq!(
+            settings
+                .bindings
+                .get(&binding_id)
+                .map(|b| b.default_binding.as_str()),
+            Some(DEFAULT_ACTIONABLE_TASK_PROMPT_SHORTCUT)
+        );
+
+        // Clearing the binding at v2 does not resurrect it.
+        settings.bindings.remove(&binding_id);
+        let raw_v2_cleared = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "transform_defaults_version": 2,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+            "chinese_script": "as_transcribed",
+            "transform_prompts": settings.transform_prompts,
+            "transform_app_rules": settings.transform_app_rules,
+            "bindings": settings.bindings
+        });
+        assert!(!apply_settings_migrations(&mut settings, &raw_v2_cleared));
+        assert!(!settings.bindings.contains_key(&binding_id));
+
+        // Case 2: v1 store with a conflicting sided modifier shortcut.
+        #[cfg(target_os = "macos")]
+        let conflict_binding = "option_left+5";
+        #[cfg(not(target_os = "macos"))]
+        let conflict_binding = "alt_left+5";
+        let raw_conflict = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "transform_defaults_version": 1,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+            "chinese_script": "as_transcribed",
+            "transform_prompts": default_transform_prompts(),
+            "transform_app_rules": default_transform_app_rules(),
+            "bindings": {
+                "transform_prompt:default_style_notes": {
+                    "id": "transform_prompt:default_style_notes",
+                    "name": "Structured Notes",
+                    "description": "notes",
+                    "default_binding": "",
+                    "current_binding": conflict_binding
+                }
+            }
+        });
+        let mut conflict_settings: AppSettings =
+            serde_json::from_value(raw_conflict.clone()).unwrap();
+        assert!(apply_settings_migrations(
+            &mut conflict_settings,
+            &raw_conflict
+        ));
+        assert_eq!(conflict_settings.transform_defaults_version, 2);
+        assert!(!conflict_settings.bindings.contains_key(&binding_id));
+
+        // Case 3: v1 store where Actionable Task Prompt was deleted.
+        let prompts_without_actionable: Vec<LLMPrompt> = default_transform_prompts()
+            .into_iter()
+            .filter(|p| p.id != ACTIONABLE_TASK_PROMPT_ID)
+            .collect();
+        let raw_deleted_prompt = serde_json::json!({
+            "settings_schema_version": CURRENT_SETTINGS_SCHEMA_VERSION,
+            "transform_defaults_version": 1,
+            "onboarding_completed": false,
+            "whats_new_last_seen_version": default_whats_new_last_seen_version(),
+            "overlay_style": "live",
+            "chinese_script": "as_transcribed",
+            "transform_prompts": prompts_without_actionable,
+            "transform_app_rules": default_transform_app_rules(),
+            "bindings": {}
+        });
+        let mut deleted_settings: AppSettings =
+            serde_json::from_value(raw_deleted_prompt.clone()).unwrap();
+        assert!(apply_settings_migrations(
+            &mut deleted_settings,
+            &raw_deleted_prompt
+        ));
+        assert_eq!(deleted_settings.transform_defaults_version, 2);
+        assert!(!deleted_settings.bindings.contains_key(&binding_id));
     }
 
     #[test]
